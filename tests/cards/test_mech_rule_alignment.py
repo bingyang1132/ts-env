@@ -86,3 +86,55 @@ class TestCheCountsMilitaryOperations:
         t.finish_with()
         assert t.s.military_ops[USSR] == 3
         assert t.s.military_ops[USA] == 0
+
+
+# --------------------------------------------------------------------------- #
+# U17: both sides' Latin American Death Squads apply
+# --------------------------------------------------------------------------- #
+
+
+class TestLatinAmericanDeathSquadsStack:
+    def test_both_plays_apply_and_cancel_out(self):
+        """PD #69: "All of the player's Coup attempts in Central and South America are +1
+        for the remainder of the turn, while all opponent's Coup attempts are -1". The
+        card has no clause replacing an earlier play, so when both players' events
+        resolve in one turn both apply and every coup there nets 0 (user ruling
+        2026-12-03)."""
+        from twilight import rules
+
+        t = Table(turn=4)
+        t.event(USSR, "Latin American Death Squads")
+        assert rules.coup_modifier(t.s, USSR, "Panama") == 1
+        t.event(USA, "Latin American Death Squads")
+        assert rules.coup_modifier(t.s, USSR, "Panama") == 0
+        assert rules.coup_modifier(t.s, USA, "Brazil") == 0
+        assert rules.coup_modifier(t.s, USA, "Iran") == 0
+
+    def test_a_coup_under_both_has_no_modifier(self):
+        """Panama (stab 2) under both plays: US roll 3 + 2 ops + 0 = 5 > 4 succeeds;
+        under the USSR's play alone it would be 3 + 2 - 1 = 4 and fail."""
+        t = Table(turn=4)
+        t.event(USSR, "Latin American Death Squads")
+        t.event(USA, "Latin American Death Squads")
+        t.inf(ussr={"Panama": 1})
+        t.dice(3)
+        t.play(USA, "Colonial Rear Guards", "coup")  # Panama, the only target
+        assert t.done
+        assert t.s.inf(USSR, "Panama") == 0, "3 + 2 + 0 = 5 > 4 succeeds"
+
+    def test_the_same_player_twice_does_not_stack(self):
+        """A second play by the same player is the same effect again: still +1."""
+        from twilight import rules
+
+        t = Table(turn=4)
+        t.event(USA, "Latin American Death Squads")
+        t.event(USA, "Latin American Death Squads")
+        assert rules.coup_modifier(t.s, USA, "Panama") == 1
+        assert rules.coup_modifier(t.s, USSR, "Panama") == -1
+
+    def test_both_end_with_the_turn(self):
+        t = Table(turn=4)
+        t.event(USSR, "Latin American Death Squads")
+        t.event(USA, "Latin American Death Squads")
+        t.turn_end()
+        assert not t.s.in_play("Latin American Death Squads")

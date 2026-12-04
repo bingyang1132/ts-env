@@ -263,8 +263,27 @@ def john_paul_ii_elected_pope(game, ctx):
 @register("Latin American Death Squads")
 def latin_american_death_squads(game, ctx):
     """+1 to the player's coups and -1 to the opponent's in the Americas this turn."""
-    # rules.coup_modifier reads the effect's owner and applies the sign itself.
-    game.state.add_effect(ctx.card, owner=ctx.player, expires="end_of_turn")
+    # rules.coup_modifier reads the effect's owners and applies the signs itself. The
+    # card has no clause replacing an earlier play: when both players' events resolve
+    # in one turn, both apply and cancel out (user ruling 2026-12-03). The effect then
+    # has no single owner and lists both in data["owners"].
+    state = game.state
+    existing = state.effects.get(ctx.card)
+    owners = [] if existing is None else list(
+        existing.data.get("owners", [existing.owner])
+    )
+    if ctx.player not in owners:
+        owners.append(ctx.player)
+    effect = state.add_effect(
+        ctx.card,
+        owner=owners[0] if len(owners) == 1 else None,
+        expires="end_of_turn",
+    )
+    if len(owners) > 1:
+        effect.data["owners"] = owners
+        state.note(
+            "Latin American Death Squads: both players' plays apply this turn", ctx.player
+        )
     return (yield from nothing())
 
 

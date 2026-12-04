@@ -562,12 +562,13 @@ def coup_modifier(state: GameState, side: Side, name: str) -> int:
     regions = COUNTRIES[name].regions
 
     # Latin American Death Squads: +1 for the owner, -1 for the opponent, in Central
-    # and South America.
+    # and South America; when both players have played it this turn, both apply.
     effect = state.effects.get("Latin American Death Squads")
     if effect is not None and (
         Region.CENTRAL_AMERICA in regions or Region.SOUTH_AMERICA in regions
     ):
-        modifier += 1 if effect.owner is side else -1
+        for owner in effect.data.get("owners", (effect.owner,)):
+            modifier += 1 if owner is side else -1
 
     # SALT Negotiations: all coup attempts are at -1 while it is in effect.
     if state.in_play("Salt Negotiations"):
