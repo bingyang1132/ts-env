@@ -194,35 +194,75 @@ def un_intervention(game, ctx):
     if chosen is None:
         return
 
-    ops = game.effective_ops(chosen, ctx.player)
     state.hand(ctx.player).remove(chosen)
+    yield from _un_intervention_cancels(game, ctx.player, chosen)
+
+
+def _un_intervention_cancels(game, side: Side, chosen: str):
+    """UN Intervention's effect on *chosen*, a card already out of *side*'s hand:
+    cancel its event and spend its operations."""
+    state = game.state
+    ops = game.effective_ops(chosen, side)
     # The cancelled event never fires, so the card is discarded rather than resolved:
     # it does not count as played for its event and is not removed from the game.
     state.discard_card(chosen)
-    state.note(
-        f"UN Intervention cancels {chosen} and uses its {ops} ops", ctx.player
-    )
+    state.note(f"UN Intervention cancels {chosen} and uses its {ops} ops", side)
 
     # U2 Incident pays the USSR one further VP if UN Intervention is played as an
     # event while it is in effect, and is then spent.
     if state.in_play("U2 Incident"):
         state.award_vp(Side.USSR, 1)
-        state.note("U2 Incident: UN Intervention played as an event, USSR +1 VP", ctx.player)
+        state.note("U2 Incident: UN Intervention played as an event, USSR +1 VP", side)
         state.remove_effect("U2 Incident")
 
     # The US playing this as an event heads off We Will Bury You's victory points.
-    if ctx.player is Side.USA and state.cancel_deferred(card="We Will Bury You"):
+    if side is Side.USA and state.cancel_deferred(card="We Will Bury You"):
         state.note(
-            "UN Intervention cancels the victory points from We Will Bury You", ctx.player
+            "UN Intervention cancels the victory points from We Will Bury You", side
         )
 
     yield from _conduct_operations(
         game,
-        ctx.player,
+        side,
         ops,
         prompt=f"UN Intervention: spend {chosen}'s {ops} ops",
-        bonus_regions=game._ops_bonus_regions(chosen, ctx.player),
+        bonus_regions=game._ops_bonus_regions(chosen, side),
     )
+
+
+def un_intervention_can_join(game, side: Side, card: str) -> bool:
+    """Whether *side* may play UN Intervention from hand with *card*, a card that is
+    not in that hand (the one Grain Sales to Soviets draws, FAQ #32)."""
+    c = CARDS[card]
+    return (
+        game.state.phase is not Phase.HEADLINE
+        and "UN Intervention" in game.state.hand(side)
+        and c.side is side.opponent
+        and c.ops > 0
+    )
+
+
+def play_un_intervention_with(game, side: Side, card: str):
+    """*side* plays UN Intervention from hand as an event, together with *card*.
+
+    FAQ #32 on Grain Sales to Soviets: "if it is an opponent's associated Event play it
+    with UN Intervention". *card* is held by the resolving event, not in the hand, so
+    it is named here instead of being chosen. UN Intervention is played as an event,
+    with all that hangs off that (We Will Bury You, U2 Incident); *card*'s event does
+    not occur, it is discarded, and its operations are spent.
+    """
+    state = game.state
+    name = "UN Intervention"
+    state.hand(side).remove(name)
+    previous, state.playing_card = state.playing_card, name
+    state.note(f"plays {name} with {card}", side)
+    state.events_resolved.add(name)
+    previous_player, state.event_player = state.event_player, side
+    yield from _un_intervention_cancels(game, side, card)
+    state.event_player = previous_player
+    game._retire_card(name, side, as_event=True)
+    state.playing_card = previous
+    game._check_victory_points()
 
 
 # --------------------------------------------------------------------------- #

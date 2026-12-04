@@ -96,6 +96,12 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   exist, placement stops when none is left). *User ruling, 2026-11-25.*
 - **Star Wars** fetching a USSR event: the US chooses the card, the USSR resolves it,
   and the US (phasing) carries DEFCON blame. *User ruling, 2026-11-25.*
+- **Grain Sales with UN Intervention**: a USSR card Grain Sales to Soviets draws (with
+  operations, outside the headline) may be played with UN Intervention from the US
+  hand: a second yes/no question after "play it?", asked only when possible. The drawn
+  card's event does not occur, it and UN Intervention are discarded, and the US spends
+  the drawn card's operations; Grain Sales' own operations are not used. *FAQ #32; user
+  ruling 2026-12-03.*
 - **Grain Sales drawing Defectors** in the headline phase cancels the USSR headline if it
   has not resolved yet. *User ruling, 2026-11-25.*
 - **Defectors in a Soviet action round** gives the US 1 VP whenever its event occurs

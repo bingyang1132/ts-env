@@ -411,3 +411,94 @@ class TestRegionBonusBudget:
         assert t.d.context["remaining"] == 5
         t.answer("country:Turkey")
         assert t.d.context["remaining"] == 3
+
+
+# --------------------------------------------------------------------------- #
+# U16: Grain Sales to Soviets with UN Intervention from the US hand
+# --------------------------------------------------------------------------- #
+
+
+def _grain_sales_question(t):
+    assert t.d is not None and t.d.type is DecisionType.CONFIRM and t.d.player is USA
+    return t.d.prompt
+
+
+class TestGrainSalesWithUNIntervention:
+    """FAQ #32 (UN Intervention): "If it is UN Intervention play it with an opponent's
+    associated Event, or if it is an opponent's associated Event play it with UN
+    Intervention" -- the card Grain Sales draws may be played with UN Intervention
+    from the US hand (user ruling 2026-12-03). Not in the headline phase (UN
+    Intervention "may not be played during the Headline Phase")."""
+
+    def test_un_intervention_cancels_the_drawn_event_and_uses_its_ops(self):
+        """Grain Sales draws Fidel (USSR, 2 ops, starred); the US plays UN Intervention
+        with it: Fidel's event does not occur, Fidel and UN Intervention are
+        discarded, and the US spends 2 ops. Grain Sales' own ops are not used."""
+        t = Table(turn=4)
+        t.inf(usa={"Cuba": 1, "Japan": 1})
+        t.hand(USSR, "Fidel")
+        t.hand(USA, "UN Intervention")
+        t.play(USA, "Grain Sales to Soviets", "event")
+        assert "Fidel" in _grain_sales_question(t)
+        t.answer("yes")
+        assert "UN Intervention" in _grain_sales_question(t)
+        t.answer("yes")
+        t.finish_with(lambda d: "use:influence" if "use:influence" in d.legal_keys
+                      else ("country:Japan" if "country:Japan" in d.legal_keys
+                            else d.legal_keys[0]))
+        assert t.s.inf(USA, "Cuba") == 1 and t.s.inf(USSR, "Cuba") == 0, "no Fidel event"
+        assert t.s.inf(USA, "Japan") == 3, "Fidel's 2 ops, not Grain Sales' 2 more"
+        assert t.in_cycle("Fidel"), "discarded, not removed"
+        assert t.in_cycle("UN Intervention")
+        assert t.in_cycle("Grain Sales to Soviets")
+        assert t.s.hands[USA] == [] and t.s.hands[USSR] == []
+
+    def test_declining_un_intervention_plays_the_card_as_before(self):
+        t = Table(turn=4)
+        t.inf(usa={"Cuba": 1})
+        t.hand(USSR, "Fidel")
+        t.hand(USA, "UN Intervention")
+        t.play(USA, "Grain Sales to Soviets", "event", "yes", "no")
+        assert t.d.type is DecisionType.CARD_USE and t.d.player is USA
+        assert "UN Intervention" in t.s.hands[USA]
+
+    def test_cancels_we_will_bury_you(self):
+        """FAQ #49/#50: the US "could pull UN Intervention with ... Grain Sales" and
+        cancel the VP; here the drawn card is the USSR event UN Intervention is played
+        with."""
+        t = Table(turn=4, defcon=4)
+        t.play(USSR, "We Will Bury You", "event")
+        t.inf(usa={"Japan": 1})
+        t.hand(USSR, "Fidel")
+        t.hand(USA, "UN Intervention")
+        t.play(USA, "Grain Sales to Soviets", "event", "yes", "yes")
+        t.finish_with(lambda d: "country:Japan" if "country:Japan" in d.legal_keys
+                      else d.legal_keys[0])
+        assert t.s.vp == 0
+        assert not t.s.has_deferred(card="We Will Bury You")
+
+    def test_not_asked_for_a_us_event(self):
+        """UN Intervention cancels only an opponent's event: a drawn US card is not
+        offered with it."""
+        t = Table(turn=4)
+        t.hand(USSR, "Duck and Cover")
+        t.hand(USA, "UN Intervention")
+        t.play(USA, "Grain Sales to Soviets", "event", "yes")
+        assert t.d is None or t.d.type is not DecisionType.CONFIRM
+
+    def test_not_asked_without_un_intervention(self):
+        t = Table(turn=4)
+        t.hand(USSR, "Fidel")
+        t.play(USA, "Grain Sales to Soviets", "event", "yes")
+        assert t.d.type is DecisionType.CARD_USE
+
+    def test_not_in_the_headline(self):
+        t = Table(turn=4)
+        t.hand(USSR, "Fidel", "Duck and Cover")
+        t.hand(USA, "Grain Sales to Soviets", "UN Intervention")
+        t.picks("Fidel")
+        t.headline_phase()
+        t.answer("card:Duck and Cover", "card:Grain Sales to Soviets")
+        assert "Fidel" in _grain_sales_question(t)
+        t.answer("yes")
+        assert t.d is None or t.d.type is not DecisionType.CONFIRM

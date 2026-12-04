@@ -222,6 +222,22 @@ def grain_sales_to_soviets(game, ctx):
             event_text=CARDS[stolen].event_text,
         )
         if keep:
+            from .special import play_un_intervention_with, un_intervention_can_join
+
+            # FAQ #32: a USSR card drawn here may be played with UN Intervention from
+            # the US hand (user ruling 2026-12-03). Asked only when that is possible.
+            if un_intervention_can_join(game, Side.USA, stolen):
+                with_un = yield from game.confirm(
+                    Side.USA,
+                    f"Play UN Intervention from your hand with {stolen}? Its event is "
+                    "cancelled and you use its operations.",
+                    card=stolen,
+                    event_text=CARDS[stolen].event_text,
+                )
+                if with_un:
+                    state.release(stolen)
+                    yield from play_un_intervention_with(game, Side.USA, stolen)
+                    return
             # Played as if it were a US card: rule 7.4.1 keeps the operations
             # modifiers with the player, not the card, and play_card recomputes them
             # for the US.
