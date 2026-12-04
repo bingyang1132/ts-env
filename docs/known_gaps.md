@@ -66,7 +66,11 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   operations play; the compulsion lasts until Missile Envy is spent and gives way to a
   scoring card that must be played (FAQ). With nothing to take (an empty hand, or only
   scoring cards) the player gets nothing, but Missile Envy still passes to the opponent
-  with the same compulsion. *User ruling 2026-12-03.*
+  with the same compulsion. A taken card carrying the player's own or a neutral event
+  whose event cannot occur now (Wargames above DEFCON 2, an event another card bans) does
+  nothing and is discarded; it is not used for operations. UN Intervention taken in the
+  headline phase, where it is never an event, is used for its operations. *User ruling
+  2026-12-03.*
 - **Extra action rounds** (Space Station, North Sea Oil: eight in all, not nine) may be
   forgone. *R 6.4.4; user ruling 2026-11-25.*
 - **Vietnam Revolts'** +1 applies to any USSR operations play spent entirely in Southeast

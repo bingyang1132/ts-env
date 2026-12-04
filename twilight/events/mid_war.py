@@ -5,7 +5,7 @@ from __future__ import annotations
 from .. import rules
 from ..data import CARDS, COUNTRIES
 from ..decisions import DecisionType
-from ..enums import Region, Side
+from ..enums import Phase, Region, Side
 from . import register, register_deferred
 from .helpers import adjacent_to, free_coup, in_region, nothing, war
 
@@ -432,12 +432,24 @@ def missile_envy(game, ctx):
     state.must_play[int(opponent)] = ctx.card
 
     card = CARDS[given]
-    if card.event_belongs_to(ctx.player) and game._event_is_playable(given, ctx.player):
-        yield from game._resolve_event(given, ctx.player)
-        game._retire_card(given, ctx.player, as_event=True)
+    # UN Intervention is never an event in the headline phase (FAQ #32), so taken
+    # there it is spent for its operations like an opponent's card.
+    un_in_headline = given == "UN Intervention" and state.phase is Phase.HEADLINE
+    if card.event_belongs_to(ctx.player) and not un_in_headline:
+        if game._event_is_playable(given, ctx.player):
+            yield from game._resolve_event(given, ctx.player)
+            game._retire_card(given, ctx.player, as_event=True)
+        else:
+            # "it occurs immediately" leaves no operations fallback: an own or neutral
+            # event that cannot occur now does nothing, and the card is discarded
+            # (user ruling 2026-12-03, replacing verdict O4).
+            state.note(
+                f"Missile Envy: the {given} event cannot occur now; no effect", ctx.player
+            )
+            game._retire_card(given, ctx.player, as_event=False)
     else:
         # "use Operations value without triggering event": a normal operations play
-        # with that card (verdict O4), Flower Power included.
+        # with that card, Flower Power included.
         game._check_flower_power(given, ctx.player)
         ops = game.effective_ops(given, ctx.player)
         if not state.is_over:

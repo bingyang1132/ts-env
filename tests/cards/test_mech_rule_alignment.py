@@ -250,3 +250,67 @@ class TestMissileEnvyWithNothingToTake:
         assert t.in_cycle("Missile Envy")
         assert t.s.must_play[int(USA)] is None
 
+
+
+# --------------------------------------------------------------------------- #
+# N1: Missile Envy taking a card whose own event cannot occur now
+# --------------------------------------------------------------------------- #
+
+
+class TestMissileEnvyEventThatCannotOccur:
+    """PD #49: "If the exchanged card contains your event, or an event applicable to
+    both players, it occurs immediately. If it contains opponent's event, use Operations
+    value without triggering event." There is no operations fallback for the player's
+    own or a neutral event: if that event cannot occur now, nothing happens and the card
+    is discarded (user ruling 2026-12-03, replacing "verdict O4")."""
+
+    def test_wargames_above_defcon_2_does_nothing(self):
+        """Wargames (neutral, 4 ops) at DEFCON 3: no event, no operations, discarded."""
+        t = Table(turn=8, defcon=3)
+        t.inf(ussr={"Poland": 1})
+        t.hand(USA, "Wargames")
+        t.play(USSR, "Missile Envy", "event", "card:Wargames")
+        assert t.done, "no operations are offered"
+        assert t.s.inf(USSR, "Poland") == 1
+        assert t.s.vp == 0 and not t.s.is_over
+        assert t.in_cycle("Wargames"), "discarded, not removed"
+        assert "Missile Envy" in t.s.hands[USA]
+
+    def test_own_event_banned_by_another_card_does_nothing(self):
+        """Socialist Governments (USSR event) after The Iron Lady cannot occur: the USSR
+        taking it with Missile Envy gets nothing."""
+        t = Table(turn=4)
+        t.resolved("The Iron Lady")
+        t.inf(ussr={"Poland": 1}, usa={"Italy": 2})
+        t.hand(USA, "Socialist Governments")
+        t.play(USSR, "Missile Envy", "event", "card:Socialist Governments")
+        assert t.done
+        assert t.s.inf(USSR, "Poland") == 1 and t.s.inf(USA, "Italy") == 2
+        assert t.in_cycle("Socialist Governments")
+
+    def test_opponent_event_still_used_for_operations(self):
+        """Unchanged: an opponent's event is used for its operations value."""
+        t = Table(turn=4)
+        t.inf(ussr={"Poland": 1})
+        t.hand(USA, "Duck and Cover")
+        t.play(USSR, "Missile Envy", "event", "card:Duck and Cover")
+        # Influence is the only legal use here, so the placement is asked directly.
+        assert t.d is not None and t.d.type is DecisionType.PLACE_INFLUENCE
+        assert t.d.context["remaining"] == 3
+
+    def test_un_intervention_taken_in_the_headline_is_used_for_operations(self):
+        """UN Intervention can never be its event in the headline phase (FAQ #32), so
+        when Missile Envy takes it there it is spent for its operations, as in the
+        DeepStruggle engine."""
+        t = Table(turn=4)
+        t.inf(ussr={"Poland": 1})
+        t.hand(USSR, "Missile Envy")
+        t.hand(USA, "UN Intervention", "Panama Canal Returned")
+        t.headline_phase()
+        t.answer("card:Missile Envy", "card:Panama Canal Returned", "card:UN Intervention")
+        assert t.d is not None and t.d.player is USSR
+        assert t.d.type is DecisionType.PLACE_INFLUENCE
+        t.answer("country:Poland")
+        t.finish_with()
+        assert t.s.inf(USSR, "Poland") == 2
+        assert t.in_cycle("UN Intervention")
