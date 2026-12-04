@@ -338,6 +338,26 @@ docs/
 
 ## 变更说明
 
+**2026-12-03：十条规则裁定与 DeepStruggle 引擎对齐（行为变化，分支 `rules/ops-after-event`）。**
+规则书、FAQ 与印刷牌面可以有两种读法的十处，用户裁定按开源引擎 DeepStruggle 的做法，便于两个引擎在同一规则下
+互为对手、统一训练。每条一个 commit，测试见 `tests/cards/test_mech_rule_alignment.py`，`docs/known_gaps.md`
+的裁定一节逐条列出。
+
+- **Nuclear Subs** 也豁免免费政变（Tear Down This Wall）。
+- **Che** 的政变计入军事行动（不算免费政变）。
+- **Latin American Death Squads** 同一回合双方都打出时两次效果都生效。
+- **Defectors**：只要事件在苏联行动轮发生，美方 +1 VP，不论由谁的牌触发（含 Five-Year Plan、Grain Sales、Star Wars）。
+- **Missile Envy** 无牌可拿时照样交给对方并强制下一轮用 Ops 打出；换到的己方 / 中立事件此刻不能发生时无效果（不再改用 Ops）。
+- **区域加成**（China Card、Vietnam Revolts）从一开始计入预算：最后一个基础点可与加成点合付一次 2 点的放置。
+- **Grain Sales to Soviets** 抽到的苏联牌可以配合美方手中的 UN Intervention 打出。
+- **洗牌**在抽牌堆抽空的当下进行，并且此刻双方手牌对对方公开（Our Man in Tehran 抽空时只公开苏联手牌）。
+
+- **决策**：新增一个是/否问题「Play UN Intervention from your hand with <card>?」，在 Grain Sales 的「play it?」
+  之后、且只在可行时出现。放影响力与调整的 `remaining` 从一开始就包含区域加成。
+- **词表与编码**：不变（237 个 key，扁平编码 3,081 维）。观测新增 `opponent_known_cards`；已有的 `opponent_hand`
+  通道除了「在场的牌整手公开」之外，也放这些牌。
+- **历史记录**：此前记录的动作序列在出现这十种情形的地方会分叉；洗牌时刻不同会改变之后所有的抽牌。
+
 **2026-12-03：对方事件先结算时，Ops 用法在事件之后选择（行为变化，分支 `rules/ops-after-event`）。**
 R 5.2 规定：打出带对方事件的牌用于 Ops 时，由 phasing player 决定事件在 Ops 之前还是之后发生。此前引擎先定
 Ops 用法（放影响力 / 政变 / 调整），再问先后；于是事件降低 DEFCON 之后，玩家仍可能被事件前定下的政变绑住。

@@ -377,6 +377,36 @@ We Will Bury You's cancellable victory points and Missile Envy's forced play bot
 
 ## Changes
 
+**2026-12-03: ten rulings aligned with the DeepStruggle engine (behaviour change; branch
+`rules/ops-after-event`).** Ten points where the rulebook, FAQ and printed cards leave room
+for two readings were ruled by the user the way the open-source DeepStruggle engine plays
+them, so that the two engines can play and train against each other on the same rules.
+One commit per ruling; `tests/cards/test_mech_rule_alignment.py` pins each down, and
+`docs/known_gaps.md` lists them under the rulings.
+
+- **Nuclear Subs** spares free coups too (Tear Down This Wall).
+- **Che**'s coups count toward military operations (not "free" coups).
+- **Latin American Death Squads** played by both players in one turn: both apply.
+- **Defectors** gives the US 1 VP whenever its event occurs in a Soviet action round,
+  whoever's card set it off (Five-Year Plan, Grain Sales, Star Wars included).
+- **Missile Envy** with nothing to take still passes to the opponent, with the compulsion;
+  a taken own or neutral event that cannot occur does nothing (no operations instead).
+- **Region bonuses** (China Card, Vietnam Revolts) are in the budget from the start: the
+  last printed point and the bonus may pay together for a 2-point placement.
+- **Grain Sales to Soviets**: a USSR card it draws may be played with UN Intervention
+  from the US hand.
+- **Reshuffle** the moment the draw pile runs out, and both hands become known to the
+  opponent at that moment (only the USSR's when Our Man in Tehran runs it out).
+
+- **Decisions**: one new question, a yes/no "Play UN Intervention from your hand with
+  <card>?" after Grain Sales' "play it?", asked only when possible. The `remaining`
+  count of influence placements and realignments includes a region bonus from the start.
+- **Vocabulary and encoding**: unchanged (237 keys, 3,081-dimensional flat encoding). The
+  observation gains `opponent_known_cards`; the existing `opponent_hand` channel now also
+  carries those cards, not only a hand revealed whole by a card in play.
+- **Histories**: action histories recorded before this change diverge wherever one of the
+  ten situations occurs; a reshuffle at a different moment changes every later draw.
+
 **2026-12-03: with an opponent's event first, operations are chosen after it (behaviour
 change; branch `rules/ops-after-event`).** R 5.2 lets the phasing player resolve the
 opponent's event before or after the operations of the card that carries it. The engine
