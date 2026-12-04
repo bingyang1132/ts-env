@@ -502,3 +502,71 @@ class TestGrainSalesWithUNIntervention:
         assert "Fidel" in _grain_sales_question(t)
         t.answer("yes")
         assert t.d is None or t.d.type is not DecisionType.CONFIRM
+
+
+# --------------------------------------------------------------------------- #
+# U18a: the discard pile is reshuffled the moment the draw pile runs out
+# --------------------------------------------------------------------------- #
+
+
+class TestReshuffleWhenTheDeckRunsOut:
+    """R 4.3: "When there are no cards remaining in the draw deck, reshuffle all
+    discards to form a new draw deck." User ruling 2026-12-03: the reshuffle happens
+    the moment the last card is drawn, not when a card is next needed, so cards
+    discarded afterwards wait for the following reshuffle."""
+
+    @staticmethod
+    def _deal_position(t, deck, discard, hand_size=8):
+        """Both hands one card short of nine per draw pile card shared out."""
+        from twilight.data import CARDS
+        from twilight.enums import Stage
+
+        used = set(deck) | set(discard) | {"Indo-Pakistani War"}
+        pool = [n for n, c in CARDS.items() if c.ops > 0 and n not in used
+                and n != "The China Card"]
+        t.s.hands[USSR] = pool[:hand_size]
+        t.s.hands[USA] = pool[hand_size:2 * hand_size]
+        t.deck(*deck)
+        t.discard(*discard)
+        return Stage.MID_WAR
+
+    def test_the_deal_that_empties_the_deck_reshuffles_at_once(self):
+        t = Table(turn=4)
+        stage = self._deal_position(t, ["Fidel", "Blockade"], ["Truman Doctrine", "NORAD"])
+        t.g._deal_cards(stage)
+        assert len(t.s.hands[USSR]) == 9 and len(t.s.hands[USA]) == 9
+        assert sorted(t.s.deck) == ["NORAD", "Truman Doctrine"]
+        assert t.s.discard == []
+
+    def test_later_discards_wait_for_the_next_reshuffle(self):
+        t = Table(turn=4)
+        stage = self._deal_position(t, ["Fidel", "Blockade"], ["Truman Doctrine"])
+        t.g._deal_cards(stage)
+        t.s.discard_card("Indo-Pakistani War")
+        assert t.s.deck == ["Truman Doctrine"]
+        assert t.s.discard == ["Indo-Pakistani War"]
+
+    def test_ask_not_redraw_that_empties_the_deck_reshuffles_its_discards(self):
+        """Ask Not: the US discards two and draws two from a two-card deck; the deck
+        runs out on the second draw and the discards, the two just thrown away
+        included, become the new deck."""
+        t = Table(turn=4)
+        t.hand(USA, "Duck and Cover", "Arms Race")
+        t.deck("Fidel", "Blockade")
+        t.discard("NORAD")
+        t.play(USA, "Ask Not What Your Country Can Do For You...", "event",
+               "card:Duck and Cover", "card:Arms Race")
+        assert t.done
+        assert sorted(t.s.hands[USA]) == ["Blockade", "Fidel"]
+        assert sorted(t.s.deck) == ["Arms Race", "Duck and Cover", "NORAD"]
+
+    def test_our_man_in_tehran_taking_the_last_five(self):
+        t = Table(turn=5, defcon=4)
+        t.inf(usa={"Iran": 2})
+        t.deck("Fidel", "Blockade", "Arms Race", "NORAD", "Duck and Cover")
+        t.discard("Truman Doctrine")
+        t.play(USA, "Our Man In Tehran", "event", "card:Fidel", "pass")
+        assert t.done
+        assert sorted(t.s.deck) == ["Arms Race", "Blockade", "Duck and Cover", "NORAD",
+                                    "Truman Doctrine"]
+        assert t.s.discard == ["Fidel"]

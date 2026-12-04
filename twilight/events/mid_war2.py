@@ -486,10 +486,9 @@ def ask_not_what_your_country_can_do_for_you(game, ctx):
 
     drawn: list[str] = []
     for _ in chosen:
-        card = state.draw_card()
+        card = state.draw_card(into=Side.USA)
         if card is None:
             break
-        hand.append(card)
         drawn.append(card)
 
     state.note(

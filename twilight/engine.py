@@ -702,10 +702,8 @@ class Game:
             for side in (Side.USSR, Side.USA):
                 if len(state.hands[side]) >= target:
                     continue
-                drawn = state.draw_card()
-                if drawn is None:
+                if state.draw_card(into=side) is None:
                     continue
-                state.hands[side].append(drawn)
                 dealt = True
             if not dealt:
                 break

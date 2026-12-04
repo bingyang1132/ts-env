@@ -435,16 +435,33 @@ class GameState:
             cards.append(CHINA_CARD)
         return cards
 
-    def draw_card(self) -> str | None:
-        """Take the top card, reshuffling the discard pile in if the deck runs out."""
+    def draw_card(self, *, into: Side | None = None) -> str | None:
+        """Take the top card, into *into*'s hand if given.
+
+        The discard pile is reshuffled into a new draw pile the moment the last card
+        is taken (rule 4.3; user ruling 2026-12-03), not when a card is next needed,
+        so cards discarded later wait for the following reshuffle. A deck found empty
+        (its discard pile was empty when it ran out) is reshuffled on the spot.
+        """
         if not self.deck:
-            if not self.discard:
+            self._deck_ran_out()
+            if not self.deck:
                 return None
-            self.deck = list(self.discard)
-            self.discard.clear()
-            self.rng.shuffle(self.deck)
-            self.note("draw pile exhausted; discard pile reshuffled")
-        return self.deck.pop()
+        name = self.deck.pop()
+        if into is not None:
+            self.hands[into].append(name)
+        if not self.deck:
+            self._deck_ran_out()
+        return name
+
+    def _deck_ran_out(self) -> None:
+        """The draw pile is empty: the discard pile becomes the new one."""
+        if not self.discard:
+            return
+        self.deck = list(self.discard)
+        self.discard.clear()
+        self.rng.shuffle(self.deck)
+        self.note("draw pile exhausted; discard pile reshuffled")
 
     def shuffle_into_deck(self, names: Iterable[str]) -> None:
         self.deck.extend(names)

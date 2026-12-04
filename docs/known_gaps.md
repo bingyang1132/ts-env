@@ -71,6 +71,10 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   nothing and is discarded; it is not used for operations. UN Intervention taken in the
   headline phase, where it is never an event, is used for its operations. *User ruling
   2026-12-03.*
+- **Reshuffle**: the discard pile becomes the new draw pile the moment the last card is
+  drawn -- in the deal, Ask Not or Our Man in Tehran -- not when a card is next needed;
+  cards discarded afterwards wait for the following reshuffle. *R 4.3; user ruling
+  2026-12-03.*
 - **Extra action rounds** (Space Station, North Sea Oil: eight in all, not nine) may be
   forgone. *R 6.4.4; user ruling 2026-11-25.*
 - **Vietnam Revolts'** +1 applies to any USSR operations play spent entirely in Southeast
