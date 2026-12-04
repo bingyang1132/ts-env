@@ -111,16 +111,16 @@ class TestLatinAmericanDeathSquadsStack:
         assert rules.coup_modifier(t.s, USA, "Iran") == 0
 
     def test_a_coup_under_both_has_no_modifier(self):
-        """Panama (stab 2) under both plays: US roll 3 + 2 ops + 0 = 5 > 4 succeeds;
-        under the USSR's play alone it would be 3 + 2 - 1 = 4 and fail."""
+        """Panama (stab 2) after the USSR's play and then the US's: US roll 2 + 2 ops + 0
+        = 4, not > 4, fails. Had the US's play replaced the USSR's, it would be 5."""
         t = Table(turn=4)
         t.event(USSR, "Latin American Death Squads")
         t.event(USA, "Latin American Death Squads")
         t.inf(ussr={"Panama": 1})
-        t.dice(3)
+        t.dice(2)
         t.play(USA, "Colonial Rear Guards", "coup")  # Panama, the only target
         assert t.done
-        assert t.s.inf(USSR, "Panama") == 0, "3 + 2 + 0 = 5 > 4 succeeds"
+        assert t.s.inf(USSR, "Panama") == 1, "2 + 2 + 0 = 4 fails"
 
     def test_the_same_player_twice_does_not_stack(self):
         """A second play by the same player is the same effect again: still +1."""
