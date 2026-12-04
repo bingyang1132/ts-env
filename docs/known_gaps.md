@@ -77,6 +77,12 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   Asia, "as if N Ops" events included, not to event placements (Decolonization,
   De-Stalinization). Stacks with the China Card (R 7.4 example). *User ruling,
   2026-11-25.*
+- **Region bonuses** (the China Card in Asia, Vietnam Revolts in Southeast Asia) are in
+  the operations budget from the start: the last printed point and the bonus may pay
+  together for a 2-point placement into an enemy-controlled country. A point spent
+  outside the region withdraws that region's bonus and is offered only if the points
+  spent so far still fit the budget without it. A coup takes the bonus when its target
+  is in the region. *FAQ #6, R 7.4 example; user ruling 2026-12-03.*
 - **NORAD** fires after an action round in which DEFCON moved to 2 at any point; a drop
   in the headline phase does not count. *Card text; headline: user ruling 2026-11-25.*
 - **Chernobyl** names one of the six scoring regions, not a sub-region. *User ruling,

@@ -314,3 +314,100 @@ class TestMissileEnvyEventThatCannotOccur:
         t.finish_with()
         assert t.s.inf(USSR, "Poland") == 2
         assert t.in_cycle("UN Intervention")
+
+
+# --------------------------------------------------------------------------- #
+# U11: region bonus operations are part of the budget from the start
+# --------------------------------------------------------------------------- #
+
+
+class TestRegionBonusBudget:
+    """PD #6 The China Card: "+1 Operations value when all points are used in Asia";
+    FAQ #6 and the rule 7.4 example treat the bonus as the card's operations value (5,
+    or 6 under Vietnam Revolts). User ruling 2026-12-03: the bonus is in the budget
+    from the start, so the last printed point and the bonus may pay together for a
+    2-point placement into an enemy-controlled country; spending a point outside the
+    region withdraws the bonus, and such a point is offered only if what has been
+    spent still fits the budget without it."""
+
+    @staticmethod
+    def _china(t):
+        t.inf(ussr={"North Korea": 1, "Afghanistan": 1, "Poland": 1},
+              usa={"South Korea": 3})
+
+    def test_budget_includes_the_bonus(self):
+        t = Table(turn=2)
+        self._china(t)
+        t.play(USSR, "The China Card", "influence")
+        assert t.d.type is DecisionType.PLACE_INFLUENCE
+        assert t.d.context["remaining"] == 5
+        assert "country:South Korea" in t.keys()
+
+    def test_last_point_and_bonus_pay_for_a_controlled_country(self):
+        """Three points in Afghanistan, then the fourth printed point and the bonus
+        go together into US-controlled South Korea (cost 2)."""
+        t = Table(turn=2)
+        self._china(t)
+        t.play(USSR, "The China Card", "influence", *["country:Afghanistan"] * 3)
+        assert t.d.context["remaining"] == 2
+        assert "country:South Korea" in t.keys()
+        t.answer("country:South Korea")
+        assert t.done
+        assert t.s.inf(USSR, "Afghanistan") == 4 and t.s.inf(USSR, "South Korea") == 1
+
+    def test_a_point_outside_asia_withdraws_the_bonus(self):
+        t = Table(turn=2)
+        self._china(t)
+        t.play(USSR, "The China Card", "influence", "country:Poland")
+        assert t.d.context["remaining"] == 3
+        t.answer(*["country:Afghanistan"] * 3)
+        assert t.done
+        assert t.s.inf(USSR, "Poland") == 2 and t.s.inf(USSR, "Afghanistan") == 4
+
+    def test_outside_asia_only_while_it_fits_the_printed_value(self):
+        """After four points in Asia, a fifth may only go to Asia: one more outside
+        would need 5 points from a 4-point budget."""
+        t = Table(turn=2)
+        self._china(t)
+        t.play(USSR, "The China Card", "influence", *["country:Afghanistan"] * 4)
+        assert t.d.context["remaining"] == 1
+        assert "country:Poland" not in t.keys()
+        assert "country:Afghanistan" in t.keys()
+
+    def test_a_cost_two_outside_asia_needs_the_printed_points(self):
+        """After three points in Asia, a 2-point placement outside Asia would bring the
+        total to 5 > 4: not offered. A 1-point one is (3 + 1 = 4)."""
+        t = Table(turn=2)
+        self._china(t)
+        t.inf(usa={"Turkey": 2}, ussr={"Bulgaria": 1})
+        t.play(USSR, "The China Card", "influence", *["country:Afghanistan"] * 3)
+        assert "country:Turkey" not in t.keys()
+        assert "country:Poland" in t.keys()
+        t.answer("country:Poland")
+        assert t.done, "the bonus is gone and 4 points are spent"
+
+    def test_vietnam_revolts_last_point_and_bonus_together(self):
+        """Vietnam Revolts: "the USSR receives +1 Operations to the Operations value of
+        a card that uses all its Operations in Southeast Asia". A 2-ops card: one point
+        in Burma, then the second point and the bonus into US-controlled Thailand."""
+        t = Table(turn=2)
+        t.effect("Vietnam Revolts", USSR, expires="end_of_turn")
+        t.inf(ussr={"Burma": 1, "Laos/Cambodia": 1}, usa={"Thailand": 2})
+        t.play(USSR, "Decolonization", "influence", "country:Burma")
+        assert t.d.context["remaining"] == 2
+        assert "country:Thailand" in t.keys()
+        t.answer("country:Thailand")
+        assert t.done
+        assert t.s.inf(USSR, "Thailand") == 1
+
+    def test_realignment_budget_shows_the_bonus(self):
+        """Realignments cost one point each, so only the count shown changes: 5 rolls
+        are budgeted for the China Card, a roll outside Asia leaves 3."""
+        t = Table(turn=2)
+        t.inf(usa={"South Korea": 2, "Turkey": 2})
+        t.dice(1, 1)
+        t.play(USSR, "The China Card", "realign")
+        assert t.d.type is DecisionType.REALIGN_TARGET
+        assert t.d.context["remaining"] == 5
+        t.answer("country:Turkey")
+        assert t.d.context["remaining"] == 3

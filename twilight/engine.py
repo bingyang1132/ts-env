@@ -1378,11 +1378,6 @@ class Game:
         else:
             raise ValueError(f"{use} is not an operations use")
 
-    @staticmethod
-    def _all_in(names: Iterable[str], region: Region) -> bool:
-        names = list(names)
-        return bool(names) and all(region in COUNTRIES[n].regions for n in names)
-
     def event_ops(self, ops: int, side: Side) -> int:
         """An event's "as if they played an N Ops card" value for *side*, modified.
 
@@ -1499,63 +1494,84 @@ class Game:
         Legal targets are frozen at the start of the placement, so newly placed
         influence cannot be chained outward to reach further countries.
 
-        For each of *bonus_regions* (or *bonus_region*) that every point went into, one
-        extra point is granted, which must also go there.
+        Each of *bonus_regions* (or *bonus_region*) is worth one more point if every
+        point goes there. The bonus is part of the budget from the start, so the last
+        printed point and the bonus can pay together for a 2-point placement (user
+        ruling 2026-12-03); a placement outside the region withdraws its bonus, and is
+        offered only if the points spent so far still fit the budget without it.
         """
         state = self.state
-        budget = ops
         placed: dict[str, int] = {}
         reachable = self.reachable_for(side)
-        pending = self._bonus_list(bonus_region, bonus_regions)
-        granted: list[Region] = []
+        active = self._bonus_list(bonus_region, bonus_regions)
+        spent = 0
 
         while True:
-            if budget <= 0:
-                earned = next((r for r in pending if self._all_in(placed, r)), None)
-                if earned is None:
-                    break
-                pending.remove(earned)
-                granted.append(earned)
-                budget = 1
-                state.note(f"all operations points used in {earned}: +1 bonus point", side)
-
-            candidates = rules.placeable_countries(
-                state, side, budget=budget, reachable=reachable
-            )
-            if granted:
-                # A bonus point has to stay in the region that earned it.
-                candidates = [
-                    n for n in candidates
-                    if all(r in COUNTRIES[n].regions for r in granted)
-                ]
+            budget = ops + len(active)
+            left = budget - spent
+            if left <= 0:
+                break
+            candidates = [
+                n for n in rules.placeable_countries(
+                    state, side, budget=left, reachable=reachable
+                )
+                if spent + rules.influence_cost(state, side, n)
+                <= self._region_budget(ops, active, n)
+            ]
             if not candidates:
-                if not granted:
+                if spent < ops:
                     state.note(
-                        f"{budget} operations point(s) wasted: nowhere legal to place", side
+                        f"{ops - spent} operations point(s) wasted: nowhere legal to place",
+                        side,
                     )
                 break
             name = yield from self.choose_country(
                 side,
                 candidates,
-                f"Place influence ({budget} ops left)",
+                f"Place influence ({left} ops left)",
                 dtype=DecisionType.PLACE_INFLUENCE,
                 labels={
                     n: f"cost {rules.influence_cost(state, side, n)}, "
                        f"{self._influence_labels([n])[n]}"
                     for n in candidates
                 },
-                remaining=budget,
+                remaining=left,
             )
             assert name is not None
-            budget -= rules.influence_cost(state, side, name)
+            spent += rules.influence_cost(state, side, name)
             state.add_inf(side, name, 1)
             placed[name] = placed.get(name, 0) + 1
+            active = self._withdraw_bonus(side, active, name)
 
         if placed:
+            if spent > ops:
+                state.note(
+                    f"all operations points used in {', '.join(map(str, active))}: "
+                    f"{spent} points spent",
+                    side,
+                )
             state.note(
                 "influence: " + ", ".join(f"{n} +{v}" for n, v in placed.items()), side
             )
         return placed
+
+    @staticmethod
+    def _region_budget(ops: int, active: Sequence[Region], name: str) -> int:
+        """The whole budget if the next point goes to *name*: the printed points plus
+        the bonus of every still-active region *name* lies in."""
+        regions = COUNTRIES[name].regions
+        return ops + sum(1 for r in active if r in regions)
+
+    def _withdraw_bonus(
+        self, side: Side, active: list[Region], name: str
+    ) -> list[Region]:
+        """Drop the bonus of every region a point just spent in *name* left."""
+        regions = COUNTRIES[name].regions
+        kept = [r for r in active if r in regions]
+        for r in active:
+            if r not in kept:
+                self.state.note(f"a point left {r}: its +1 bonus is withdrawn", side)
+        return kept
 
     def coup(self, side: Side, name: str, ops: int, *, free: bool = False) -> rules.CoupResult:
         """Resolve a coup, with every consequence that hangs off couping.
@@ -1645,33 +1661,29 @@ class Game:
         bonus_region: Region | None = None,
         bonus_regions: Sequence[Region] = (),
     ) -> Iterator[Decision]:
+        """Realignment rolls, one operations point each; the same country may be
+        chosen again. A region bonus is budgeted from the start and withdrawn by a
+        roll outside the region, as for influence (:meth:`spend_operations_influence`).
+        """
         state = self.state
-        chosen: list[str] = []
-        remaining = ops
-        pending = self._bonus_list(bonus_region, bonus_regions)
-        granted: list[Region] = []
+        active = self._bonus_list(bonus_region, bonus_regions)
+        spent = 0
 
         while True:
-            if remaining <= 0:
-                earned = next((r for r in pending if self._all_in(chosen, r)), None)
-                if earned is None:
-                    return
-                pending.remove(earned)
-                granted.append(earned)
-                remaining = 1
-                state.note(f"all realignments made in {earned}: +1 bonus roll", side)
-
-            targets = [n for n in COUNTRY_ORDER if rules.can_realign(state, side, n)]
-            if granted:
-                targets = [
-                    n for n in targets if all(r in COUNTRIES[n].regions for r in granted)
-                ]
+            left = ops + len(active) - spent
+            if left <= 0:
+                return
+            targets = [
+                n for n in COUNTRY_ORDER
+                if rules.can_realign(state, side, n)
+                and spent + 1 <= self._region_budget(ops, active, n)
+            ]
             if not targets:
                 return
             name = yield from self.choose_country(
                 side,
                 targets,
-                f"Realignment target ({remaining} roll(s) left)",
+                f"Realignment target ({left} roll(s) left)",
                 dtype=DecisionType.REALIGN_TARGET,
                 labels={
                     n: f"mod {rules.realignment_modifier(state, side, n):+d}, "
@@ -1679,15 +1691,13 @@ class Game:
                     for n in targets
                 },
                 allow_pass=True,
-                remaining=remaining,
+                remaining=left,
             )
             if name is None:
                 return
             rules.resolve_realignment(state, side, name)
-            # Each realignment roll spends one operations point (the same country may
-            # be chosen again); the China Card's Asia bonus depends on every target.
-            remaining -= 1
-            chosen.append(name)
+            spent += 1
+            active = self._withdraw_bonus(side, active, name)
 
     # -- space race -------------------------------------------------------- #
 
