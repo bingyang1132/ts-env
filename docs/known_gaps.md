@@ -49,6 +49,12 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   may be played; with as many scoring cards as rounds left a scoring card is played
   instead of the discard. *Card text, FAQ #42/#44, R 7.4.2; scoring-card exceptions: user
   ruling 2026-11-25.*
+- **An opponent's event first**: when a card carrying the opponent's event is played for
+  operations with the event first, the operations use (influence, coup, realignment) is
+  chosen after the event has resolved, against the position it left; a player threatened
+  by the Cuban Missile Crisis may cancel it again before that choice. At the card-use
+  decision, `use:event` on such a card means event first and an operations use means
+  operations first. *R 5.2; user ruling, 2026-12-03.*
 - **Missile Envy** takes the holder's highest *modified* ops card. *User ruling,
   2026-11-25.* A card carrying the taker's opponent's event is used for a normal
   operations play; the compulsion lasts until Missile Envy is spent and gives way to a

@@ -355,6 +355,10 @@ handled correctly here:
   operations: they do count, and DEFCON geography applies.
 - **Final scoring** scores every region, excludes Southeast Asia (already inside Asia),
   and Europe control still wins outright.
+- **An opponent's event taken first comes before the choice of operations**: playing a
+  card that carries the opponent's event for operations, the phasing player picks the
+  order (R 5.2); with the event first, influence / coup / realignment is chosen only
+  after the event has resolved, against the DEFCON, map and hands it left.
 - US setup is 25 influence **including Canada 2**, which is easy to miss.
 
 ### Known gaps
@@ -371,6 +375,31 @@ trigger mechanism (`GameState.defer` / `Game._fire_deferred`) rather than per-ca
 We Will Bury You's cancellable victory points and Missile Envy's forced play both use it.
 
 ## Changes
+
+**2026-12-03: with an opponent's event first, operations are chosen after it (behaviour
+change; branch `rules/ops-after-event`).** R 5.2 lets the phasing player resolve the
+opponent's event before or after the operations of the card that carries it. The engine
+used to fix the operations use (influence, coup, realignment) first and only then ask
+about the order, so after an event that lowered DEFCON a player could be held to a coup
+chosen before it. The use is now chosen after the event (user ruling 2026-12-03).
+`tests/cards/test_mech_ops_after_event.py` pins it down.
+
+- **Decisions**: for a card carrying the opponent's playable event, the card-use decision
+  offers `use:event` (the event first) next to the operations uses (operations first,
+  event after) and the space race (no event). The separate yes/no question "Resolve the
+  event before your operations?" is gone. After the event, a second card-use decision
+  (`context["after_event"] = True`) offers the operations uses legal at that point; a
+  single legal use is not asked. Before that choice, a player threatened by the Cuban
+  Missile Crisis may cancel it again if a coup is possible. A player's own and neutral
+  cards, the space race, the headline and the ops-first order are unchanged.
+- **Vocabulary**: unchanged, no new key or decision type; `use:event` has the new
+  meaning above on an opponent's card. Flat encoding unchanged.
+- **Baselines**: `greedy` values an opponent's event first like its best operations use
+  (a tie, so the order stays random, as before) and re-scores the use after the event;
+  `safe_random` no longer treats an opponent's event first as riskier than after.
+- **Histories are not replayable**: action histories recorded on `544e59a` or earlier
+  diverge wherever an opponent's card was played for operations with its event playable,
+  which is nearly every game.
 
 **2026-11-25: rules audit (behaviour change; `rules-fix`).** An audit of the engine against
 the Deluxe rulebook, FAQ v5 and the card texts, plus rulings from the user where the written
