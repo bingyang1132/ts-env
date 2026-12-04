@@ -1174,7 +1174,8 @@ def test_ruling_chernobyl_names_only_whole_regions():
     assert "region:Europe" in keys and "region:Asia" in keys
 
 
-def test_ruling_nuclear_subs_spares_ops_coups_but_not_free_coups():
+def test_ruling_nuclear_subs_spares_every_us_coup():
+    """User ruling 2026-12-03 (replacing 2026-11-25): free coups are spared too."""
     game = _ar_game(Side.USA)
     state = game.state
     state.add_effect("Nuclear Subs", owner=Side.USA, expires="end_of_turn")
@@ -1183,7 +1184,7 @@ def test_ruling_nuclear_subs_spares_ops_coups_but_not_free_coups():
     game.coup(Side.USA, "Iran", 2)  # an operations coup (incl. 'as if N Ops')
     assert state.defcon == 5
     game.coup(Side.USA, "Cuba", 2, free=True)  # a free coup
-    assert state.defcon == 4
+    assert state.defcon == 5
 
 
 def test_ruling_star_wars_fetching_a_ussr_event_is_resolved_by_the_ussr():

@@ -615,12 +615,10 @@ def resolve_coup(
     if not free:
         state.military_ops[side] = min(5, state.military_ops[side] + ops)
 
-    # Nuclear Subs exempts US coups made with operations points in battlegrounds from
-    # degrading DEFCON -- including an event's "as if N Ops" operations, but not a free
-    # coup (user ruling 2026-11-25).
-    suppressed = (
-        side is Side.USA and not free and state.in_play("Nuclear Subs", owner=Side.USA)
-    )
+    # Nuclear Subs: "US Coup attempts in Battleground Countries do not affect the DEFCON
+    # track" -- every US coup attempt, a free coup an event grants included (user ruling
+    # 2026-12-03, replacing that of 2026-11-25).
+    suppressed = side is Side.USA and state.in_play("Nuclear Subs", owner=Side.USA)
     if COUNTRIES[name].battleground and not suppressed:
         state.change_defcon(-1)
 

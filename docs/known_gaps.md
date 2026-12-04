@@ -39,8 +39,9 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   ignore DEFCON geography, still degrade DEFCON in a battleground, and do not count toward
   military operations. Che counts as free. *R 6.3.5, 8.2.5; FAQ #47, #96; Che: user
   ruling 2026-11-25.*
-- **Nuclear Subs** spares US coups made with operations points (including "as if N Ops"
-  operations), not free coups. *User ruling, 2026-11-25.*
+- **Nuclear Subs** spares every US coup attempt in a battleground: operations coups
+  (including "as if N Ops" operations) and free coups (Tear Down This Wall) alike. *Card
+  text "US Coup attempts"; user ruling 2026-12-03, replacing that of 2026-11-25.*
 - **DEFCON 1** always loses for the phasing player (the headline's player in the headline
   phase); the only exception is the Cuban Missile Crisis, which loses for whoever
   initiates the coup. *R 8.1.3, FAQ #40, #62, #67.*
