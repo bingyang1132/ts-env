@@ -131,7 +131,8 @@ class TestChoiceComesAfterTheEvent:
 
 class TestOutsideTheRule:
     def test_own_event_has_no_operations_after_it(self):
-        """R 5.1: a player's own event played as the event is the whole play."""
+        """A player's own card played for its event: R 5.2 concerns only an opponent's
+        event, so no operations follow."""
         t = Table(turn=2)
         t.play(USSR, "Fidel", "event")
         assert t.done and t.s.inf(USSR, "Cuba") == 3
@@ -139,20 +140,20 @@ class TestOutsideTheRule:
     def test_neutral_event_has_no_operations_after_it(self):
         """A neutral card played for its event: no operations follow."""
         t = Table(turn=2)
-        t.hand(USA, "Arms Race")
         t.play(USSR, "Arms Race", "event")
-        assert t.done
+        assert t.done and t.where("Arms Race") == "discard"
 
     def test_space_race_does_not_trigger_the_event(self):
-        """R 6.4.5: a card placed on the Space Race does not trigger its event."""
+        """R 6.4.5: "Regardless of text on the card, an Event discarded to make a die
+        roll to advance on the Space Race track is not implemented." """
         t = Table(turn=2, defcon=3)
         t.dice(6)
         t.play(USSR, "Duck and Cover", "space")
         assert t.done and t.s.defcon == 3 and t.s.space_race[USSR] == 0
 
     def test_opponent_card_in_the_headline_is_event_only(self):
-        """R 4.5: a headlined card is resolved as an event; the opponent's card in the
-        headline gives no operations."""
+        """R 4.5C: headline cards' "Events take place in this phase"; the opponent's card
+        in the headline gives no operations."""
         t = Table(turn=2)
         t.hand(USSR, "Nasser")
         t.hand(USA, "Fidel")
