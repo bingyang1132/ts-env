@@ -397,7 +397,16 @@ def missile_envy(game, ctx):
 
     pool = [n for n in state.hand(opponent) if CARDS[n].ops > 0]
     if not pool:
-        state.note("Missile Envy: the opponent holds no operations card", ctx.player)
+        # Nothing to take (an empty hand, or only scoring cards): the player gets
+        # nothing, but Missile Envy still changes hands and must be spent for
+        # operations on the opponent's next action round (user ruling 2026-12-03).
+        state.hand(opponent).append(ctx.card)
+        state.must_play[int(opponent)] = ctx.card
+        state.note(
+            "Missile Envy: the opponent holds no operations card; Missile Envy passes "
+            "to them all the same",
+            ctx.player,
+        )
         return (yield from nothing())
 
     # "Highest valued" is the holder's modified operations value (user ruling

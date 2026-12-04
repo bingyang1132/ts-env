@@ -205,3 +205,48 @@ class TestDefectorsInASovietActionRound:
         t.play(USSR, "Defectors", "space")
         assert t.done
         assert t.s.vp == 0
+
+
+# --------------------------------------------------------------------------- #
+# U2: Missile Envy with nothing to take still changes hands
+# --------------------------------------------------------------------------- #
+
+
+class TestMissileEnvyWithNothingToTake:
+    """PD #49: "Exchange this card for your opponent's highest valued Operations card
+    in his hand ... Opponent must use this card for Operations during his next action
+    round." User ruling 2026-12-03: with no operations card to take (an empty hand, or
+    only scoring cards), the player gets nothing, but the opponent still receives
+    Missile Envy and must spend it for operations on their next action round."""
+
+    def test_empty_hand(self):
+        t = Table(turn=4)
+        t.play(USSR, "Missile Envy", "event")
+        assert t.done
+        assert t.s.hands[USA] == ["Missile Envy"]
+        assert t.s.must_play[int(USA)] == "Missile Envy"
+        assert t.where("Missile Envy") == "usa_hand"
+
+    def test_only_scoring_cards(self):
+        t = Table(turn=4)
+        t.hand(USA, "Asia Scoring")
+        t.play(USSR, "Missile Envy", "event")
+        assert t.done
+        assert sorted(t.s.hands[USA]) == ["Asia Scoring", "Missile Envy"]
+        assert t.s.hands[USSR] == []
+        assert t.s.must_play[int(USA)] == "Missile Envy"
+
+    def test_the_opponent_then_spends_it_for_operations(self):
+        t = Table(turn=4)
+        t.inf(usa={"Japan": 1})
+        t.play(USSR, "Missile Envy", "event")
+        t.action_round(USA)
+        if t.d is not None and t.d.type is DecisionType.CARD_USE:
+            assert "use:event" not in t.keys() and "use:space" not in t.keys()
+        t.finish_with(lambda d: "use:influence" if "use:influence" in d.legal_keys
+                      else ("country:Japan" if "country:Japan" in d.legal_keys
+                            else d.legal_keys[0]))
+        assert t.s.inf(USA, "Japan") == 3
+        assert t.in_cycle("Missile Envy")
+        assert t.s.must_play[int(USA)] is None
+
