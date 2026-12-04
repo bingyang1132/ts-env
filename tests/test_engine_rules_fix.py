@@ -223,11 +223,8 @@ def test_b11_no_ops_decisions_after_a_defcon_loss_mid_card():
     game._driver.close()
     game._driver = _single_play(game, "Duck and Cover", Side.USSR)
     game.decision = game._advance(None)
-    while game.decision is not None and game.decision.type.value == "card_use":
-        game.step("use:influence")
-        break
-    while game.decision is not None and game.decision.type.value == "confirm":
-        game.step("yes")  # event first
+    assert game.decision is not None and game.decision.type.value == "card_use"
+    game.step("use:event")  # the US event first
     assert state.is_over
     assert state.win_reason is WinReason.DEFCON
     assert game.decision is None

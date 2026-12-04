@@ -46,7 +46,7 @@ class TestC004DuckAndCover:
         loses."""
         t = Table(turn=2, defcon=2)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Duck and Cover", "influence", "yes")
+        t.play(USSR, "Duck and Cover", "event", then="influence")
         assert t.s.is_over and t.s.winner is USA and t.s.win_reason is WinReason.DEFCON
         # That no operations decision follows is checked in test_mech_endgame (B11).
 
@@ -109,7 +109,7 @@ class TestC005FiveYearPlan:
         t = Table(turn=2, defcon=2)
         t.inf(ussr={"Poland": 1})
         t.hand(USSR, "Duck and Cover")
-        t.play(USSR, "Five-Year Plan", "influence", "yes")
+        t.play(USSR, "Five-Year Plan", "event", then="influence")
         assert t.s.is_over and t.s.winner is USA and t.s.win_reason is WinReason.DEFCON
 
 
@@ -167,7 +167,7 @@ class TestC008Fidel:
         has an asterisk after the Event title, is removed)."""
         t = Table(turn=2)
         t.inf(usa={"Cuba": 1})
-        t.play(USA, "Fidel", "influence", "no", "country:Mexico", "country:Mexico")
+        t.play(USA, "Fidel", "influence", "country:Mexico", "country:Mexico")
         t.finish_with()
         assert t.s.inf(USA, "Cuba") == 0 and t.s.inf(USSR, "Cuba") == 3
         assert t.s.inf(USA, "Mexico") == 2
@@ -309,7 +309,7 @@ class TestC011KoreanWar:
         t = Table(turn=2)
         t.inf(usa={"South Korea": 1})
         t.dice(1)
-        t.play(USA, "Korean War", "influence", "yes", "country:Mexico", "country:Mexico")
+        t.play(USA, "Korean War", "event", "country:Mexico", "country:Mexico", then="influence")
         t.finish_with()
         assert t.s.military_ops[USSR] == 2 and t.s.military_ops[USA] == 0
 
@@ -1031,7 +1031,7 @@ class TestC035FormosanResolution:
         t.effect("Formosan Resolution", USA)
         t.inf(usa={"Taiwan": 3}, ussr={"North Korea": 3})
         t.dice(1)
-        t.play(USSR, "Duck and Cover", "coup", "yes")
+        t.play(USSR, "Duck and Cover", "event", then="coup")
         t.finish_with(lambda d: "country:Taiwan" if "country:Taiwan" in d.legal_keys else d.legal_keys[0])
         assert t.s.defcon == 4, "only Duck and Cover's own degrade"
 

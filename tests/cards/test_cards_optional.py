@@ -74,7 +74,7 @@ class TestC103Defectors:
         VP".\""""
         t = Table(turn=2)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Defectors", "influence", "yes", "country:Poland", "country:Poland")
+        t.play(USSR, "Defectors", "event", "country:Poland", "country:Poland", then="influence")
         assert t.done
         assert t.s.vp == -1
         assert t.in_cycle("Defectors")
@@ -129,7 +129,7 @@ class TestC104CambridgeFive:
         """R 5.2: the US playing it for ops lets the USSR implement the event."""
         t = Table(turn=2)
         t.hand(USA, "Europe Scoring")
-        t.play(USA, "The Cambridge Five", "influence", "yes")
+        t.play(USA, "The Cambridge Five", "event", then="influence")
         assert t.d is not None and t.d.player is USSR
         t.answer("country:Italy")
         t.finish_with(lambda d: "country:Mexico" if "country:Mexico" in d.legal_keys else d.legal_keys[0])
@@ -193,8 +193,9 @@ def _norad_turn(canada: int) -> Table:
     t.play_turn()
     t.answer("card:Fidel", "card:Panama Canal Returned")
     assert t.d is not None and t.d.type is DecisionType.PLAY_CARD and t.d.player is USSR
-    t.answer("card:Duck and Cover", "use:influence", "yes")
+    t.answer("card:Duck and Cover", "use:event")
     assert t.s.defcon == 2
+    t.answer("use:influence")
     t.answer("country:Poland", "country:Poland", "country:Poland")
     return t
 

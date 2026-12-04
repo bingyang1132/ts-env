@@ -1080,34 +1080,64 @@ class Game:
         yield from self._perform_use(name, side, uses)
         state.playing_card = previous
 
+    def _opponent_event_fires(self, name: str, side: Side) -> bool:
+        """Whether *side* using *name* for operations triggers the opponent's event."""
+        c = CARDS[name]
+        return (
+            c.side is not None
+            and c.side is not side
+            and self._event_is_playable(name, c.side)
+        )
+
+    def _ops_options(self, name: str, side: Side, ops: int) -> list[Action]:
+        """The operations uses of *name* open to *side* right now, worth *ops* each."""
+        state = self.state
+        options: list[Action] = []
+        if ops <= 0:
+            return options
+        bonus = " (+1 more if every point goes to Asia)" if name == CHINA_CARD else ""
+        if Region.SOUTHEAST_ASIA in self._ops_bonus_regions(name, side):
+            bonus += " (+1 more if every point goes to Southeast Asia: Vietnam Revolts)"
+        options.append(use_action(OpsUse.INFLUENCE, f"place {ops} influence{bonus}"))
+        if any(rules.can_coup(state, side, n) for n in COUNTRY_ORDER):
+            options.append(use_action(OpsUse.COUP, f"coup with {ops} ops{bonus}"))
+        if any(rules.can_realign(state, side, n) for n in COUNTRY_ORDER):
+            options.append(use_action(OpsUse.REALIGN, f"{ops} realignment rolls{bonus}"))
+        return options
+
     def _choose_use(
         self, name: str, side: Side, *, operations_only: bool = False
     ) -> Iterator[Decision]:
         """Ask how the card is being used, returning an :class:`OpsUse`.
 
-        *operations_only* drops the event and space race options, for a card the player
-        has been compelled to spend on operations.
+        For a card carrying the opponent's event, which occurs whenever the card is used
+        for operations, the choice also fixes the order (rule 5.2): an operations use
+        (influence, coup, realignment) means operations first and the event after;
+        ``use:event`` means the event first, with the operations use chosen only once it
+        has resolved (:meth:`_choose_ops_after_event`).
+
+        *operations_only* drops the player's own event and the space race, for a card
+        the player is compelled to spend on operations. Taking an opponent's event first
+        is still an operations play, so it stays on offer.
         """
         state = self.state
         c = CARDS[name]
         options: list[Action] = []
 
+        ops = self.effective_ops(name, side)
         own_event = c.event_belongs_to(side)
         if not operations_only and own_event and self._event_is_playable(name, side):
             options.append(use_action(OpsUse.EVENT, "resolve the event"))
-
-        ops = self.effective_ops(name, side)
-        bonus = " (+1 more if every point goes to Asia)" if name == CHINA_CARD else ""
-        if Region.SOUTHEAST_ASIA in self._ops_bonus_regions(name, side):
-            bonus += " (+1 more if every point goes to Southeast Asia: Vietnam Revolts)"
-        if ops > 0:
-            options.append(use_action(OpsUse.INFLUENCE, f"place {ops} influence{bonus}"))
-            if any(rules.can_coup(state, side, n) for n in COUNTRY_ORDER):
-                options.append(use_action(OpsUse.COUP, f"coup with {ops} ops{bonus}"))
-            if any(rules.can_realign(state, side, n) for n in COUNTRY_ORDER):
-                options.append(
-                    use_action(OpsUse.REALIGN, f"{ops} realignment rolls{bonus}")
+        elif not own_event and ops > 0 and self._opponent_event_fires(name, side):
+            assert c.side is not None
+            options.append(
+                use_action(
+                    OpsUse.EVENT,
+                    f"the {c.side.label} event first, then choose how to use the ops",
                 )
+            )
+
+        options += self._ops_options(name, side, ops)
 
         if not operations_only and self._can_space(name, side):
             box = spacerace.next_box(state.space_race[side])
@@ -1122,24 +1152,65 @@ class Game:
         if len(options) == 1:
             return OpsUse(options[0].value)
 
+        context: dict[str, Any] = {"card": name, "ops": ops, "event_text": c.event_text}
+        prompt = (
+            f"How will you use {name}? ({c.ops} ops"
+            + (f", effective {ops}" if ops != c.ops else "")
+            + ")"
+        )
+        if not own_event and any(a.value == OpsUse.EVENT.value for a in options):
+            assert c.side is not None
+            prompt += (
+                f" Its {c.side.label} event will occur: an operations use resolves it"
+                " after your operations, the event option resolves it first."
+            )
+        action = yield from self.ask(
+            Decision(DecisionType.CARD_USE, side, prompt, tuple(options), context)
+        )
+        return OpsUse(action.value)
+
+    def _choose_ops_after_event(self, name: str, side: Side) -> Iterator[Decision]:
+        """After an opponent's event resolved first, ask how to spend *name*'s ops.
+
+        Asked only now, so the choice sees whatever the event did to DEFCON, the map
+        and the hands. Returns the chosen :class:`OpsUse` and the card's operations
+        value, recomputed after the event.
+        """
+        c = CARDS[name]
+        state = self.state
+        if any(rules.can_coup(state, side, n) for n in COUNTRY_ORDER):
+            # The event may have changed whether a coup is worth the crisis, so the
+            # threatened player may buy it off again before choosing (FAQ #40).
+            yield from self._offer_cuban_missile_crisis_cancel(side)
+        ops = self.effective_ops(name, side)
+        options = self._ops_options(name, side, ops)
+        assert options, f"{name} has no operations value"
+        if len(options) == 1:
+            return OpsUse(options[0].value), ops
         action = yield from self.ask(
             Decision(
                 DecisionType.CARD_USE,
                 side,
-                f"How will you use {name}? ({c.ops} ops"
-                + (f", effective {ops}" if ops != c.ops else "")
-                + ")",
+                f"The event of {name} has resolved. How will you use its {ops} ops?",
                 tuple(options),
-                {"card": name, "ops": ops, "event_text": c.event_text},
+                {
+                    "card": name,
+                    "ops": ops,
+                    "event_text": c.event_text,
+                    "after_event": True,
+                },
             )
         )
-        return OpsUse(action.value)
+        return OpsUse(action.value), ops
 
     def _perform_use(self, name: str, side: Side, use: OpsUse) -> Iterator[Decision]:
         state = self.state
         c = CARDS[name]
 
-        yield from self._settle_we_will_bury_you_before(name, as_event=use is OpsUse.EVENT)
+        own_event = c.event_belongs_to(side)
+        yield from self._settle_we_will_bury_you_before(
+            name, as_event=use is OpsUse.EVENT and own_event
+        )
         if state.is_over:
             return
         ops = self.effective_ops(name, side)
@@ -1149,7 +1220,7 @@ class Game:
         if use is not OpsUse.SPACE:
             self._check_flower_power(name, side)
 
-        if use is OpsUse.EVENT:
+        if use is OpsUse.EVENT and own_event:
             state.note(f"plays {name} for its event", side)
             yield from self._resolve_event(name, side)
             self._retire_card(name, side, as_event=True)
@@ -1165,25 +1236,24 @@ class Game:
             self._retire_card(name, side, as_event=False)
             return
 
-        # Using a card that carries the opponent's event triggers that event too.
-        opponent_event = (
-            c.side is not None
-            and c.side is not side
-            and self._event_is_playable(name, c.side)
-        )
+        # Using a card that carries the opponent's event triggers that event too. With
+        # ``use:event`` the event comes first; with an operations use, after.
+        opponent_event = self._opponent_event_fires(name, side)
+        event_first = use is OpsUse.EVENT
 
-        event_first = False
-        if opponent_event:
-            event_first = yield from self.confirm(
-                side,
-                f"{name} carries the {c.side.label} event, which will occur. "
-                "Resolve the event before your operations?",
-                card=name,
-                event_text=c.event_text,
-            )
-
-        if opponent_event and event_first:
-            yield from self._resolve_event(name, c.side, triggered_by_opponent=True)
+        if event_first:
+            if opponent_event:
+                assert c.side is not None
+                state.note(
+                    f"plays {name} for operations, {c.side.label} event first", side
+                )
+                yield from self._resolve_event(name, c.side, triggered_by_opponent=True)
+                if state.is_over:
+                    self._retire_card(name, side, as_event=True)
+                    return
+            # Rule 5.2: the operations are conducted after the event, so how to conduct
+            # them is decided now, against the position the event left.
+            use, ops = yield from self._choose_ops_after_event(name, side)
 
         state.note(f"plays {name} for {ops} ops ({use.value})", side)
         yield from self.conduct_operations(

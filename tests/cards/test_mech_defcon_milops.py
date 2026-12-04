@@ -60,7 +60,7 @@ class TestDefconLoss:
         t = Table(turn=2, defcon=2)
         t.inf(ussr={"Angola": 1, "Poland": 1})
         t.dice(1)
-        t.play(USSR, "CIA Created", "influence", "yes")
+        t.play(USSR, "CIA Created", "event", then="influence")
         if t.d is not None and t.d.type.value == "card_use":
             t.answer("use:coup")
         if t.d is not None and "country:Angola" in t.keys():

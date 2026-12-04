@@ -115,15 +115,19 @@ class TestOpponentEvents:
         before or after the Operations are conducted.\""""
         t = Table(turn=2)
         t.inf(usa={"Mexico": 1})
-        t.play(USA, "Fidel", "influence")
-        assert t.d.type is DecisionType.CONFIRM and t.d.player is USA
+        t.play(USA, "Fidel", None)
+        assert t.d.type is DecisionType.CARD_USE and t.d.player is USA
+        # "use:event" is the event first; an operations use is operations first.
+        assert {"use:event", "use:influence"} <= set(t.keys())
+        t.answer("use:influence")
+        assert t.d.type is DecisionType.PLACE_INFLUENCE, "no separate timing question"
 
     def test_event_after_operations(self):
         """R 5.2: choosing "after": the US places into Cuba first (US 1 -> 3), then Fidel
         removes all of it."""
         t = Table(turn=2)
         t.inf(usa={"Cuba": 1})
-        t.play(USA, "Fidel", "influence", "no", "country:Cuba", "country:Cuba")
+        t.play(USA, "Fidel", "influence", "country:Cuba", "country:Cuba")
         t.finish_with()
         assert t.s.inf(USA, "Cuba") == 0 and t.s.inf(USSR, "Cuba") == 3
 

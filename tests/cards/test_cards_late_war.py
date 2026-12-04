@@ -42,7 +42,7 @@ class TestC082IranianHostageCrisis:
         asterisked card leaves the game."""
         t = Table(turn=8)
         t.inf(usa={"Iran": 2})
-        t.play(USA, "Iranian Hostage Crisis", "influence", "yes")
+        t.play(USA, "Iranian Hostage Crisis", "event", then="influence")
         t.finish_with(lambda d: "country:Mexico" if "country:Mexico" in d.legal_keys else d.legal_keys[0])
         assert t.s.inf(USA, "Iran") == 0 and t.s.inf(USSR, "Iran") == 2
         assert t.gone_for_good("Iranian Hostage Crisis")
@@ -91,7 +91,7 @@ class TestC083TheIronLady:
         """R 5.2: USSR plays the US card for ops -> the US event occurs (US +1 VP)."""
         t = Table(turn=8)
         t.inf(ussr={"UK": 1, "Poland": 1})
-        t.play(USSR, "The Iron Lady", "influence", "yes")
+        t.play(USSR, "The Iron Lady", "event", then="influence")
         t.finish_with(lambda d: "country:Poland" if "country:Poland" in d.legal_keys else d.legal_keys[0])
         assert t.s.inf(USSR, "UK") == 0 and t.s.vp == -1
         assert t.gone_for_good("The Iron Lady")
@@ -411,7 +411,7 @@ class TestC089KAL007:
         the USSR action round -> the USSR loses."""
         t = Table(turn=8, defcon=2)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Soviets Shoot Down KAL-007", "influence", "yes")
+        t.play(USSR, "Soviets Shoot Down KAL-007", "event", then="influence")
         assert t.s.is_over and t.s.winner is USA and t.s.win_reason is WinReason.DEFCON
 
 
@@ -518,7 +518,7 @@ class TestC091Ortega:
         t = Table(turn=8, defcon=2)
         t.inf(usa={"Cuba": 2, "Canada": 1})
         t.dice(6)
-        t.play(USA, "Ortega Elected in Nicaragua", "influence", "yes")
+        t.play(USA, "Ortega Elected in Nicaragua", "event", then="influence")
         assert t.d is not None and t.d.player is USSR
         t.answer("country:Cuba")
         assert t.s.is_over and t.s.win_reason is WinReason.DEFCON
@@ -881,7 +881,7 @@ class TestC099PershingII:
         """R 5.2: the US playing it for ops triggers the USSR event (USSR +1)."""
         t = Table(turn=8)
         t.inf(usa={"Italy": 2})
-        t.play(USA, "Pershing II Deployed", "influence", "yes")
+        t.play(USA, "Pershing II Deployed", "event", then="influence")
         t.finish_with(lambda d: "country:Mexico" if "country:Mexico" in d.legal_keys else d.legal_keys[0])
         assert t.s.vp == 1 and t.s.inf(USA, "Italy") == 1
 

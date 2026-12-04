@@ -252,7 +252,7 @@ class TestC040CubanMissileCrisis:
         t.effect("Cuban Missile Crisis", USSR, expires="end_of_turn")
         t.s.defcon = 2
         t.inf(usa={"Turkey": 2}, ussr={"Poland": 1})
-        t.play(USSR, "CIA Created", "influence", "yes")
+        t.play(USSR, "CIA Created", "event", then="influence")
         assert t.d is not None and t.d.player is USA
         assert t.d.type is DecisionType.CONFIRM, (
             f"US offered {t.d.type} without a chance to cancel the crisis first"
@@ -328,7 +328,7 @@ class TestC041NuclearSubs:
         """R 5.2: the opponent's event still occurs when the card is used for ops."""
         t = Table(turn=4)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Nuclear Subs", "influence", "yes", "country:Poland", "country:Poland")
+        t.play(USSR, "Nuclear Subs", "event", "country:Poland", "country:Poland", then="influence")
         t.finish_with()
         assert t.s.in_play("Nuclear Subs", owner=USA)
 
@@ -361,7 +361,7 @@ class TestC042Quagmire:
     def test_us_playing_it_for_ops_traps_itself(self):
         """R 5.2: the US using Quagmire for operations triggers the USSR event."""
         t = Table(turn=4)
-        t.play(USA, "Quagmire", "influence", "no", "country:Mexico", "country:Mexico", "country:Mexico")
+        t.play(USA, "Quagmire", "influence", "country:Mexico", "country:Mexico", "country:Mexico")
         t.finish_with()
         assert t.s.in_play("Quagmire", owner=USA)
 
@@ -433,7 +433,7 @@ class TestC044BearTrap:
         """R 5.2: the USSR using Bear Trap for operations triggers the US event."""
         t = Table(turn=4)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Bear Trap", "influence", "no", "country:Poland", "country:Poland", "country:Poland")
+        t.play(USSR, "Bear Trap", "influence", "country:Poland", "country:Poland", "country:Poland")
         t.finish_with()
         assert t.s.in_play("Bear Trap", owner=USSR)
 
@@ -539,7 +539,7 @@ class TestC046HowILearned:
         t = Table(turn=4, defcon=4)
         t.inf(ussr={"Poland": 1})
         t.hand(USSR, HILTSW)
-        t.play(USSR, "Grain Sales to Soviets", "influence", "yes")
+        t.play(USSR, "Grain Sales to Soviets", "event", then="influence")
         # Grain Sales: the US takes the only USSR card and plays it.
         assert t.d.type is DecisionType.CONFIRM and t.d.player is USA
         t.answer("yes")
@@ -619,7 +619,7 @@ class TestC048KitchenDebates:
         removes it."""
         t = Table(turn=4)
         t.inf(usa={"Iran": 2, "Panama": 2}, ussr={"Poland": 1})
-        t.play(USSR, "Kitchen Debates", "influence", "yes")
+        t.play(USSR, "Kitchen Debates", "event", then="influence")
         t.finish_with()
         assert t.s.vp == -2
         assert t.gone_for_good("Kitchen Debates")
@@ -800,7 +800,7 @@ class TestC050WeWillBuryYou:
         Action Round for the VP to be awarded". When the US itself uses the card for
         ops, the 3 VP wait for the US's *next* action round."""
         t = Table(turn=4, defcon=5)
-        t.play(USA, WWBY, "influence", "yes", *["country:Mexico"] * 4)
+        t.play(USA, WWBY, "event", *["country:Mexico"] * 4, then="influence")
         t.finish_with()
         assert t.s.defcon == 4 and t.s.vp == 0
         t.play(USA, "Panama Canal Returned", "event")
@@ -859,7 +859,7 @@ class TestC052PortugueseEmpireCrumbles:
     def test_us_ops_play_triggers_it(self):
         """R 5.2: the US using it for ops still gives the USSR its influence."""
         t = Table(turn=4)
-        t.play(USA, "Portuguese Empire Crumbles", "influence", "yes", "country:Mexico", "country:Mexico")
+        t.play(USA, "Portuguese Empire Crumbles", "event", "country:Mexico", "country:Mexico", then="influence")
         t.finish_with()
         assert t.s.inf(USSR, "Angola") == 2
         assert t.gone_for_good("Portuguese Empire Crumbles")
@@ -983,7 +983,7 @@ class TestC056MuslimRevolution:
         """R 5.2: the US using it for ops still fires the USSR event."""
         t = Table(turn=4)
         t.inf(usa={"Iran": 3, "Egypt": 2, "Jordan": 1})
-        t.play(USA, "Muslim Revolution", "influence", "yes", "country:Iran", "country:Egypt")
+        t.play(USA, "Muslim Revolution", "event", "country:Iran", "country:Egypt", then="influence")
         t.finish_with(lambda d: "country:Mexico" if "country:Mexico" in d.legal_keys else d.legal_keys[0])
         assert t.s.inf(USA, "Iran") == 0 and t.s.inf(USA, "Egypt") == 0
 
@@ -1085,6 +1085,6 @@ class TestC058CulturalRevolution:
     def test_us_ops_play_hands_the_china_card_over(self):
         """R 5.2: the US using it for ops triggers the USSR event."""
         t = Table(turn=4, china=USA)
-        t.play(USA, "Cultural Revolution", "influence", "yes", *["country:Mexico"] * 3)
+        t.play(USA, "Cultural Revolution", "event", *["country:Mexico"] * 3, then="influence")
         t.finish_with()
         assert t.s.china_card_owner is USSR and t.s.china_card_face_up
