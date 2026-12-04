@@ -658,8 +658,13 @@ def defectors(game, ctx):
             state.headline_cancelled.add(int(Side.USSR))
             state.note("Defectors cancels the unresolved USSR headline", ctx.player)
         return (yield from nothing())
-    if ctx.triggered_by_opponent:
-        # The USSR played it for operations: the US scores 1 VP.
+    # "If Defectors played by USSR during Soviet action round, US gains 1 VP": the
+    # event occurring in a Soviet action round pays, whoever's card set it off -- the
+    # USSR playing it for operations, Five-Year Plan discarding it, or the US playing
+    # it through Grain Sales to Soviets or Star Wars (user ruling 2026-12-03). The
+    # space race and UN Intervention never fire the event; the headline is handled
+    # above; in the US's own action round it does nothing.
+    if state.phase is Phase.ACTION_ROUND and state.phasing_player is Side.USSR:
         state.award_vp(Side.USA, 1)
-        state.note("Defectors played by the USSR for operations: US +1 VP", ctx.player)
+        state.note("Defectors in a Soviet action round: US +1 VP", ctx.player)
     return (yield from nothing())

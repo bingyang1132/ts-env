@@ -138,3 +138,70 @@ class TestLatinAmericanDeathSquadsStack:
         t.event(USA, "Latin American Death Squads")
         t.turn_end()
         assert not t.s.in_play("Latin American Death Squads")
+
+
+# --------------------------------------------------------------------------- #
+# U14b: Defectors in a Soviet action round pays the US however it is set off
+# --------------------------------------------------------------------------- #
+
+
+class TestDefectorsInASovietActionRound:
+    """PD #103: "If Defectors played by USSR during Soviet action round, US gains 1 VP
+    (unless played on the Space Race)." User ruling 2026-12-03: the US scores whenever
+    the Defectors event occurs during a Soviet action round, whoever's card set it off
+    -- a random discard from Five-Year Plan, or the US playing it through Grain Sales
+    to Soviets. Not in the headline, not on the space race, not under UN Intervention,
+    and not in the US's own action round."""
+
+    def test_five_year_plan_discarding_defectors(self):
+        """The USSR plays Five-Year Plan (a US event) for operations, event first; the
+        random discard is Defectors, whose event occurs: US +1 VP."""
+        t = Table(turn=4)
+        t.inf(ussr={"Poland": 1})
+        t.hand(USSR, "Defectors")
+        t.play(USSR, "Five-Year Plan", "event", then="influence")
+        assert t.s.vp == -1
+        t.finish_with(lambda d: "country:Poland")
+        assert t.s.vp == -1
+        assert t.in_cycle("Defectors")
+
+    def test_us_plays_it_through_grain_sales_in_a_soviet_round(self):
+        """The USSR plays Grain Sales to Soviets for operations, US event first; it
+        draws Defectors from the USSR hand and the US plays it for its event: still
+        a Soviet action round, so the US gains 1 VP."""
+        t = Table(turn=4)
+        t.inf(ussr={"Poland": 1})
+        t.hand(USSR, "Defectors")
+        t.play(USSR, "Grain Sales to Soviets", "event", then="influence")
+        assert t.d.type is DecisionType.CONFIRM and t.d.player is USA
+        t.answer("yes")
+        assert t.d.type is DecisionType.CARD_USE and t.d.player is USA
+        t.answer("use:event")
+        assert t.s.vp == -1
+        t.finish_with(lambda d: "country:Poland" if "country:Poland" in d.legal_keys
+                      else d.legal_keys[0])
+        assert t.s.vp == -1
+
+    def test_us_round_grain_sales_pays_nothing(self):
+        """The US plays Grain Sales to Soviets itself in its own round and plays the
+        Defectors it draws: a US action round, no VP."""
+        t = Table(turn=4)
+        t.hand(USSR, "Defectors")
+        t.play(USA, "Grain Sales to Soviets", "event", "yes", "use:event")
+        assert t.done
+        assert t.s.vp == 0
+
+    def test_us_playing_it_in_its_own_round_pays_nothing(self):
+        """U14a stays: the US may play Defectors as an event in its own action round,
+        with no effect and no VP."""
+        t = Table(turn=4)
+        t.play(USA, "Defectors", "event")
+        assert t.done
+        assert t.s.vp == 0
+
+    def test_space_race_pays_nothing(self):
+        t = Table(turn=4)
+        t.dice(6)
+        t.play(USSR, "Defectors", "space")
+        assert t.done
+        assert t.s.vp == 0

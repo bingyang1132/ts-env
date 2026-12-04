@@ -86,6 +86,12 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   and the US (phasing) carries DEFCON blame. *User ruling, 2026-11-25.*
 - **Grain Sales drawing Defectors** in the headline phase cancels the USSR headline if it
   has not resolved yet. *User ruling, 2026-11-25.*
+- **Defectors in a Soviet action round** gives the US 1 VP whenever its event occurs
+  there, whoever's card set it off: the USSR playing it for operations, Five-Year Plan
+  discarding it, or the US itself playing it through Grain Sales to Soviets or Star
+  Wars. Never on the space race, under UN Intervention, in the headline, or in the US's
+  own action round (where the US may play it as an event with no effect). *User ruling
+  2026-12-03.*
 - **The Reformer / Glasnost**: Glasnost does not remove The Reformer (card text).
 - **We Will Bury You**: the 3 VP are scored the moment the US's next action round
   commits to anything but a UN Intervention event -- its card choice, or, when that card
