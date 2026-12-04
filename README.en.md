@@ -349,9 +349,10 @@ handled correctly here:
 - **Each realignment roll spends one operations point**: a 4-op card buys at most four
   rolls (the same country may be chosen again, and the player may pass early); the China
   Card's Asia bonus adds a fifth only when every roll was in Asia.
-- **Free coups** in a named region (Junta, Ortega, Tear Down This Wall, Che) ignore
+- **Free coups** in a named region (Junta, Ortega, Tear Down This Wall) ignore
   DEFCON geography and do not count toward required military operations, but still
-  degrade DEFCON in a battleground. "As if they played an N Ops card" events are normal
+  degrade DEFCON in a battleground (not a US one under Nuclear Subs). Che's coups are
+  not free: they count toward military operations. "As if they played an N Ops card" events are normal
   operations: they do count, and DEFCON geography applies.
 - **Final scoring** scores every region, excludes Southeast Asia (already inside Asia),
   and Europe control still wins outright.

@@ -35,10 +35,11 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   and degrades DEFCON in a battleground, and DEFCON 1 loses for the phasing player (the
   player of the card). Grain Sales' own operations, UN Intervention and a card taken by
   Missile Envy are normal plays too. *User ruling, 2026-11-25.*
-- **Free coups** in a named region (Junta, Ortega Elected, Tear Down This Wall, Che)
+- **Free coups** in a named region (Junta, Ortega Elected, Tear Down This Wall)
   ignore DEFCON geography, still degrade DEFCON in a battleground, and do not count toward
-  military operations. Che counts as free. *R 6.3.5, 8.2.5; FAQ #47, #96; Che: user
-  ruling 2026-11-25.*
+  military operations. Che's coups are not free ("a Coup attempt using this card's
+  Operations value"): they count toward the USSR's military operations. *R 6.3.5, 8.2.5;
+  FAQ #47, #96; Che: user ruling 2026-12-03, replacing that of 2026-11-25.*
 - **Nuclear Subs** spares every US coup attempt in a battleground: operations coups
   (including "as if N Ops" operations) and free coups (Tear Down This Wall) alike. *Card
   text "US Coup attempts"; user ruling 2026-12-03, replacing that of 2026-11-25.*

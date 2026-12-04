@@ -275,15 +275,15 @@ class TestC107Che:
         assert t.s.inf(USA, "Honduras") == 1 and t.s.inf(USA, "Zimbabwe") == 1
 
     def test_military_ops_credit(self):
-        """User ruling 2026-11-25: Che's coups are free coups (R 8.2.5): they do not
-        count toward required military operations."""
+        """User ruling 2026-12-03 (replacing 2026-11-25): Che's coups are not free
+        coups, so they count toward required military operations."""
         t = Table(turn=5)
         t.inf(usa={"Zimbabwe": 1})
         t.dice(6)
         t.play(USSR, "Che", "event", "country:Zimbabwe")
         t.finish_with()
         assert t.s.inf(USA, "Zimbabwe") == 0
-        assert t.s.military_ops[USSR] == 0
+        assert t.s.military_ops[USSR] == 3
 
 
 # --------------------------------------------------------------------------- #

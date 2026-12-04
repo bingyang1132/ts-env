@@ -356,8 +356,10 @@ def che(game, ctx):
     state = game.state
     ops = game.effective_ops(ctx.card, Side.USSR)
 
-    # A free coup in named regions (user ruling 2026-11-25): no military operations,
-    # DEFCON geography ignored (it never closes these regions anyway).
+    # Not a free coup (user ruling 2026-12-03, replacing that of 2026-11-25): the card
+    # says "a Coup attempt using this card's Operations value", not "a free Coup
+    # attempt", so both attempts count toward military operations. DEFCON geography
+    # never closes these three regions.
     yield from game._offer_cuban_missile_crisis_cancel(Side.USSR)
     if state.is_over:
         return
@@ -374,7 +376,7 @@ def che(game, ctx):
     if first is None:
         return
 
-    result = game.coup(Side.USSR, first, ops, free=True)
+    result = game.coup(Side.USSR, first, ops)
     # A second attempt only if the first actually took US influence off the board.
     if result.removed == 0 or state.is_over:
         return
@@ -390,7 +392,7 @@ def che(game, ctx):
         ops=ops,
     )
     if again is not None:
-        game.coup(Side.USSR, again, ops, free=True)
+        game.coup(Side.USSR, again, ops)
 
 
 # --------------------------------------------------------------------------- #

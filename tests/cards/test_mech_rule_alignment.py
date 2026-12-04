@@ -44,3 +44,45 @@ class TestNuclearSubsCoversFreeCoups:
         coup = next(k for k, label in labels.items() if "coup" in label)
         t.answer(coup, "country:Poland")
         assert t.s.defcon == 3
+
+
+# --------------------------------------------------------------------------- #
+# U4: Che's coups count toward military operations
+# --------------------------------------------------------------------------- #
+
+
+class TestCheCountsMilitaryOperations:
+    def test_che_coup_earns_military_operations(self):
+        """PD #107: "USSR may immediately make a Coup attempt using this card's
+        Operations value" -- not worded as a free coup (contrast Junta's "free Coup
+        attempt"), so R 8.2.5 does not apply and the coup counts toward military
+        operations (user ruling 2026-12-03). Zimbabwe (stab 1): 6 + 3 > 2."""
+        t = Table(turn=5)
+        t.inf(usa={"Zimbabwe": 1})
+        t.dice(6)
+        t.play(USSR, "Che", "event", "country:Zimbabwe")
+        t.finish_with()
+        assert t.s.inf(USA, "Zimbabwe") == 0
+        assert t.s.military_ops[USSR] == 3
+
+    def test_both_coups_count_capped_at_five(self):
+        """Both of Che's attempts count; the track stops at 5 (R 8.2.3)."""
+        t = Table(turn=5)
+        t.inf(usa={"Cameroon": 1, "Zimbabwe": 1})
+        t.dice(6, 6)
+        t.play(USSR, "Che", "event", "country:Cameroon", "country:Zimbabwe")
+        assert t.done
+        assert t.s.military_ops[USSR] == 5
+
+    def test_che_triggered_by_the_us_counts_for_the_ussr(self):
+        """The US plays Che for operations (influence first); the USSR's coup in the
+        event still counts toward the USSR's military operations."""
+        t = Table(turn=5)
+        t.inf(usa={"Zimbabwe": 1, "Japan": 1})
+        t.dice(6)
+        t.play(USA, "Che", "influence", "country:Japan", "country:Japan", "country:Japan")
+        assert t.d is not None and t.d.player is USSR
+        t.answer("country:Zimbabwe")
+        t.finish_with()
+        assert t.s.military_ops[USSR] == 3
+        assert t.s.military_ops[USA] == 0
