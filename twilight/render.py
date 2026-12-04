@@ -216,6 +216,10 @@ def render(obs: Observation, *, include_log: bool = True) -> str:
         parts.append("")
         parts.append("OPPONENT HAND (revealed to you)")
         parts.append("    " + ", ".join(obs.opponent_hand_revealed))
+    elif obs.opponent_known_cards:
+        parts.append("")
+        parts.append("KNOWN OPPONENT CARDS (held since the draw pile last ran out)")
+        parts.append("    " + ", ".join(obs.opponent_known_cards))
 
     if obs.effects:
         parts.append("")

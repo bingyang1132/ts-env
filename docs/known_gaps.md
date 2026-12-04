@@ -74,7 +74,12 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
 - **Reshuffle**: the discard pile becomes the new draw pile the moment the last card is
   drawn -- in the deal, Ask Not or Our Man in Tehran -- not when a card is next needed;
   cards discarded afterwards wait for the following reshuffle. *R 4.3; user ruling
-  2026-12-03.*
+  2026-12-03.* At that moment both hands become known to the opponent (only the USSR's
+  when Our Man in Tehran runs the pile out): every other card is public, so a perfect
+  card counter could name them anyway. The observation lists those cards, while they
+  stay in the hand, as `opponent_known_cards`, encoded in the existing `opponent_hand`
+  channel; cards drawn later are hidden again. The `unseen` set is unchanged (still the
+  opponent's hand plus the draw pile). *User ruling 2026-12-03.*
 - **Extra action rounds** (Space Station, North Sea Oil: eight in all, not nine) may be
   forgone. *R 6.4.4; user ruling 2026-11-25.*
 - **Vietnam Revolts'** +1 applies to any USSR operations play spent entirely in Southeast

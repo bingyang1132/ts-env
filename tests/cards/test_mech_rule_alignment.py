@@ -570,3 +570,101 @@ class TestReshuffleWhenTheDeckRunsOut:
         assert sorted(t.s.deck) == ["Arms Race", "Blockade", "Duck and Cover", "NORAD",
                                     "Truman Doctrine"]
         assert t.s.discard == ["Fidel"]
+
+
+# --------------------------------------------------------------------------- #
+# U18b: the hands become known when the draw pile runs out
+# --------------------------------------------------------------------------- #
+
+
+class TestHandsKnownWhenTheDeckRunsOut:
+    """User ruling 2026-12-03, as in the DeepStruggle engine: when the draw pile runs
+    out, every card outside the two hands is public, so each player could name the
+    other's hand; the engine hands that deduction over. The cards held at that moment
+    are known to the opponent until they leave the hand; cards drawn afterwards are
+    not. Our Man in Tehran running out reveals only the USSR hand (the USSR cannot
+    tell the US hand from the cards being looked at)."""
+
+    _deal_position = staticmethod(TestReshuffleWhenTheDeckRunsOut._deal_position)
+
+    def test_the_deal_that_empties_the_deck_reveals_both_hands(self):
+        from twilight.encode import encode
+        from twilight.observe import observe
+
+        t = Table(turn=4)
+        stage = self._deal_position(t, ["Fidel", "Blockade"], ["Truman Doctrine"])
+        t.g._deal_cards(stage)
+        for side in (USSR, USA):
+            obs = observe(t.s, side)
+            theirs = sorted(t.s.hands[side.opponent])
+            assert sorted(obs.opponent_known_cards) == theirs
+            assert obs.opponent_hand_revealed is None, "not a whole-hand reveal effect"
+            assert encode(obs)["opponent_hand"].sum() == len(theirs)
+
+    def test_no_reveal_while_cards_remain(self):
+        from twilight.observe import observe
+
+        t = Table(turn=4)
+        stage = self._deal_position(t, ["Fidel", "Blockade", "NORAD"], [])
+        t.g._deal_cards(stage)
+        assert t.s.deck == ["NORAD"]
+        assert observe(t.s, USSR).opponent_known_cards == ()
+
+    def test_cards_that_leave_the_hand_and_later_draws_are_not_known(self):
+        from twilight.observe import observe
+
+        t = Table(turn=4)
+        stage = self._deal_position(t, ["Fidel", "Blockade"], ["Truman Doctrine"])
+        t.g._deal_cards(stage)
+        played = t.s.hands[USA][0]
+        t.s.hands[USA].remove(played)
+        t.s.discard_card(played)
+        drawn = t.s.draw_card(into=USA)
+        assert drawn == "Truman Doctrine"
+        known = observe(t.s, USSR).opponent_known_cards
+        assert played not in known
+        # The draw emptied the deck again: the new card is revealed with the rest.
+        assert "Truman Doctrine" in known
+
+    def test_a_later_draw_from_a_fuller_deck_stays_hidden(self):
+        from twilight.observe import observe
+
+        t = Table(turn=4)
+        stage = self._deal_position(t, ["Fidel", "Blockade"], ["Truman Doctrine", "NORAD"])
+        t.g._deal_cards(stage)
+        drawn = t.s.draw_card(into=USA)
+        assert t.s.deck, "one card left"
+        known = observe(t.s, USSR).opponent_known_cards
+        assert drawn not in known and len(known) == 9
+
+    def test_our_man_in_tehran_reveals_only_the_ussr_hand(self):
+        from twilight.observe import observe
+
+        t = Table(turn=5, defcon=4)
+        t.inf(usa={"Iran": 2})
+        t.hand(USSR, "Arms Race")
+        t.hand(USA, "Duck and Cover")
+        t.deck("Fidel", "Blockade")
+        t.discard("Truman Doctrine")
+        t.play(USA, "Our Man In Tehran", "event", "pass")
+        assert t.done
+        assert observe(t.s, USA).opponent_known_cards == ("Arms Race",)
+        assert observe(t.s, USSR).opponent_known_cards == ()
+
+    def test_text_view_lists_the_known_cards(self):
+        from twilight.observe import observe
+        from twilight.render import render
+
+        t = Table(turn=4)
+        stage = self._deal_position(t, ["Fidel", "Blockade"], ["Truman Doctrine"])
+        t.g._deal_cards(stage)
+        text = render(observe(t.s, USSR))
+        assert "KNOWN OPPONENT CARDS" in text and "OPPONENT HAND" not in text
+
+    def test_clone_keeps_what_is_known(self):
+        t = Table(turn=4)
+        stage = self._deal_position(t, ["Fidel", "Blockade"], ["Truman Doctrine"])
+        t.g._deal_cards(stage)
+        copy = t.s.copy()
+        assert copy.known_hand(USA) == t.s.known_hand(USA)
+        assert copy.hand_known is not t.s.hand_known

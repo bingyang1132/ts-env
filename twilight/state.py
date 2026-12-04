@@ -119,6 +119,12 @@ class GameState:
     stages_in_deck: set[Stage] = field(default_factory=set)
     #: Whether the seven optional cards (104-110) are in this game at all.
     optional_cards: bool = False
+    #: Per holder, cards of that hand the opponent has seen, set when the draw pile
+    #: runs out (see :meth:`known_hand`). Stale entries -- cards that have left the
+    #: hand -- are ignored on reading and pruned at every reshuffle.
+    hand_known: list[frozenset[str]] = field(
+        default_factory=lambda: [frozenset(), frozenset()]
+    )
 
     # -- effects ----------------------------------------------------------- #
     effects: dict[str, ActiveEffect] = field(default_factory=dict)
@@ -435,27 +441,65 @@ class GameState:
             cards.append(CHINA_CARD)
         return cards
 
-    def draw_card(self, *, into: Side | None = None) -> str | None:
+    def draw_card(
+        self,
+        *,
+        into: Side | None = None,
+        reveal: tuple[Side, ...] = (Side.USSR, Side.USA),
+    ) -> str | None:
         """Take the top card, into *into*'s hand if given.
 
         The discard pile is reshuffled into a new draw pile the moment the last card
         is taken (rule 4.3; user ruling 2026-12-03), not when a card is next needed,
         so cards discarded later wait for the following reshuffle. A deck found empty
         (its discard pile was empty when it ran out) is reshuffled on the spot.
+
+        When the draw pile runs out, the hands of *reveal* become known to their
+        opponents (see :meth:`reveal_hand`).
         """
         if not self.deck:
-            self._deck_ran_out()
+            self._deck_ran_out(reveal)
             if not self.deck:
                 return None
         name = self.deck.pop()
         if into is not None:
             self.hands[into].append(name)
         if not self.deck:
-            self._deck_ran_out()
+            self._deck_ran_out(reveal)
         return name
 
-    def _deck_ran_out(self) -> None:
-        """The draw pile is empty: the discard pile becomes the new one."""
+    def known_hand(self, side: Side) -> tuple[str, ...]:
+        """The cards in *side*'s hand that *side*'s opponent has seen, in hand order."""
+        known = self.hand_known[side]
+        if not known:
+            return ()
+        return tuple(n for n in self.hands[side] if n in known)
+
+    def reveal_hand(self, side: Side) -> None:
+        """Every card *side* holds now becomes known to the opponent.
+
+        Used when the draw pile runs out (user ruling 2026-12-03): every card outside
+        the two hands is then public, so each player could name the other's hand as
+        what they cannot see. Knowledge attaches to the cards held now; a card drawn
+        later is hidden again, and a card that leaves the hand stops counting.
+        """
+        self.hand_known[side] = frozenset(self.hands[side])
+
+    def _deck_ran_out(self, reveal: tuple[Side, ...] = (Side.USSR, Side.USA)) -> None:
+        """The draw pile is empty: reveal *reveal*'s hands, then the discard pile
+        becomes the new draw pile."""
+        known = list(self.hand_known)
+        for side in Side:
+            if known[side]:
+                known[side] = known[side] & frozenset(self.hands[side])
+        self.hand_known = known
+        for side in reveal:
+            self.reveal_hand(side)
+        self.note(
+            "draw pile empty: "
+            + " and ".join(f"the {s.label} hand" for s in reveal)
+            + (" revealed" if reveal else "")
+        )
         if not self.discard:
             return
         self.deck = list(self.discard)
@@ -543,6 +587,7 @@ _COPY = {
     "china_card_face_up": 0,
     "stages_in_deck": 1,
     "optional_cards": 0,
+    "hand_known": 1,
     "effects": 3,
     "events_resolved": 1,
     "phase": 0,

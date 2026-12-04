@@ -135,6 +135,11 @@ class Observation:
     #: soon as it is chosen when the observer holds Man in Earth Orbit (rule 6.4.4).
     #: Not part of the numeric encoding (see :mod:`twilight.encode`).
     opponent_headline: str | None = None
+    #: Cards in the opponent's hand the observer has seen: the whole hand as it stood
+    #: when the draw pile last ran out, less what has left it since (user ruling
+    #: 2026-12-03). Cards drawn later are not included. Encoded with
+    #: ``opponent_hand_revealed`` in the ``opponent_hand`` channel.
+    opponent_known_cards: tuple[str, ...] = ()
 
     # -- convenience -------------------------------------------------------- #
 
@@ -405,6 +410,9 @@ def observe(
             state.headline.get(int(player.opponent))
             if int(player.opponent) in state.headline_public
             else None
+        ),
+        opponent_known_cards=tuple(
+            sorted(state.known_hand(player.opponent), key=lambda n: CARDS[n].number)
         ),
     )
 

@@ -454,7 +454,9 @@ def our_man_in_tehran(game, ctx):
     state = game.state
     drawn: list[str] = []
     for _ in range(5):
-        name = state.draw_card()
+        # The draw pile running out here makes only the USSR hand public: the USSR
+        # cannot tell the US hand from the cards being looked at.
+        name = state.draw_card(reveal=(Side.USSR,))
         if name is None:
             break
         drawn.append(name)

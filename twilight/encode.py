@@ -219,7 +219,11 @@ def encode(obs: Observation) -> dict[str, np.ndarray]:
         # membership and how likely each is to come round.
         "unseen": _card_multi_hot(obs.unseen) * (obs.in_deck_odds or 1.0),
         "unseen_mask": _card_multi_hot(obs.unseen),
-        "opponent_hand": _card_multi_hot(obs.opponent_hand_revealed or ()),
+        # The opponent's cards the observer knows: a whole hand a card in play
+        # reveals, and the cards seen when the draw pile ran out.
+        "opponent_hand": _card_multi_hot(
+            (obs.opponent_hand_revealed or ()) + obs.opponent_known_cards
+        ),
         "action_mask": action_mask(obs),
     }
 

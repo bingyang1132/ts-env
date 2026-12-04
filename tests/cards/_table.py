@@ -94,6 +94,7 @@ class Table:
         s.deferred = []
         s.must_play = {0: None, 1: None}
         s.transit = set()
+        s.hand_known = [frozenset(), frozenset()]
         s.headline = {0: None, 1: None}
         s.military_ops = [0, 0]
         s.space_race = [0, 0]
