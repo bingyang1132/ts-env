@@ -404,3 +404,50 @@ class TestOwnEventThatCannotOccurMayBePlayed:
         t = Table(turn=8)
         t.play(USA, "Solidarity", None)
         assert "use:event" not in t.keys()
+
+
+# --------------------------------------------------------------------------- #
+# N7: realignment offered as a card's use even with no target
+# --------------------------------------------------------------------------- #
+
+
+class TestRealignmentWithoutATarget:
+    """R 6.0: "the player must choose to use all of the Operations points on one of the
+    following options" -- "all" only keeps one card's operations from being divided,
+    and a player may make fewer realignment rolls than the card allows (and none: the
+    first target already offers to pass). So realignment is offered as a card's use
+    even when there is nothing to realign, and choosing it forgoes the points (user
+    ruling 2026-12-09, as in the DeepStruggle engine). A coup, which has no way to
+    stop, still needs a target; operations chosen after an opponent's event resolved
+    first, or granted by an event, keep offering only what can be done."""
+
+    def test_offered_and_forgoes_the_points(self):
+        t = Table(turn=2)
+        t.inf(usa={"Japan": 1})
+        t.play(USA, "Duck and Cover", None)
+        assert "use:realign" in t.keys()
+        assert "use:coup" not in t.keys()
+        t.answer("use:realign")
+        assert t.done
+        assert t.s.inf(USA, "Japan") == 1 and t.in_cycle("Duck and Cover")
+
+    def test_operations_first_then_the_opponent_event(self):
+        t = Table(turn=2)
+        t.inf(usa={"Japan": 1})
+        t.play(USA, "Fidel", "realign")
+        assert t.done
+        assert t.s.inf(USSR, "Cuba") == 3, "Fidel's event after the empty realignment"
+
+    def test_not_offered_after_an_event_resolved_first(self):
+        """Suez Crisis first (nothing of the US's to remove); with no USSR influence
+        anywhere the only operations left are influence, so nothing is asked."""
+        t = Table(turn=2)
+        t.inf(usa={"Japan": 1})
+        t.play(USA, "Suez Crisis", "event")
+        assert t.d.type is DecisionType.PLACE_INFLUENCE
+
+    def test_coup_still_needs_a_target(self):
+        t = Table(turn=2)
+        t.inf(usa={"Japan": 1})
+        t.play(USA, "Duck and Cover", None)
+        assert "use:coup" not in t.keys()

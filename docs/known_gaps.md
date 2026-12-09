@@ -85,6 +85,12 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   condition and so occurs, discarding nothing). A starred card played so is discarded,
   not removed. Only a missing prerequisite card (Solidarity, NATO) or a ban by another
   card bars the event. *R 7.1, FAQ #100; user ruling 2026-12-09.*
+- **Realignment with no target** is offered as a card's use (the card-use question, a
+  compelled Missile Envy included); choosing it forgoes the points, as passing at the
+  first target already did. A coup is offered only with a target. Operations chosen
+  after an opponent's event resolved first, or granted by an event, offer only what can
+  be done. *R 6.0 ("all" keeps one card's operations from being divided); user ruling
+  2026-12-09.*
 - **Missile Envy** takes the holder's highest *modified* ops card. *User ruling,
   2026-11-25.* A card carrying the taker's opponent's event is used for a normal
   operations play; the compulsion lasts until Missile Envy is spent and gives way to a

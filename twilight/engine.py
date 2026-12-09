@@ -1116,8 +1116,14 @@ class Game:
         yield from self._resolve_event(name, owner, triggered_by_opponent=True)
         return True
 
-    def _ops_options(self, name: str, side: Side, ops: int) -> list[Action]:
-        """The operations uses of *name* open to *side* right now, worth *ops* each."""
+    def _ops_options(
+        self, name: str, side: Side, ops: int, *, realign_always: bool = False
+    ) -> list[Action]:
+        """The operations uses of *name* open to *side* right now, worth *ops* each.
+
+        *realign_always* offers realignment with no target, for the card-use decision
+        (:meth:`_choose_use`): choosing it forgoes the points (user ruling 2026-12-09).
+        """
         state = self.state
         options: list[Action] = []
         if ops <= 0:
@@ -1132,6 +1138,10 @@ class Game:
             options.append(use_action(OpsUse.COUP, f"coup with {ops} ops{bonus}"))
         if any(rules.can_realign(state, side, n) for n in COUNTRY_ORDER):
             options.append(use_action(OpsUse.REALIGN, f"{ops} realignment rolls{bonus}"))
+        elif realign_always:
+            options.append(
+                use_action(OpsUse.REALIGN, "realignment: no target now, the points are forgone")
+            )
         return options
 
     def _choose_use(
@@ -1174,7 +1184,9 @@ class Game:
                 )
             )
 
-        options += self._ops_options(name, side, ops)
+        # Realignment is offered even with no target (R 6.0: a player may make fewer
+        # rolls than the card allows, none included); a coup needs one.
+        options += self._ops_options(name, side, ops, realign_always=True)
 
         if not operations_only and self._can_space(name, side):
             box = spacerace.next_box(state.space_race[side])

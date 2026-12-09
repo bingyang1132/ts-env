@@ -78,7 +78,9 @@ class TestChoiceComesAfterTheEvent:
         t = Table(turn=2)
         t.inf(usa={"Mexico": 1})
         t.play(USA, "Fidel", None)
-        assert "use:coup" not in t.keys() and "use:realign" not in t.keys()
+        # Realignment is offered with no target, forgoing the points (user ruling
+        # 2026-12-09); a coup is not.
+        assert "use:coup" not in t.keys() and "use:realign" in t.keys()
         t.answer("use:event")
         assert t.s.inf(USSR, "Cuba") == 3
         assert _is_after_event(t.d) and t.d.player is USA
