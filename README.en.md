@@ -377,6 +377,49 @@ We Will Bury You's cancellable victory points and Missile Envy's forced play bot
 
 ## Changes
 
+**2026-12-09: a second round of rulings aligned with the DeepStruggle engine (behaviour
+change; branch `rules/ops-after-event`).** Playing both engines through the same
+positions decision by decision found further differences; the user ruled each. One commit
+per ruling; `tests/cards/test_mech_rule_alignment_2.py` pins each down (including the
+rulings that keep ts-env as it was), and `docs/known_gaps.md` lists them.
+
+- **Red Scare/Purge, Latin American Death Squads** go to the discard pile as soon as they
+  are played (not underlined, R 2.2.5 / 7.3); the effect lasts to the end of the turn, so
+  SALT Negotiations or Star Wars can reclaim them and a mid-turn reshuffle takes them
+  along. Played by both players in one turn, both apply.
+- **Operations modifiers** aggregate before the minimum of 1 (R 7.4): a 1-Op card under
+  Red Scare/Purge and Vietnam Revolts is worth 1 in Southeast Asia; "as if 4 Ops" under
+  Containment and Red Scare/Purge is worth 4.
+- **An opponent's event**: "event first" is offered whenever its prerequisite is met, and
+  its own condition is judged when it resolves (R 5.2): operations first may make it occur
+  or stop it; unmet, a starred card is discarded, not removed.
+- **An own or neutral event that cannot occur now** may be played to no effect (R 7.1,
+  FAQ #100); a starred card is then discarded. Ask Not with nothing else in hand occurs.
+- **Realignment** is offered as a card's use even with no target (forgoing the points).
+- **Puppet Governments** may stop after any point.
+- **Star Wars** may take a card whose event cannot occur now (no effect).
+- **Flower Power** scores war cards whose event Missile Envy or Star Wars sets off, and its
+  2 VP are settled with the war's own VP as one net award before the 20 VP check.
+- **Grain Sales to Soviets** drawing UN Intervention in the headline returns it (FAQ #32).
+- **Unchanged, now pinned**: an event resolved first that changes the player's modifiers
+  counts for the operations after it; Latin American Debt Crisis doubles two countries;
+  the Cuban Missile Crisis is offered for cancelling before an event's coup; Missile Envy
+  returned by Grain Sales is still owed; SALT played through Grain Sales cannot reclaim it.
+
+- **Decisions**: new options inside existing decisions only -- `use:event` in more
+  card-use questions, `use:realign` with no target, `pass` in Puppet Governments, more
+  cards in Star Wars' choice -- and one question fewer (Grain Sales drawing UN
+  Intervention in the headline). Events report the new outcomes in the log.
+- **Vocabulary and encoding**: unchanged (237 keys, 3,081-dimensional flat encoding).
+  Red Scare/Purge and Latin American Death Squads now show in the `effects` channel and
+  the discard (or wherever they go next) at the same time; `unseen` counts such a card as
+  hidden once it is back in the draw pile or the opponent's hand.
+- **API**: `Game.raw_ops`, `card_raw_ops`, `ops_with_bonus`; `raw_ops=` on the operations
+  helpers; `register(condition=...)` and `events.can_trigger` beside `playable_if` /
+  `is_playable`; `Game.add_influence(allow_pass=...)`; `GameState.flower_power_due`.
+- **Histories**: action histories recorded before this change diverge wherever one of
+  these situations occurs, and a card discarded at once changes later reshuffles.
+
 **2026-12-03: ten rulings aligned with the DeepStruggle engine (behaviour change; branch
 `rules/ops-after-event`).** Ten points where the rulebook, FAQ and printed cards leave room
 for two readings were ruled by the user the way the open-source DeepStruggle engine plays

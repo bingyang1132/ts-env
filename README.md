@@ -338,6 +338,36 @@ docs/
 
 ## 变更说明
 
+**2026-12-09：第二轮规则裁定与 DeepStruggle 引擎对齐（行为变化，分支 `rules/ops-after-event`）。**
+把两个引擎放进同一局面逐个决策比较，又找出一批分歧，由用户逐条裁定。每条一个 commit，测试见
+`tests/cards/test_mech_rule_alignment_2.py`（维持现状的裁定也有测试钉住），`docs/known_gaps.md` 逐条列出。
+
+- **Red Scare/Purge、Latin American Death Squads** 打出后立即进弃牌堆（标题无下划线，R 2.2.5 / 7.3），效果持续到回合末；
+  因此同回合可被 SALT Negotiations / Star Wars 取回，回合中途洗牌会洗进去。双方同回合都打出时两次都生效。
+- **Ops 修正**先合并再保底 1（R 7.4）：Red Scare/Purge + Vietnam Revolts 下 1 点牌全用在东南亚 = 1；
+  Containment + Red Scare/Purge 下「视为 4 Ops」= 4。
+- **对方事件**：只要前提满足就让出牌方选先后，事件自身条件在结算时判定（R 5.2）：先做 Ops 可能使它发生或不发生；
+  不满足时星标牌进弃牌堆、不移出。
+- **己方 / 中立事件此刻不能发生**时也可以当事件打出（无效果，R 7.1、FAQ #100），星标牌进弃牌堆。
+  手里没有别的牌时 Ask Not 照样发生。
+- **调整**：没有合法目标时也可作为出牌用法（选了等于放弃点数）。
+- **Puppet Governments** 可以在任意一点后停止。
+- **Star Wars** 可以取此刻事件不能发生的牌（无效果）。
+- **Flower Power** 对经 Missile Envy / Star Wars 发生的战争牌事件也给 2 VP，并且这 2 VP 与战争牌自己给的 VP
+  合并为一次净值结算，再判 20 VP。
+- **Grain Sales to Soviets** 在头条阶段抽到 UN Intervention 必须退回（FAQ #32）。
+- **维持现状并以测试钉住**：先结算的事件改变本方修正时之后的 Ops 按新值；Latin American Debt Crisis 必须翻倍两国；
+  事件给的政变之前先问是否取消古巴导弹危机；被 Grain Sales 拿走又退回的 Missile Envy 仍强制；
+  经 Grain Sales 打出的 SALT 不能取回 Grain Sales。
+
+- **决策**：只在已有决策里增加选项——更多出牌用法问题里有 `use:event`、无目标的 `use:realign`、Puppet Governments
+  的 `pass`、Star Wars 可选的牌更多——并少一个问题（头条 Grain Sales 抽到 UN Intervention）。新结果写进日志。
+- **动作词表与编码**：不变（237 个 key，扁平编码 3,081 维）。Red Scare/Purge、Latin American Death Squads 现在同时出现在
+  `effects` 通道和弃牌堆（或之后所在的位置）；这类牌回到抽牌堆或对方手中时 `unseen` 把它算作未知。
+- **API**：`Game.raw_ops`、`card_raw_ops`、`ops_with_bonus`；各 Ops 辅助函数的 `raw_ops=`；`register(condition=...)` 与
+  `events.can_trigger`（与 `playable_if` / `is_playable` 并列）；`Game.add_influence(allow_pass=...)`；`GameState.flower_power_due`。
+- **历史记录**：此前录下的动作历史，在出现上述任一情形处分叉；立即进弃牌堆的牌会改变之后的洗牌。
+
 **2026-12-03：十条规则裁定与 DeepStruggle 引擎对齐（行为变化，分支 `rules/ops-after-event`）。**
 规则书、FAQ 与印刷牌面可以有两种读法的十处，用户裁定按开源引擎 DeepStruggle 的做法，便于两个引擎在同一规则下
 互为对手、统一训练。每条一个 commit，测试见 `tests/cards/test_mech_rule_alignment.py`，`docs/known_gaps.md`
