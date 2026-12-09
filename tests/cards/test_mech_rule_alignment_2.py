@@ -485,3 +485,43 @@ class TestPuppetGovernmentsMayStopEarly:
         t.play(USA, "Puppet Governments", "event", "country:Burma", "country:Kenya")
         t.answer("country:Haiti")
         assert t.done and sum(t.s.influence[USA]) == 3
+
+
+# --------------------------------------------------------------------------- #
+# N14: Star Wars may take an event that cannot occur now
+# --------------------------------------------------------------------------- #
+
+
+class TestStarWarsMayTakeAnEventThatCannotOccur:
+    """PD #85: "If the US is ahead on the Space Race track, play this card to search
+    through the discard pile for a non-scoring card of your choice. Event occurs
+    immediately." Any non-scoring card whose prerequisite is met may be chosen, its
+    event's own condition unmet included; that event then does not occur and a starred
+    card is discarded, not removed (user ruling 2026-12-09, as in the DeepStruggle
+    engine). Star Wars itself is still not playable as an event when no card in the
+    pile has an event that can occur (unchanged)."""
+
+    def _table(self, *discard: str) -> Table:
+        t = Table(turn=8)
+        t.s.space_race = [1, 3]
+        t.discard(*discard)
+        return t
+
+    def test_an_event_that_cannot_occur_may_be_chosen(self):
+        t = self._table("Duck and Cover", "Kitchen Debates", "One Small Step...")
+        t.play(USA, "Star Wars", "event")
+        assert {"card:Duck and Cover", "card:Kitchen Debates", "card:One Small Step..."} <= set(t.keys())
+        t.answer("card:Kitchen Debates")
+        assert t.done and t.s.vp == 0
+        assert t.in_cycle("Kitchen Debates"), "discarded, not removed"
+        assert t.gone_for_good("Star Wars")
+
+    def test_a_missing_prerequisite_still_bars_the_card(self):
+        t = self._table("Duck and Cover", "NATO")
+        t.play(USA, "Star Wars", "event")
+        assert "card:NATO" not in t.keys()
+
+    def test_star_wars_needs_an_event_that_can_occur(self):
+        t = self._table("Kitchen Debates", "One Small Step...")
+        t.play(USA, "Star Wars", None)
+        assert "use:event" not in t.keys()

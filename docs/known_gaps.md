@@ -141,7 +141,11 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   way the chosen amount is placed in full (up to 2 per country; if fewer legal points
   exist, placement stops when none is left). *User ruling, 2026-11-25.*
 - **Star Wars** fetching a USSR event: the US chooses the card, the USSR resolves it,
-  and the US (phasing) carries DEFCON blame. *User ruling, 2026-11-25.*
+  and the US (phasing) carries DEFCON blame. *User ruling, 2026-11-25.* The US may take
+  any non-scoring card whose prerequisite is met, one whose event's own condition is
+  not met now included: that event does not occur and a starred card is discarded, not
+  removed. Star Wars itself is playable as an event only with an event in the pile that
+  can occur. *User ruling 2026-12-09.*
 - **Grain Sales with UN Intervention**: a USSR card Grain Sales to Soviets draws (with
   operations, outside the headline) may be played with UN Intervention from the US
   hand: a second yes/no question after "play it?", asked only when possible. The drawn

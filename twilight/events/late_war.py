@@ -12,7 +12,7 @@ from .. import rules
 from ..data import CARDS
 from ..decisions import Decision, DecisionType, region_action
 from ..enums import OpsUse, Phase, Region, Side, WinReason
-from . import is_playable, register
+from . import can_trigger, is_playable, register
 from .helpers import adjacent_to, free_coup, in_region, nothing, war
 
 #: The regions a player may name for Chernobyl: the six that scoring cards use.
@@ -133,8 +133,21 @@ def _star_wars_targets(game, side) -> list[str]:
     ]
 
 
+def _star_wars_choices(game, side) -> list[str]:
+    # What the US may take: any non-scoring card in the pile whose prerequisite is met,
+    # whether or not its event's own condition is met now (user ruling 2026-12-09).
+    return [
+        name
+        for name in game.state.discard
+        if name != "Star Wars"
+        and not CARDS[name].is_scoring
+        and can_trigger(game, name, _event_side(name, side))
+    ]
+
+
 def _star_wars_playable(game, side) -> bool:
-    # Only while strictly ahead on the space race, and only with something to take.
+    # Only while strictly ahead on the space race, and only with an event in the pile
+    # that can occur now (the choice itself is wider: _star_wars_choices).
     state = game.state
     if state.space_race[side] <= state.space_race[side.opponent]:
         return False
@@ -147,7 +160,7 @@ def star_wars(game, ctx):
     state = game.state
     # Headlines bypass playable_if, so the space race lead is re-checked here.
     candidates = (
-        _star_wars_targets(game, ctx.player)
+        _star_wars_choices(game, ctx.player)
         if _star_wars_playable(game, ctx.player)
         else []
     )
@@ -165,6 +178,16 @@ def star_wars(game, ctx):
 
     state.discard.remove(chosen)
     actor = _event_side(chosen, ctx.player)
+    if not is_playable(game, chosen, actor):
+        # "Event occurs immediately" -- unless it cannot: then nothing happens and a
+        # starred card goes back to the discard pile (R 5.2; user ruling 2026-12-09).
+        state.note(
+            f"Star Wars takes {chosen} from the discard pile: its event cannot occur "
+            "now, no effect",
+            ctx.player,
+        )
+        game._retire_card(chosen, actor, as_event=False)
+        return
     state.note(f"Star Wars resolves {chosen} from the discard pile", ctx.player)
     yield from game._resolve_event(chosen, actor)
     game._retire_card(chosen, actor, as_event=True)
