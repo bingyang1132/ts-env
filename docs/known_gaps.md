@@ -20,7 +20,7 @@ or FAQ).
 | Forced choices | A decision with exactly one country and no pass is auto-resolved; card choices (`choose_card`) are always asked, even with one option. | Engine simplification |
 | `Game.clone()` | Replays the action history (live generator frames cannot be copied). Exact, O(game length). | Engine |
 | Turn Zero, promo cards | Extracted into `twilight/data/cards.json` but excluded from play. Optional cards 104-110 are off unless `Game(optional_cards=True)`. | - |
-| Cards in play are not in `state.removed` | A starred card that stays on the table (NATO, Formosan Resolution, The Iron Lady...) lives in `state.effects` until its effect ends; `test_every_card_is_always_accounted_for` checks every card is somewhere. | Engine convention |
+| Cards in play are not in `state.removed` | A starred card that stays on the table (NATO, Formosan Resolution, The Iron Lady...) lives in `state.effects` until its effect ends; `test_every_card_is_always_accounted_for` checks every card is somewhere. Red Scare/Purge and Latin American Death Squads are in `state.effects` and, at the same time, in the discard pile (or wherever they went from there). | Engine convention |
 
 ## Rulings the engine follows
 
@@ -45,8 +45,15 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   text "US Coup attempts"; user ruling 2026-12-03, replacing that of 2026-11-25.*
 - **Latin American Death Squads** played by both players in one turn: both plays apply
   (+1 and -1 each way), so every coup there nets 0; a later play does not replace an
-  earlier one. While its effect lasts the card stays in play, out of the discard pile,
-  so this needs its event to resolve twice. *User ruling 2026-12-03.*
+  earlier one. *User ruling 2026-12-03.* The same holds for **Red Scare/Purge**: each
+  play takes one off its own opponent's cards. *User ruling 2026-12-09.*
+- **Turn-long events that are not underlined** (Red Scare/Purge, Latin American Death
+  Squads) go to the discard pile as soon as they are played; the effect lasts to the end
+  of the turn. So SALT Negotiations or Star Wars can reclaim them in the same turn, and
+  a reshuffle in mid-turn takes them into the new draw pile. Only an underlined card
+  (Shuttle Diplomacy) is displayed on the table while its effect lasts; starred cards
+  with a lasting effect stay on the table until it ends and then leave the game. *R
+  2.2.5, 7.3; user ruling 2026-12-09.*
 - **DEFCON 1** always loses for the phasing player (the headline's player in the headline
   phase); the only exception is the Cuban Missile Crisis, which loses for whoever
   initiates the coup. *R 8.1.3, FAQ #40, #62, #67.*

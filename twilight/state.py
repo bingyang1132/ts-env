@@ -308,10 +308,18 @@ class GameState:
     # ------------------------------------------------------------------ #
 
     def in_play(self, card_name: str, owner: Side | None = None) -> bool:
+        """Whether *card_name*'s effect is in force (for *owner*, if given).
+
+        An effect both players have put in force this turn (Red Scare/Purge, Latin
+        American Death Squads) has no single owner and lists both in ``data["owners"]``.
+        """
         effect = self.effects.get(card_name)
         if effect is None:
             return False
-        return owner is None or effect.owner is owner
+        if owner is None or effect.owner is owner:
+            return True
+        owners = effect.data.get("owners")
+        return owners is not None and owner in owners
 
     def add_effect(
         self,

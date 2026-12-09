@@ -124,6 +124,15 @@ WE_WILL_BURY_YOU_CHAIN = frozenset(
 )
 
 
+#: Cards whose event lasts to the end of the turn but which, neither underlined nor
+#: starred, go to the discard pile as soon as they are played (R 2.2.5, 7.3: only a card
+#: with an underlined title is displayed while its effect lasts; user ruling 2026-12-09).
+#: Their effect stays in ``state.effects`` meanwhile, so the card can be reclaimed or
+#: reshuffled while it still acts. Every other card that puts its effect in play stays
+#: on the table until the effect ends.
+DISCARDED_WHILE_IN_EFFECT = frozenset({"Red Scare/Purge", "Latin American Death Squads"})
+
+
 #: Order of the two action rounds within a round.
 _ROUND_ORDER = (Side.USSR, Side.USA)
 
@@ -1295,7 +1304,7 @@ class Game:
             state.note("the China Card passes to the opponent", side)
             china_card_cancels_formosan_resolution(self, side)
             return
-        if state.in_play(name):
+        if state.in_play(name) and name not in DISCARDED_WHILE_IN_EFFECT:
             return  # the event put it into play; it is not discarded
         if state._is_accounted(name):
             return  # the event moved it somewhere already (Missile Envy changes hands)
@@ -2058,6 +2067,7 @@ def headline_label(name: str) -> str:
 
 __all__ = [
     "ACTION_ROUNDS",
+    "DISCARDED_WHILE_IN_EFFECT",
     "EventContext",
     "EventHandler",
     "FINAL_TURN",

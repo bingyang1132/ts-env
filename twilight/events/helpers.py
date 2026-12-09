@@ -24,6 +24,28 @@ def nothing() -> Iterator["Decision"]:
     yield  # pragma: no cover - makes this a generator
 
 
+def add_player_effect_for_turn(state: "GameState", card: str, player: Side) -> None:
+    """Put *card*'s turn-long effect in force for *player*, alongside any earlier play.
+
+    For Red Scare/Purge and Latin American Death Squads, which act for the player who
+    played them. Neither card has a clause replacing an earlier play, so when both
+    players' events resolve in one turn both apply (user rulings 2026-12-03, 2026-12-09):
+    the effect then has no single owner and lists both in ``data["owners"]``, which
+    :meth:`GameState.in_play` and :func:`twilight.rules.coup_modifier` read. A second
+    play by the same player changes nothing.
+    """
+    existing = state.effects.get(card)
+    owners = [] if existing is None else list(existing.data.get("owners", [existing.owner]))
+    if player not in owners:
+        owners.append(player)
+    effect = state.add_effect(
+        card, owner=owners[0] if len(owners) == 1 else None, expires="end_of_turn"
+    )
+    if len(owners) > 1:
+        effect.data["owners"] = owners
+        state.note(f"{card}: both players' plays apply this turn", player)
+
+
 def ensure_control(state: "GameState", side: Side, name: str) -> int:
     """Add just enough influence for *side* to control *name*. Returns points added."""
     needed = (

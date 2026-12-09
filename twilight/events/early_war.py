@@ -9,7 +9,9 @@ This module doubles as the reference for how events are written. The patterns:
   ``return (yield from nothing())``;
 * a card that stays on the table calls ``state.add_effect(ctx.card, ...)``; the engine
   then leaves it in play instead of discarding it, and the effect name must equal the
-  card name so ``state.in_play("NATO")`` works;
+  card name so ``state.in_play("NATO")`` works. The exceptions are the cards in
+  ``Game.DISCARDED_WHILE_IN_EFFECT``, neither underlined nor starred, which go to the
+  discard pile while their effect lasts (R 2.2.5, 7.3);
 * conditional playability goes in ``register(playable_if=...)``, so the engine can omit
   the event option entirely rather than offering a no-op.
 """
@@ -22,6 +24,7 @@ from ..decisions import DecisionType
 from ..enums import Phase, Region, Side
 from . import register
 from .helpers import (
+    add_player_effect_for_turn,
     ensure_control,
     in_region,
     nothing,
@@ -568,7 +571,10 @@ def decolonization(game, ctx):
 @register("Red Scare/Purge")
 def red_scare_purge(game, ctx):
     """All of the opponent's cards are worth one less operations point this turn."""
-    game.state.add_effect(ctx.card, owner=ctx.player, expires="end_of_turn")
+    # Not underlined, so the card goes to the discard pile at once (R 2.2.5, 7.3) while
+    # the effect lasts to the end of the turn; reclaimed (SALT Negotiations, Star Wars)
+    # and played by the other player too, both plays apply (user ruling 2026-12-09).
+    add_player_effect_for_turn(game.state, ctx.card, ctx.player)
     return (yield from nothing())
 
 
