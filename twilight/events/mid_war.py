@@ -437,6 +437,13 @@ def missile_envy(game, ctx):
     un_in_headline = given == "UN Intervention" and state.phase is Phase.HEADLINE
     if card.event_belongs_to(ctx.player) and not un_in_headline:
         if game._event_is_playable(given, ctx.player):
+            # A war card whose event occurs here is a US play of it: Flower Power
+            # scores (FAQ #59; user ruling 2026-12-09).
+            game._check_flower_power(given, ctx.player)
+            if state.is_over:
+                game._retire_card(given, ctx.player, as_event=True)
+                state.release(given)
+                return
             yield from game._resolve_event(given, ctx.player)
             game._retire_card(given, ctx.player, as_event=True)
         else:

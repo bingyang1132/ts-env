@@ -167,6 +167,11 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   Intervention), the first event, card use or operations play inside the chain that is
   not one -- before any US VP. With no such moment the end of the round settles them.
   *Card text; FAQ #50.*
+- **Flower Power** scores every war card the US plays for operations or whose event
+  occurs as a US play: as its own or neutral event, in the headline, taken by Missile
+  Envy, or taken from the discard pile by Star Wars (a USSR war card included). Not on
+  the space race, and not a war card whose event is banned (Arab-Israeli War after Camp
+  David Accords). *PD #59, FAQ #59; user ruling 2026-12-09.*
 - **Olympic Games boycott** at DEFCON 2 loses for the sponsor (R 8.1.3 example).
 - **Both players holding a scoring card** at turn end: the US wins (FAQ 8.5).
 - **VP track**: every award is applied the moment it happens and reaching +/-20 ends

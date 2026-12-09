@@ -525,3 +525,45 @@ class TestStarWarsMayTakeAnEventThatCannotOccur:
         t = self._table("Kitchen Debates", "One Small Step...")
         t.play(USA, "Star Wars", None)
         assert "use:event" not in t.keys()
+
+
+# --------------------------------------------------------------------------- #
+# N11: Flower Power scores war cards whose event Missile Envy or Star Wars sets off
+# --------------------------------------------------------------------------- #
+
+
+class TestFlowerPowerOnWarsTakenByMissileEnvyOrStarWars:
+    """PD #59: "USSR gains 2 VP for every subsequently US played 'war card' (played as
+    an event or Operations) unless played on the space race." FAQ #59: "all war cards
+    played for OPS or the EVENT will be subject to the 2 VP penalty". A war card whose
+    event occurs for the US through Missile Envy or Star Wars is a US play of it (user
+    ruling 2026-12-09, as in the DeepStruggle engine). A failed war scores nothing of
+    its own, so the 2 VP stand alone."""
+
+    def test_missile_envy_taking_a_neutral_war(self):
+        t = Table(turn=5)
+        t.effect("Flower Power", USSR)
+        t.inf(ussr={"Panama": 1})
+        t.hand(USSR, "Brush War")
+        t.dice(1)
+        t.play(USA, "Missile Envy", "event", "card:Brush War", "country:Panama")
+        assert t.done
+        assert t.s.vp == 2
+
+    def test_star_wars_taking_a_soviet_war(self):
+        t = Table(turn=8)
+        t.effect("Flower Power", USSR)
+        t.s.space_race = [1, 3]
+        t.discard("Korean War")
+        t.dice(1)
+        t.play(USA, "Star Wars", "event", "card:Korean War")
+        assert t.done
+        assert t.s.vp == 2
+
+    def test_star_wars_taking_a_non_war_pays_nothing(self):
+        t = Table(turn=8)
+        t.effect("Flower Power", USSR)
+        t.s.space_race = [1, 3]
+        t.discard("Duck and Cover")
+        t.play(USA, "Star Wars", "event", "card:Duck and Cover")
+        assert t.s.vp == -1, "Duck and Cover's 1 VP (DEFCON 4) and nothing more"
