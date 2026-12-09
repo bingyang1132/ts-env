@@ -280,6 +280,10 @@ class GreedyAgent:
             ]
             return max(ops_uses, default=0.0)
         if use is OpsUse.EVENT:
+            # An own or neutral event that cannot occur now may be played, to no effect:
+            # worth no more than a discard.
+            if card_name is not None and not game._event_is_playable(card_name, side):
+                return -1.0
             # Some events degrade DEFCON by two, so anything at 3 or below can reach 1
             # and lose the game outright. Conservatively refuse them.
             if state.defcon <= 3 and card_name is not None and degrades_defcon(card_name):

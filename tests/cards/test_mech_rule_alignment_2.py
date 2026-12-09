@@ -398,6 +398,16 @@ class TestOwnEventThatCannotOccurMayBePlayed:
         assert t.done
         assert t.gone_for_good("Ask Not What Your Country Can Do For You...")
 
+    def test_greedy_baseline_does_not_waste_the_card(self):
+        from twilight.baselines import GreedyAgent
+
+        t = Table(turn=4)
+        t.s.space_race = [1, 1]
+        t.inf(usa={"Japan": 1})
+        t.play(USA, "One Small Step...", None)
+        action, _ = GreedyAgent(seed=0).act(t.g, t.d)
+        assert action.key != "use:event"
+
     def test_a_missing_prerequisite_still_bars_the_event(self):
         """PD #101 Solidarity: "Playable as an event only if John Paul II Elected Pope
         is in effect"."""
