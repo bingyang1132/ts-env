@@ -12,7 +12,7 @@ from __future__ import annotations
 from .. import rules, spacerace
 from ..data import CARDS, COUNTRIES, COUNTRY_ORDER
 from ..decisions import Decision, DecisionType, use_action
-from ..enums import OpsUse, Region, Side
+from ..enums import OpsUse, Phase, Region, Side
 from . import register
 from .helpers import add_player_effect_for_turn, empty_countries, in_region, nothing
 
@@ -218,6 +218,21 @@ def grain_sales_to_soviets(game, ctx):
         # In neither hand nor pile while the US decides what to do with it.
         state.hold(stolen)
         state.note(f"Grain Sales to Soviets takes {stolen} at random", ctx.player)
+        if stolen == "UN Intervention" and state.phase is Phase.HEADLINE:
+            # FAQ #32 Note: "If Grain Sales draws UN Intervention in the Headline Phase
+            # it must be returned" (user ruling 2026-12-09).
+            hand.append(stolen)
+            state.release(stolen)
+            state.note(
+                "Grain Sales to Soviets: UN Intervention drawn in the headline must be "
+                "returned",
+                ctx.player,
+            )
+            ops = game.effective_ops(ctx.card, Side.USA)
+            yield from _operations_with_card(
+                game, Side.USA, ops, f"Grain Sales to Soviets: conduct {ops} operations"
+            )
+            return
         keep = yield from game.confirm(
             Side.USA,
             f"Grain Sales to Soviets: play {stolen}? Declining returns it to the "

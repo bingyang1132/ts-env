@@ -629,3 +629,36 @@ class TestFlowerPowerNetsWithTheWar:
         t.inf(usa={"Japan": 1})
         t.play(USA, "Indo-Pakistani War", "influence")
         assert t.s.is_over and t.s.winner is USSR
+
+
+# --------------------------------------------------------------------------- #
+# N15: Grain Sales to Soviets drawing UN Intervention in the headline returns it
+# --------------------------------------------------------------------------- #
+
+
+class TestHeadlineGrainSalesReturnsUNIntervention:
+    """FAQ #32 Note: "If Grain Sales draws UN Intervention in the Headline Phase it must
+    be returned, nor could it be played with an opponent's Event." It goes back to the
+    USSR hand without a question and the US uses Grain Sales' own operations (user
+    ruling 2026-12-09, as in the DeepStruggle engine). Any other card drawn in the
+    headline may still be played (FAQ #67)."""
+
+    def _headline(self, drawn: str) -> Table:
+        t = Table(turn=4)
+        t.hand(USSR, drawn, "Duck and Cover")
+        t.hand(USA, "Grain Sales to Soviets")
+        t.inf(usa={"Japan": 1})
+        t.picks(drawn)
+        t.headline_phase()
+        t.answer("card:Duck and Cover", "card:Grain Sales to Soviets")
+        return t
+
+    def test_un_intervention_is_returned(self):
+        t = self._headline("UN Intervention")
+        assert t.d.type is not DecisionType.CONFIRM
+        assert "UN Intervention" in t.s.hands[USSR]
+        assert _placements(t, "Japan") == 2, "Grain Sales' own 2 ops"
+
+    def test_another_card_may_still_be_played(self):
+        t = self._headline("Fidel")
+        assert t.d.type is DecisionType.CONFIRM

@@ -152,6 +152,9 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   card's event does not occur, it and UN Intervention are discarded, and the US spends
   the drawn card's operations; Grain Sales' own operations are not used. *FAQ #32; user
   ruling 2026-12-03.*
+- **Grain Sales drawing UN Intervention** in the headline phase returns it to the USSR
+  hand without a question, and the US uses Grain Sales' own operations. *FAQ #32 Note;
+  user ruling 2026-12-09.* Any other card drawn there may be played as usual (FAQ #67).
 - **Grain Sales drawing Defectors** in the headline phase cancels the USSR headline if it
   has not resolved yet. *User ruling, 2026-11-25.*
 - **Defectors in a Soviet action round** gives the US 1 VP whenever its event occurs
@@ -200,8 +203,8 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   (`tests/cards/test_mech_space.py::TestTrackValues::test_full_track_table`). Source:
   <https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/Twilight+Struggle+20th+Anniversary+HOF+Edition/Twilight+Struggle+20th+Ann_Rule+Book_WEB.pdf>.
   The Deluxe PDFs available here carry only the rule text, not the graphic.
-- **Untested boundaries**: no tests yet for Grain Sales drawing UN Intervention in the
-  headline, or for an event awarding VP after a DEFCON drop to 1 in the same card.
+- **Untested boundaries**: no tests yet for an event awarding VP after a DEFCON drop to
+  1 in the same card.
 
 ## Verifying coverage yourself
 
