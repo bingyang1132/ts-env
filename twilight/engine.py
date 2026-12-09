@@ -429,13 +429,15 @@ class Game:
         max_per_country: int | None = None,
         prompt: str = "",
         chooser: Side | None = None,
+        allow_pass: bool = False,
     ) -> Iterator[Decision]:
         """Place *points* influence for *side*, one point at a time, no ops cost.
 
         This is event placement: each point costs one, and the only restriction is
         *allowed* (plus *max_per_country*). Operations placement goes through
         :meth:`spend_operations_influence`, which also charges double into
-        opponent-controlled countries.
+        opponent-controlled countries. *allow_pass* lets the chooser stop before any
+        point, for events whose placement is optional.
         """
         chooser = side if chooser is None else chooser
         allowed = list(dict.fromkeys(allowed))
@@ -455,6 +457,7 @@ class Game:
                 prompt or f"Place {remaining} more {side.label} influence",
                 dtype=DecisionType.PLACE_INFLUENCE,
                 labels=self._influence_labels(candidates),
+                allow_pass=allow_pass,
                 remaining=remaining,
                 for_side=side.label,
             )

@@ -451,3 +451,37 @@ class TestRealignmentWithoutATarget:
         t.inf(usa={"Japan": 1})
         t.play(USA, "Duck and Cover", None)
         assert "use:coup" not in t.keys()
+
+
+# --------------------------------------------------------------------------- #
+# N6: Puppet Governments may stop early
+# --------------------------------------------------------------------------- #
+
+
+class TestPuppetGovernmentsMayStopEarly:
+    """PD #66: "US may add 1 Influence in three countries that currently contain no
+    Influence from either power." FAQ #100: "The word 'may' is meant to communicate
+    options not requirements." The US may stop after any point, none included (user
+    ruling 2026-12-09, as in the DeepStruggle engine)."""
+
+    def test_pass_at_once(self):
+        t = Table(turn=4)
+        t.play(USA, "Puppet Governments", "event")
+        assert "pass" in t.keys()
+        t.answer("pass")
+        assert t.done
+        assert sum(t.s.influence[USA]) == 0
+        assert t.gone_for_good("Puppet Governments")
+
+    def test_stop_after_one(self):
+        t = Table(turn=4)
+        t.play(USA, "Puppet Governments", "event", "country:Burma")
+        assert "pass" in t.keys() and "country:Burma" not in t.keys()
+        t.answer("pass")
+        assert t.done and sum(t.s.influence[USA]) == 1
+
+    def test_three_as_before(self):
+        t = Table(turn=4)
+        t.play(USA, "Puppet Governments", "event", "country:Burma", "country:Kenya")
+        t.answer("country:Haiti")
+        assert t.done and sum(t.s.influence[USA]) == 3

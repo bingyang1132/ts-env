@@ -16,7 +16,7 @@ or FAQ).
 | Item | What the engine does | Rule |
 |---|---|---|
 | Cuban Missile Crisis cancel timing | Offered at the start of the threatened player's action round and again before any coup they could be given (their own operations, an event's operations, a free coup), in either player's round. Not offered at other moments, where cancelling cannot change anything. | Card: "at any time"; FAQ #40 |
-| "may" on beneficial effects | Some "may" / "up to" effects that can never hurt the player have no decline option: NORAD's and Puppet Governments' and Cambridge Five's influence, Chernobyl naming a region, an "as if N Ops" operations play. De-Stalinization, Pershing II, Wargames, The Reformer, Summit, Junta, Che, Ortega, Tear Down This Wall, SALT and Our Man in Tehran do offer the choice. | Card texts |
+| "may" on beneficial effects | Some "may" / "up to" effects that can never hurt the player have no decline option: NORAD's and Cambridge Five's influence, Chernobyl naming a region, an "as if N Ops" operations play. De-Stalinization, Pershing II, Puppet Governments (stop after any point; user ruling 2026-12-09), Wargames, The Reformer, Summit, Junta, Che, Ortega, Tear Down This Wall, SALT and Our Man in Tehran do offer the choice. | Card texts |
 | Forced choices | A decision with exactly one country and no pass is auto-resolved; card choices (`choose_card`) are always asked, even with one option. | Engine simplification |
 | `Game.clone()` | Replays the action history (live generator frames cannot be copied). Exact, O(game length). | Engine |
 | Turn Zero, promo cards | Extracted into `twilight/data/cards.json` but excluded from play. Optional cards 104-110 are off unless `Game(optional_cards=True)`. | - |

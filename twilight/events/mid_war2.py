@@ -188,12 +188,16 @@ def camp_david_accords(game, ctx):
 @register("Puppet Governments")
 def puppet_governments(game, ctx):
     """1 US influence in each of three countries with no influence from either side."""
+    # "US may add": the US may stop after any point, none included (FAQ #100 on "may";
+    # user ruling 2026-12-09).
     yield from game.add_influence(
         Side.USA,
         3,
         allowed=empty_countries(game.state),
         max_per_country=1,
-        prompt="Puppet Governments: 1 US influence in three currently empty countries",
+        prompt="Puppet Governments: 1 US influence in three currently empty countries "
+        "(or pass to stop)",
+        allow_pass=True,
     )
 
 
