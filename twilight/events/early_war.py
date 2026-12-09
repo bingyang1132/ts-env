@@ -12,8 +12,10 @@ This module doubles as the reference for how events are written. The patterns:
   card name so ``state.in_play("NATO")`` works. The exceptions are the cards in
   ``Game.DISCARDED_WHILE_IN_EFFECT``, neither underlined nor starred, which go to the
   discard pile while their effect lasts (R 2.2.5, 7.3);
-* conditional playability goes in ``register(playable_if=...)``, so the engine can omit
-  the event option entirely rather than offering a no-op.
+* a prerequisite another card sets goes in ``register(playable_if=...)``, so the engine
+  can omit the event option entirely; the event's own "If ..." goes in
+  ``register(condition=...)``, judged when the event resolves (see
+  :mod:`twilight.events`).
 """
 
 from __future__ import annotations

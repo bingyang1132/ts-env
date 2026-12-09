@@ -510,7 +510,7 @@ def _one_small_step_playable(game, side) -> bool:
     return game.state.space_race[side] < game.state.space_race[side.opponent]
 
 
-@register("One Small Step...", playable_if=_one_small_step_playable)
+@register("One Small Step...", condition=_one_small_step_playable)
 def one_small_step(game, ctx):
     """Advance two space race boxes, scoring only the second box's victory points."""
     state = game.state

@@ -1088,13 +1088,33 @@ class Game:
         state.playing_card = previous
 
     def _opponent_event_fires(self, name: str, side: Side) -> bool:
-        """Whether *side* using *name* for operations triggers the opponent's event."""
+        """Whether *side* using *name* for operations offers the opponent's event first.
+
+        Only the prerequisite counts (R 5.2: "The phasing player always decides whether
+        the event is to take place before or after the Operations"): the event's own
+        condition is judged when it resolves (:meth:`_resolve_opponent_event`), and the
+        operations may change it. User ruling 2026-12-09.
+        """
         c = CARDS[name]
         return (
             c.side is not None
             and c.side is not side
-            and self._event_is_playable(name, c.side)
+            and self._event_can_trigger(name, c.side)
         )
+
+    def _resolve_opponent_event(self, name: str, owner: Side) -> Iterator[Decision]:
+        """The opponent's event of a card played for operations, judged now (R 5.2).
+
+        Returns whether it occurred. One that cannot occur now -- its prerequisite card
+        has not been played or its condition is not met -- does not, and a starred card
+        is then discarded, not removed (R 5.2)."""
+        if not self._event_is_playable(name, owner):
+            self.state.note(
+                f"the {owner.label} event of {name} cannot occur now; no effect", owner
+            )
+            return False
+        yield from self._resolve_event(name, owner, triggered_by_opponent=True)
+        return True
 
     def _ops_options(self, name: str, side: Side, ops: int) -> list[Action]:
         """The operations uses of *name* open to *side* right now, worth *ops* each."""
@@ -1167,11 +1187,11 @@ class Game:
             + (f", effective {ops}" if ops != c.ops else "")
             + ")"
         )
-        if not own_event and any(a.value == OpsUse.EVENT.value for a in options):
-            assert c.side is not None
+        if not own_event and c.side is not None and ops > 0:
             prompt += (
-                f" Its {c.side.label} event will occur: an operations use resolves it"
-                " after your operations, the event option resolves it first."
+                f" Its {c.side.label} event occurs if it can when it resolves: an"
+                " operations use resolves it after your operations, the event option"
+                " resolves it first."
             )
         action = yield from self.ask(
             Decision(DecisionType.CARD_USE, side, prompt, tuple(options), context)
@@ -1246,20 +1266,19 @@ class Game:
             return
 
         # Using a card that carries the opponent's event triggers that event too. With
-        # ``use:event`` the event comes first; with an operations use, after.
-        opponent_event = self._opponent_event_fires(name, side)
+        # ``use:event`` the event comes first; with an operations use, after. Either way
+        # whether it can occur is judged when it resolves (R 5.2).
+        opponent_card = c.side is not None and c.side is not side
         event_first = use is OpsUse.EVENT
+        occurred = False
 
         if event_first:
-            if opponent_event:
-                assert c.side is not None
-                state.note(
-                    f"plays {name} for operations, {c.side.label} event first", side
-                )
-                yield from self._resolve_event(name, c.side, triggered_by_opponent=True)
-                if state.is_over:
-                    self._retire_card(name, side, as_event=True)
-                    return
+            assert c.side is not None
+            state.note(f"plays {name} for operations, {c.side.label} event first", side)
+            occurred = yield from self._resolve_opponent_event(name, c.side)
+            if state.is_over:
+                self._retire_card(name, side, as_event=occurred)
+                return
             # Rule 5.2: the operations are conducted after the event, so how to conduct
             # them is decided now, against the position the event left.
             use, ops = yield from self._choose_ops_after_event(name, side)
@@ -1274,10 +1293,11 @@ class Game:
             raw_ops=self.card_raw_ops(name, side),
         )
 
-        if opponent_event and not event_first:
-            yield from self._resolve_event(name, c.side, triggered_by_opponent=True)
+        if opponent_card and not event_first and not state.is_over:
+            assert c.side is not None
+            occurred = yield from self._resolve_opponent_event(name, c.side)
 
-        self._retire_card(name, side, as_event=opponent_event)
+        self._retire_card(name, side, as_event=occurred)
 
     def _check_flower_power(self, name: str, side: Side) -> None:
         """The USSR scores 2 VP whenever the US plays a war card, while it is in play."""
@@ -1800,10 +1820,17 @@ class Game:
     # -- events ------------------------------------------------------------ #
 
     def _event_is_playable(self, name: str, side: Side) -> bool:
-        """Whether *name*'s event may currently fire for *side*."""
+        """Whether *name*'s event would occur for *side* now (prerequisite and the
+        event's own condition)."""
         from .events import is_playable
 
         return is_playable(self, name, side)
+
+    def _event_can_trigger(self, name: str, side: Side) -> bool:
+        """Whether *name*'s event may be chosen for *side*: its prerequisite is met."""
+        from .events import can_trigger
+
+        return can_trigger(self, name, side)
 
     def _resolve_event(
         self,

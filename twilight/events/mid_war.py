@@ -369,7 +369,7 @@ def _kitchen_debates_playable(game, side) -> bool:
     )
 
 
-@register("Kitchen Debates", playable_if=_kitchen_debates_playable)
+@register("Kitchen Debates", condition=_kitchen_debates_playable)
 def kitchen_debates(game, ctx):
     """The US scores 2 VP for controlling more battlegrounds than the USSR."""
     state = game.state

@@ -67,7 +67,14 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   chosen after the event has resolved, against the position it left; a player threatened
   by the Cuban Missile Crisis may cancel it again before that choice. At the card-use
   decision, `use:event` on such a card means event first and an operations use means
-  operations first. *R 5.2; user ruling, 2026-12-03.* The operations are worth what the
+  operations first. *R 5.2; user ruling, 2026-12-03.* The order is offered even when the
+  event's own condition is not met at the moment (Special Relationship without the UK,
+  Kitchen Debates without a battleground lead), and the condition is judged when the
+  event resolves: operations first may make it occur or stop it. An event that cannot
+  occur then does nothing and a starred card is discarded, not removed. No order is
+  offered when a prerequisite card has not been played (NATO, Solidarity) or another
+  card bans the event (Socialist Governments after The Iron Lady), which the operations
+  cannot change. *R 5.2; user ruling 2026-12-09.* The operations are worth what the
   modifiers give when they are conducted: an event resolved first that puts a modifier
   in force (Brezhnev Doctrine played through Grain Sales to Soviets) counts, one resolved
   after does not. *User ruling 2026-12-09.*

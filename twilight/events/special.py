@@ -314,7 +314,7 @@ def _special_relationship_playable(game, side) -> bool:
     return rules.controls(game.state, Side.USA, "UK")
 
 
-@register("Special Relationship", playable_if=_special_relationship_playable)
+@register("Special Relationship", condition=_special_relationship_playable)
 def special_relationship(game, ctx):
     """With the UK controlled: 1 influence next door, or 2 VP and 2 in Western Europe."""
     state = game.state
@@ -452,7 +452,7 @@ def _our_man_in_tehran_playable(game, side) -> bool:
     )
 
 
-@register("Our Man In Tehran", playable_if=_our_man_in_tehran_playable)
+@register("Our Man In Tehran", condition=_our_man_in_tehran_playable)
 def our_man_in_tehran(game, ctx):
     """Look at the top 5 cards, discard any of them, reshuffle the rest back in."""
     state = game.state

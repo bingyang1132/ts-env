@@ -249,3 +249,81 @@ class TestEventFirstChangesTheOperationsValue:
         while t.d is not None and t.d.type is DecisionType.PLACE_INFLUENCE:
             t.answer("country:Japan")
         assert t.s.inf(USSR, "Poland") == 3
+
+
+# --------------------------------------------------------------------------- #
+# N2 + N13: an opponent's event -- order always chosen, condition judged when it resolves
+# --------------------------------------------------------------------------- #
+
+
+class TestOpponentEventConditionWhenItResolves:
+    """R 5.2: "The phasing player always decides whether the event is to take place
+    before or after the Operations are conducted." and "If a card play triggers an
+    opponent's Event, but that Event cannot occur because a prerequisite card has not
+    been played, or a condition expressed in the Event has not been met, the Event does
+    not occur. In this instance, cards with an asterisk Event (marked *) are returned to
+    the discard pile". The order is offered even when the condition is not met now, and
+    the condition is judged when the event resolves (user ruling 2026-12-09, as in the
+    DeepStruggle engine). A prerequisite card that has not been played cannot change
+    during the play, so no order is offered then (as there)."""
+
+    def test_order_offered_though_the_condition_is_not_met_now(self):
+        """Special Relationship without US control of the UK."""
+        t = Table(turn=2)
+        t.inf(ussr={"Poland": 1})
+        t.play(USSR, "Special Relationship", None)
+        assert "use:event" in t.keys()
+        t.answer("use:event")
+        assert t.s.inf(USA, "Canada") == 0, "the event did nothing; now the ops"
+        assert _placements(t, "Poland") == 2
+        assert t.done
+        assert t.in_cycle("Special Relationship")
+        assert t.s.inf(USA, "Canada") == 0 and t.s.vp == 0
+
+    def test_starred_card_whose_event_cannot_occur_is_discarded(self):
+        """Kitchen Debates* with the US not ahead on battlegrounds, event first."""
+        t = Table(turn=4)
+        t.inf(ussr={"Poland": 1})
+        t.play(USSR, "Kitchen Debates", None, then="influence")
+        assert "use:event" in t.keys()
+        t.answer("use:event", "country:Poland")
+        assert t.done
+        assert t.s.vp == 0
+        assert t.in_cycle("Kitchen Debates"), "R 5.2: returned to the discard pile"
+
+    def test_operations_first_that_break_the_condition_stop_the_event(self):
+        """N13: the USSR spends Kitchen Debates' 1 Op first and wins Iran by a coup; the
+        US no longer leads on battlegrounds, so the event does not occur."""
+        t = Table(turn=4, defcon=4)
+        t.inf(usa={"Iran": 1, "Pakistan": 2}, ussr={"Iraq": 1})
+        t.dice(6)
+        t.play(USSR, "Kitchen Debates", "coup", "country:Iran")
+        assert t.done
+        assert t.s.vp == 0
+        assert t.in_cycle("Kitchen Debates")
+
+    def test_operations_first_that_meet_the_condition_let_the_event_occur(self):
+        """The other way: the USSR realigns in the UK and loses the roll; its influence
+        there goes, the US now controls the UK, and Special Relationship occurs."""
+        t = Table(turn=2)
+        t.inf(usa={"UK": 5, "Canada": 2}, ussr={"UK": 3})
+        t.dice(1, 6)
+        t.play(USSR, "Special Relationship", "realign", "country:UK")
+        if t.d is not None and t.d.type is DecisionType.REALIGN_TARGET:
+            t.answer("pass")
+        assert t.s.inf(USSR, "UK") == 0
+        assert t.d is not None and t.d.player is USA
+        assert t.d.type is DecisionType.PLACE_INFLUENCE, "1 US influence next to the UK"
+
+    def test_condition_met_at_play_but_not_after_the_ops(self):
+        """And with the event first it would still have occurred."""
+        t = Table(turn=4, defcon=4)
+        t.inf(usa={"Iran": 1, "Pakistan": 2}, ussr={"Iraq": 1})
+        t.play(USSR, "Kitchen Debates", "event", then="coup")
+        assert t.s.vp == -2
+
+    def test_no_order_without_a_prerequisite_card(self):
+        """NATO without the Marshall Plan or the Warsaw Pact: no event first."""
+        t = Table(turn=2)
+        t.play(USSR, "NATO", None)
+        assert "use:event" not in t.keys()

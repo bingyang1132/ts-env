@@ -534,7 +534,7 @@ def _wargames_playable(game, side) -> bool:
     return game.state.defcon == 2
 
 
-@register("Wargames", playable_if=_wargames_playable)
+@register("Wargames", condition=_wargames_playable)
 def wargames(game, ctx):
     """Hand the opponent 6 VP and end the game at once, with no final scoring."""
     state = game.state
