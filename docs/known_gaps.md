@@ -178,9 +178,12 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   the game on the spot (R 10.3.1); nothing is awarded after the game has ended, so the
   clip at +/-20 never changes a result. Settlements that score both sides at once apply
   the net difference: scoring cards (per region), the military operations check (R
-  8.2.1) and final scoring (all regions plus the China Card, unclipped). No event
-  handler awards VP twice; awards to both sides inside one card play (Flower Power with
-  a US war card, U2 Incident with UN Intervention) are separate awards in card order.
+  8.2.1) and final scoring (all regions plus the China Card, unclipped). Flower Power's
+  2 VP for a war card whose event occurs as a US play are settled with the war's own VP
+  as one net award, before the 20 VP check (a war that scores nothing pays them alone
+  once it has resolved); a war card played for operations pays them when played. *User
+  ruling 2026-12-09.* Other awards to both sides inside one card play (U2 Incident with
+  UN Intervention) are separate awards in card order.
 - **Final scoring**: 20 VP is not an automatic victory and the total is not clipped
   between regions; Europe control still wins outright. The China Card's turn-10 point is
   part of final scoring (R 10.3.2).

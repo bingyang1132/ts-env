@@ -810,8 +810,9 @@ class Game:
                 self._retire_card(name, side, as_event=False)
                 continue
 
-            # Flower Power scores a war card the US headlines, as for any US play.
-            self._check_flower_power(name, side)
+            # Flower Power scores a war card the US headlines, as for any US play,
+            # settled with the war's own VP.
+            self._check_flower_power(name, side, with_event=True)
             if state.is_over:
                 break
 
@@ -1268,9 +1269,15 @@ class Game:
         ops = self.effective_ops(name, side)
 
         # Flower Power scores against war cards however they are used, except when
-        # discarded to the space race.
+        # discarded to the space race; with the war's event, settled with its VP.
         if use is not OpsUse.SPACE:
-            self._check_flower_power(name, side)
+            self._check_flower_power(
+                name,
+                side,
+                with_event=use is OpsUse.EVENT
+                and own_event
+                and self._event_is_playable(name, side),
+            )
 
         if use is OpsUse.EVENT and own_event:
             if not self._event_is_playable(name, side):
@@ -1328,8 +1335,14 @@ class Game:
 
         self._retire_card(name, side, as_event=occurred)
 
-    def _check_flower_power(self, name: str, side: Side) -> None:
-        """The USSR scores 2 VP whenever the US plays a war card, while it is in play."""
+    def _check_flower_power(self, name: str, side: Side, *, with_event: bool = False) -> None:
+        """The USSR scores 2 VP whenever the US plays a war card, while it is in play.
+
+        *with_event*: the war card's event is about to occur as this play. The 2 VP are
+        then held and settled together with the war's own VP, the net change before
+        the 20 VP check (:func:`twilight.events.helpers.award_war_vp`; user ruling
+        2026-12-09); a war that scores nothing settles them when it has resolved
+        (:meth:`_resolve_event`)."""
         from .events.mid_war2 import WAR_CARDS
 
         if side is not Side.USA or name not in WAR_CARDS:
@@ -1340,6 +1353,12 @@ class Game:
         # after Camp David Accords does not pay out.
         owner = CARDS[name].side
         if not self._event_is_playable(name, owner if owner is not None else side):
+            return
+        if with_event:
+            self.state.flower_power_due += 2
+            self.state.note(
+                f"Flower Power: {name} played by the US, USSR +2 VP with the war", side
+            )
             return
         self.state.award_vp(Side.USSR, 2)
         self.state.note(f"Flower Power: {name} played by the US, USSR +2 VP", side)
@@ -1906,6 +1925,12 @@ class Game:
         state.event_player = previous
         if held:
             state.release(name)
+
+        if state.flower_power_due:
+            # Flower Power's VP held for a war that scored nothing of its own.
+            from .events.helpers import award_war_vp
+
+            award_war_vp(state, Side.USSR, 0)
 
         if from_headline:
             # A headline card that did not put itself into play is discarded now.

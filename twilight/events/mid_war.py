@@ -439,11 +439,7 @@ def missile_envy(game, ctx):
         if game._event_is_playable(given, ctx.player):
             # A war card whose event occurs here is a US play of it: Flower Power
             # scores (FAQ #59; user ruling 2026-12-09).
-            game._check_flower_power(given, ctx.player)
-            if state.is_over:
-                game._retire_card(given, ctx.player, as_event=True)
-                state.release(given)
-                return
+            game._check_flower_power(given, ctx.player, with_event=True)
             yield from game._resolve_event(given, ctx.player)
             game._retire_card(given, ctx.player, as_event=True)
         else:

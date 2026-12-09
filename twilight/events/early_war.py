@@ -27,6 +27,7 @@ from ..enums import Phase, Region, Side
 from . import register
 from .helpers import (
     add_player_effect_for_turn,
+    award_war_vp,
     ensure_control,
     in_region,
     nothing,
@@ -215,7 +216,7 @@ def arab_israeli_war(game, ctx):
     state.military_ops[Side.USSR] = min(5, state.military_ops[Side.USSR] + 2)
 
     if modified >= 4:
-        state.award_vp(Side.USSR, 2)
+        award_war_vp(state, Side.USSR, 2)
         moved = state.clear_inf(Side.USA, "Israel")
         state.add_inf(Side.USSR, "Israel", moved)
         state.note(

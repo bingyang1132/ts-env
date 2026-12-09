@@ -124,7 +124,7 @@ def war(
     state.military_ops[ctx_player] = min(5, state.military_ops[ctx_player] + military_ops)
 
     if modified >= victory_from:
-        state.award_vp(ctx_player, vp)
+        award_war_vp(state, ctx_player, vp)
         removed = state.clear_inf(opponent, target)
         state.add_inf(ctx_player, target, removed)
         state.note(
@@ -139,6 +139,24 @@ def war(
         )
     return
     yield  # pragma: no cover
+
+
+def award_war_vp(state: "GameState", side: Side, vp: int) -> None:
+    """A war's *vp* for *side*, settled with any Flower Power VP held for it.
+
+    When one card play gives VP to both players, only the net change is applied before
+    the 20 VP check (designer ruling reported for the FAQ; user ruling 2026-12-09):
+    Flower Power's 2 VP for a US war card whose event occurs are held in
+    ``state.flower_power_due`` and land here, together with the war's own VP.
+    """
+    due, state.flower_power_due = state.flower_power_due, 0
+    net = due + (vp if side is Side.USSR else -vp)
+    if due:
+        state.note(f"Flower Power's {due} VP settled with the war: net {net:+d} (USSR)")
+    if net > 0:
+        state.award_vp(Side.USSR, net)
+    elif net < 0:
+        state.award_vp(Side.USA, -net)
 
 
 def war_penalty(state: "GameState", defender: Side, target: str) -> int:

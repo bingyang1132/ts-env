@@ -191,10 +191,7 @@ def star_wars(game, ctx):
     state.note(f"Star Wars resolves {chosen} from the discard pile", ctx.player)
     # A war card's event set off by Star Wars is a US play of it, whoever's event it
     # is: Flower Power scores (FAQ #59; user ruling 2026-12-09).
-    game._check_flower_power(chosen, ctx.player)
-    if state.is_over:
-        game._retire_card(chosen, actor, as_event=True)
-        return
+    game._check_flower_power(chosen, ctx.player, with_event=True)
     yield from game._resolve_event(chosen, actor)
     game._retire_card(chosen, actor, as_event=True)
 

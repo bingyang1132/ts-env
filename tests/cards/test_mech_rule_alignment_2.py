@@ -567,3 +567,65 @@ class TestFlowerPowerOnWarsTakenByMissileEnvyOrStarWars:
         t.discard("Duck and Cover")
         t.play(USA, "Star Wars", "event", "card:Duck and Cover")
         assert t.s.vp == -1, "Duck and Cover's 1 VP (DEFCON 4) and nothing more"
+
+
+# --------------------------------------------------------------------------- #
+# N11t: Flower Power's 2 VP and the war's own VP are one award
+# --------------------------------------------------------------------------- #
+
+
+class TestFlowerPowerNetsWithTheWar:
+    """A designer ruling reported for the FAQ: when one card play gives VP to both
+    players, only the net change is applied before checking for 20 VP, Flower Power
+    with a US war card included (user ruling 2026-12-09; both engines). When a war card's
+    event occurs as a US play, Flower Power's 2 VP are settled together with the war's
+    own VP; a war that fails scores the 2 VP alone when it has resolved. Played for
+    operations, the war card scores Flower Power when it is played, as before."""
+
+    def test_won_war_nets_out_before_20(self):
+        """USSR at 19: Indo-Pakistani War won by the US: +2 - 2 = 0, the game goes on.
+        (In sequence the 2 VP would have ended it at 21.)"""
+        t = Table(turn=5, vp=19)
+        t.effect("Flower Power", USSR)
+        t.inf(usa={"Pakistan": 1})
+        t.dice(6)
+        t.play(USA, "Indo-Pakistani War", "event", "country:India")
+        assert not t.s.is_over
+        assert t.s.vp == 19
+        assert t.s.military_ops[USA] == 2, "the war happened"
+
+    def test_lost_war_then_20(self):
+        t = Table(turn=5, vp=18)
+        t.effect("Flower Power", USSR)
+        t.dice(1)
+        t.play(USA, "Indo-Pakistani War", "event", "country:India")
+        assert t.s.is_over and t.s.winner is USSR and t.s.vp == 20
+
+    def test_us_reaching_minus_20_by_the_war_is_netted_too(self):
+        """US at -19 (US +19): Brush War won, +1 for the US and +2 for the USSR: net +1
+        for the USSR, -18, no US win."""
+        t = Table(turn=5, vp=-19)
+        t.effect("Flower Power", USSR)
+        t.inf(ussr={"Panama": 1})
+        t.dice(6)
+        t.play(USA, "Brush War", "event", "country:Panama")
+        assert not t.s.is_over and t.s.vp == -18
+
+    def test_headline_war_nets(self):
+        t = Table(turn=5, vp=19)
+        t.effect("Flower Power", USSR)
+        t.hand(USA, "Indo-Pakistani War")
+        t.hand(USSR, "Duck and Cover")
+        t.inf(usa={"Pakistan": 1})
+        t.dice(6)
+        t.headline_phase()
+        t.answer("card:Duck and Cover", "card:Indo-Pakistani War", "country:India")
+        # Duck and Cover first (3 Ops): DEFCON 4, US +1 -> 18; then the war nets 0.
+        assert t.s.vp == 18 and not t.s.is_over
+
+    def test_operations_play_scores_at_once(self):
+        t = Table(turn=5, vp=18)
+        t.effect("Flower Power", USSR)
+        t.inf(usa={"Japan": 1})
+        t.play(USA, "Indo-Pakistani War", "influence")
+        assert t.s.is_over and t.s.winner is USSR

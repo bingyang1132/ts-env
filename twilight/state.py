@@ -175,6 +175,10 @@ class GameState:
     reach_snapshot: dict[int, frozenset[str]] | None = None
     #: Whether the DEFCON marker has moved to 2 during the current action round (NORAD).
     defcon_moved_to_two: bool = False
+    #: Flower Power's 2 VP for a war card whose event is resolving as a US play, held
+    #: to be settled with the war's own VP in one award (see
+    #: :func:`twilight.events.helpers.award_war_vp`). 0 outside such an event.
+    flower_power_due: int = 0
     #: Set from the end of turn 10 on (the China Card point and final scoring). Reaching
     #: 20 VP then is not an automatic victory (rule 10.3.2); the final tally decides.
     final_scoring: bool = False
@@ -613,6 +617,7 @@ _COPY = {
     "must_play": 1,
     "reach_snapshot": 6,
     "defcon_moved_to_two": 0,
+    "flower_power_due": 0,
     "final_scoring": 0,
     "winner": 0,
     "win_reason": 0,
