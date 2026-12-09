@@ -907,14 +907,18 @@ class TestC100Wargames:
         assert t.s.vp == -3 and t.s.winner is USA
         assert t.done
 
-    def test_not_playable_above_defcon_2(self):
+    def test_above_defcon_2_the_event_does_nothing(self):
         """PD #100 "If DEFCON Status 2"; FAQ #100 "Wargames is only considered used when
-        DEFCON is at 2"."""
+        DEFCON is at 2": played as the event at DEFCON 3 it does nothing and is
+        discarded, not removed (R 7.1; user ruling 2026-12-09)."""
         t = Table(turn=8, defcon=3)
         t.inf(ussr={"Poland": 1})
         t.hand(USSR, "Wargames")
         t.action_round(USSR).answer("card:Wargames")
-        assert "use:event" not in _use_keys(t)
+        assert "use:event" in _use_keys(t)
+        t.answer("use:event")
+        assert t.done and not t.s.is_over and t.s.vp == 0
+        assert t.in_cycle("Wargames")
 
     def test_headlined_above_defcon_2_is_not_removed(self):
         """FAQ #100: "Can Wargames be played as an event for no effect at DEFCON 3-5 to

@@ -173,7 +173,11 @@ class TestC105SpecialRelationship:
         assert not rules.controls(t.s, USA, "UK")
         t.hand(USA, "Special Relationship")
         t.action_round(USA).answer("card:Special Relationship")
-        assert "use:event" not in _use_keys(t)
+        # Without it the event may be played but does nothing (R 7.1; user ruling
+        # 2026-12-09).
+        assert "use:event" in _use_keys(t)
+        t.answer("use:event")
+        assert t.done and t.s.inf(USA, "Canada") == 0 and t.s.vp == 0
 
 
 # --------------------------------------------------------------------------- #
@@ -320,7 +324,12 @@ class TestC108OurManInTehran:
         t.deck("Fidel")
         t.hand(USA, "Our Man In Tehran")
         t.action_round(USA).answer("card:Our Man In Tehran")
-        assert "use:event" not in _use_keys(t)
+        # Without one the event may be played but does nothing, and the starred card is
+        # discarded, not removed (R 7.1, FAQ #100; user ruling 2026-12-09).
+        assert "use:event" in _use_keys(t)
+        t.answer("use:event")
+        assert t.done and t.s.deck == ["Fidel"]
+        assert t.in_cycle("Our Man In Tehran")
 
     def test_ussr_ops_play_without_condition_discards_it(self):
         """R 5.2 bullet 2: condition unmet -> the event does not occur and the asterisked

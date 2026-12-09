@@ -1155,8 +1155,16 @@ class Game:
 
         ops = self.effective_ops(name, side)
         own_event = c.event_belongs_to(side)
-        if not operations_only and own_event and self._event_is_playable(name, side):
-            options.append(use_action(OpsUse.EVENT, "resolve the event"))
+        # An own or neutral event may be played even when its "If ..." is not met now
+        # (R 7.1; FAQ #100): it then does nothing (:meth:`_perform_use`). Only a missing
+        # prerequisite card bars it. User ruling 2026-12-09.
+        if not operations_only and own_event and self._event_can_trigger(name, side):
+            label = (
+                "resolve the event"
+                if self._event_is_playable(name, side)
+                else "play as the event: it cannot occur now, no effect"
+            )
+            options.append(use_action(OpsUse.EVENT, label))
         elif not own_event and ops > 0 and self._opponent_event_fires(name, side):
             assert c.side is not None
             options.append(
@@ -1250,6 +1258,12 @@ class Game:
             self._check_flower_power(name, side)
 
         if use is OpsUse.EVENT and own_event:
+            if not self._event_is_playable(name, side):
+                # Its condition is not met: the event does not occur, and a starred card
+                # is discarded, not removed (FAQ #100; user ruling 2026-12-09).
+                state.note(f"plays {name} as its event: it cannot occur now, no effect", side)
+                self._retire_card(name, side, as_event=False)
+                return
             state.note(f"plays {name} for its event", side)
             yield from self._resolve_event(name, side)
             self._retire_card(name, side, as_event=True)

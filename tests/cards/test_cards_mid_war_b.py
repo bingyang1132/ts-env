@@ -820,12 +820,15 @@ class TestC078AllianceForProgress:
 class TestC080OneSmallStep:
     def test_requires_being_behind(self):
         """PD #80: "If you are behind on the Space Race Track, play this card ...".
-        Level with the opponent, the event is not available."""
+        Level with the opponent, the event may be played but does nothing (R 7.1; user
+        ruling 2026-12-09)."""
         t = Table(turn=4)
         t.s.space_race = [1, 1]
         t.hand(USSR, "One Small Step...")
         t.action_round(USSR).answer("card:One Small Step...")
-        assert "use:event" not in t.keys()
+        assert "use:event" in t.keys()
+        t.answer("use:event")
+        assert t.s.space_race == [1, 1] and t.in_cycle("One Small Step...")
 
     def test_two_boxes_vp_of_the_second_only(self):
         """PD #80: "move your marker two boxes forward ..., gaining the VP value of the

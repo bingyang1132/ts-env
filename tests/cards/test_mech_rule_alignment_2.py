@@ -327,3 +327,80 @@ class TestOpponentEventConditionWhenItResolves:
         t = Table(turn=2)
         t.play(USSR, "NATO", None)
         assert "use:event" not in t.keys()
+
+
+# --------------------------------------------------------------------------- #
+# Own and neutral events that cannot occur now may still be played as events
+# --------------------------------------------------------------------------- #
+
+
+class TestOwnEventThatCannotOccurMayBePlayed:
+    """R 7.1: "A player may play a card as an Event instead of Operations." FAQ #100:
+    "Can Wargames be played as an event for no effect at DEFCON 3-5 to remove it from
+    the deck? A. Wargames is only considered used when DEFCON is at 2. The 'IF' makes
+    the impact of the card conditional. Therefore, it would not be removed if DEFCON was
+    at 3-5." So an own or neutral card whose "If ..." is not met may be played as its
+    event, to no effect, and a starred card is then discarded, not removed (user ruling
+    2026-12-09, as in the DeepStruggle engine under the rules its network was trained
+    with; consistent with Defectors in the US's own round). A prerequisite card that has
+    not been played still bars the event."""
+
+    def test_one_small_step_not_behind(self):
+        t = Table(turn=4)
+        t.s.space_race = [1, 1]
+        t.play(USA, "One Small Step...", None)
+        assert "use:event" in t.keys()
+        t.answer("use:event")
+        assert t.done
+        assert t.s.space_race == [1, 1]
+        assert t.in_cycle("One Small Step...")
+
+    def test_kitchen_debates_without_the_lead_is_discarded_not_removed(self):
+        t = Table(turn=4)
+        t.play(USA, "Kitchen Debates", None)
+        assert "use:event" in t.keys()
+        t.answer("use:event")
+        assert t.done and t.s.vp == 0
+        assert t.in_cycle("Kitchen Debates")
+
+    def test_wargames_above_defcon_2(self):
+        t = Table(turn=8, defcon=4)
+        t.play(USSR, "Wargames", None)
+        assert "use:event" in t.keys()
+        t.answer("use:event")
+        assert t.done and not t.s.is_over
+        assert t.in_cycle("Wargames")
+
+    def test_our_man_in_tehran_without_a_middle_east_country(self):
+        t = Table(turn=4)
+        t.deck("Duck and Cover", "Arms Race")
+        t.play(USA, "Our Man In Tehran", None)
+        assert "use:event" in t.keys()
+        t.answer("use:event")
+        assert t.done
+        assert len(t.s.deck) == 2
+        assert t.in_cycle("Our Man In Tehran")
+
+    def test_special_relationship_without_the_uk(self):
+        t = Table(turn=4)
+        t.play(USA, "Special Relationship", None)
+        assert "use:event" in t.keys()
+        t.answer("use:event")
+        assert t.done and t.s.vp == 0
+        assert t.in_cycle("Special Relationship")
+
+    def test_ask_not_with_nothing_else_in_hand(self):
+        """No "If" on the card: the event occurs, discarding nothing, and leaves."""
+        t = Table(turn=4)
+        t.play(USA, "Ask Not What Your Country Can Do For You...", None)
+        assert "use:event" in t.keys()
+        t.answer("use:event")
+        assert t.done
+        assert t.gone_for_good("Ask Not What Your Country Can Do For You...")
+
+    def test_a_missing_prerequisite_still_bars_the_event(self):
+        """PD #101 Solidarity: "Playable as an event only if John Paul II Elected Pope
+        is in effect"."""
+        t = Table(turn=8)
+        t.play(USA, "Solidarity", None)
+        assert "use:event" not in t.keys()

@@ -427,15 +427,9 @@ def ussuri_river_skirmish(game, ctx):
 # --------------------------------------------------------------------------- #
 
 
-def _ask_not_playable(game, side) -> bool:
-    # The card has already left the hand by the time this is asked, so an empty hand
-    # here means there is nothing to exchange.
-    return bool(game.state.hand(Side.USA))
-
-
-@register(
-    "Ask Not What Your Country Can Do For You...", playable_if=_ask_not_playable
-)
+# No "If ..." on the card: with nothing else in hand the event still occurs, discarding
+# nothing, and the card leaves the game (user ruling 2026-12-09).
+@register("Ask Not What Your Country Can Do For You...")
 def ask_not_what_your_country_can_do_for_you(game, ctx):
     """The US discards any number of cards from hand and draws that many back."""
     state = game.state

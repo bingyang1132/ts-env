@@ -78,6 +78,13 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   modifiers give when they are conducted: an event resolved first that puts a modifier
   in force (Brezhnev Doctrine played through Grain Sales to Soviets) counts, one resolved
   after does not. *User ruling 2026-12-09.*
+- **An own or neutral event that cannot occur now** may still be played as an event,
+  to no effect: One Small Step when not behind, Kitchen Debates without the battleground
+  lead, Our Man in Tehran without a Middle East country, Special Relationship without
+  the UK, Wargames above DEFCON 2 (and Ask Not with nothing else in hand, which has no
+  condition and so occurs, discarding nothing). A starred card played so is discarded,
+  not removed. Only a missing prerequisite card (Solidarity, NATO) or a ban by another
+  card bars the event. *R 7.1, FAQ #100; user ruling 2026-12-09.*
 - **Missile Envy** takes the holder's highest *modified* ops card. *User ruling,
   2026-11-25.* A card carrying the taker's opponent's event is used for a normal
   operations play; the compulsion lasts until Missile Envy is spent and gives way to a
