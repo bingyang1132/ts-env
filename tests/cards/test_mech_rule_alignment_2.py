@@ -211,3 +211,41 @@ class TestOperationsModifiersInAggregate:
                 raw = t.g.raw_ops(printed, Side.USSR)
             got = t.g.ops_with_bonus(plain, raw, len(regions))
             assert got == want, (mods, printed, regions, got)
+
+
+# --------------------------------------------------------------------------- #
+# N16 (pinned): an event resolved first that changes the player's own modifiers
+# --------------------------------------------------------------------------- #
+
+
+class TestEventFirstChangesTheOperationsValue:
+    """Strictly in order (user ruling 2026-12-09): with the opponent's event first, the
+    operations are conducted after it, at the value the modifiers give then; with the
+    operations first, the event's modifiers come too late. The USSR plays Grain Sales to
+    Soviets (2 Ops); the US draws Brezhnev Doctrine from the USSR hand and plays it for
+    operations, so the USSR's Brezhnev Doctrine occurs."""
+
+    def _grain_sales(self, use: str) -> Table:
+        t = Table(turn=4)
+        t.inf(ussr={"Poland": 1}, usa={"Japan": 1})
+        t.hand(USSR, "Brezhnev Doctrine")
+        t.picks("Brezhnev Doctrine")
+        return t
+
+    def test_event_first_operations_take_the_new_modifier(self):
+        t = self._grain_sales("event")
+        t.play(USSR, "Grain Sales to Soviets", "event", "yes", "use:influence")
+        while t.d.type is DecisionType.PLACE_INFLUENCE and t.d.player is USA:
+            t.answer("country:Japan")
+        assert t.s.in_play("Brezhnev Doctrine", owner=USSR)
+        assert t.d.context.get("after_event") and t.d.context["ops"] == 3
+        assert _placements(t, "Poland") == 3
+
+    def test_operations_first_do_not(self):
+        t = self._grain_sales("influence")
+        t.play(USSR, "Grain Sales to Soviets", "influence", "country:Poland", "country:Poland")
+        assert t.d.player is USA, "two points placed, then the US event"
+        t.answer("yes", "use:influence")
+        while t.d is not None and t.d.type is DecisionType.PLACE_INFLUENCE:
+            t.answer("country:Japan")
+        assert t.s.inf(USSR, "Poland") == 3

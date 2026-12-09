@@ -67,7 +67,10 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   chosen after the event has resolved, against the position it left; a player threatened
   by the Cuban Missile Crisis may cancel it again before that choice. At the card-use
   decision, `use:event` on such a card means event first and an operations use means
-  operations first. *R 5.2; user ruling, 2026-12-03.*
+  operations first. *R 5.2; user ruling, 2026-12-03.* The operations are worth what the
+  modifiers give when they are conducted: an event resolved first that puts a modifier
+  in force (Brezhnev Doctrine played through Grain Sales to Soviets) counts, one resolved
+  after does not. *User ruling 2026-12-09.*
 - **Missile Envy** takes the holder's highest *modified* ops card. *User ruling,
   2026-11-25.* A card carrying the taker's opponent's event is used for a normal
   operations play; the compulsion lasts until Missile Envy is spent and gives way to a
