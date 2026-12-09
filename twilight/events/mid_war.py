@@ -458,6 +458,7 @@ def missile_envy(game, ctx):
                 ops,
                 prompt=f"Missile Envy: use {given} for {ops} ops",
                 bonus_regions=game._ops_bonus_regions(given, ctx.player),
+                raw_ops=game.card_raw_ops(given, ctx.player),
             )
         game._retire_card(given, ctx.player, as_event=False)
     # Released on the normal path only, so collecting an abandoned game cannot mutate

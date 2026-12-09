@@ -1103,7 +1103,9 @@ class Game:
         if ops <= 0:
             return options
         bonus = " (+1 more if every point goes to Asia)" if name == CHINA_CARD else ""
-        if Region.SOUTHEAST_ASIA in self._ops_bonus_regions(name, side):
+        if Region.SOUTHEAST_ASIA in self._ops_bonus_regions(name, side) and (
+            self.ops_with_bonus(ops, self.card_raw_ops(name, side), 1) > ops
+        ):
             bonus += " (+1 more if every point goes to Southeast Asia: Vietnam Revolts)"
         options.append(use_action(OpsUse.INFLUENCE, f"place {ops} influence{bonus}"))
         if any(rules.can_coup(state, side, n) for n in COUNTRY_ORDER):
@@ -1269,6 +1271,7 @@ class Game:
             use,
             card_name=name,
             bonus_regions=self._ops_bonus_regions(name, side),
+            raw_ops=self.card_raw_ops(name, side),
         )
 
         if opponent_event and not event_first:
@@ -1313,23 +1316,56 @@ class Game:
     # -- operations ------------------------------------------------------- #
 
     def effective_ops(self, name: str, side: Side) -> int:
-        """A card's operations value after all modifiers, floored at 1 when nonzero."""
-        state = self.state
+        """A card's operations value after all modifiers, floored at 1 when nonzero.
+
+        This is the value outside any bonus region; see :meth:`raw_ops` for the model.
+        """
         c = CARDS[name]
         if c.ops == 0:
             return 0
-        ops = c.ops
+        return max(1, self.raw_ops(c.ops, side))
 
-        # Containment / Brezhnev Doctrine add one to their owner's cards.
-        if state.in_play("Containment", owner=side):
+    def raw_ops(self, base: int, side: Side) -> int:
+        """*base* operations for *side* with the card modifiers in aggregate, before
+        Red Scare/Purge's minimum of 1 (R 7.4: "These modifiers should be applied in
+        aggregate"; user ruling 2026-12-09).
+
+        Containment / Brezhnev Doctrine add one, to a maximum of 4; Red Scare/Purge takes
+        one off. A region bonus (the China Card in Asia, Vietnam Revolts in Southeast
+        Asia) is added on top -- for the China Card the maximum becomes 5, which this
+        model gives without a separate cap -- and the minimum of 1 applies only to the
+        total (:meth:`ops_with_bonus`): a 1-Op card under both Red Scare/Purge and
+        Vietnam Revolts is 1 - 1 + 1 = 1 in Southeast Asia.
+        """
+        state = self.state
+        ops = base
+        raised = state.in_play("Containment", owner=side) or state.in_play(
+            "Brezhnev Doctrine", owner=side
+        )
+        if raised:
             ops += 1
-        if state.in_play("Brezhnev Doctrine", owner=side):
-            ops += 1
-        # Red Scare/Purge subtracts one from the opponent's cards.
         if state.in_play("Red Scare/Purge", owner=side.opponent):
             ops -= 1
+        if raised:
+            ops = min(ops, max(4, base))
+        return ops
 
-        return max(1, min(4, ops))
+    def card_raw_ops(self, name: str, side: Side) -> int:
+        """:meth:`raw_ops` of card *name* (0 for a card with no operations value)."""
+        c = CARDS[name]
+        return 0 if c.ops == 0 else self.raw_ops(c.ops, side)
+
+    @staticmethod
+    def ops_with_bonus(ops: int, raw_ops: int | None, bonuses: int) -> int:
+        """The budget of an operations play worth *ops* (already floored) when
+        *bonuses* region bonuses apply: ``raw_ops + bonuses``, at least 1.
+
+        *raw_ops* is the value before the minimum of 1 (:meth:`raw_ops`); ``None``
+        means it equals *ops*."""
+        if bonuses == 0:
+            return ops
+        raw = ops if raw_ops is None else raw_ops
+        return max(1, raw + bonuses)
 
     def _ops_bonus_regions(self, name: str, side: Side) -> tuple[Region, ...]:
         """Regions in which spending every point of *name* earns one more point.
@@ -1365,6 +1401,7 @@ class Game:
         free: bool = False,
         bonus_region: Region | None = None,
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
         """Spend *ops* operations points as influence, a coup, or realignments.
 
@@ -1373,35 +1410,35 @@ class Game:
         (Southeast Asia). The bonus cannot be folded into :meth:`effective_ops`, which
         runs before the player has chosen any target, so it is granted at the point
         where it becomes knowable and the extra point is confined to the same region.
+        *raw_ops* is the value before the minimum of 1, which applies to the total
+        with the bonus (:meth:`ops_with_bonus`); ``None`` means *ops*.
         """
         del card_name  # kept for future card-specific ops modifiers
         regions = self._bonus_list(bonus_region, bonus_regions)
         if use is OpsUse.INFLUENCE:
-            yield from self.spend_operations_influence(side, ops, bonus_regions=regions)
+            yield from self.spend_operations_influence(
+                side, ops, bonus_regions=regions, raw_ops=raw_ops
+            )
         elif use is OpsUse.COUP:
-            yield from self._coup_operation(side, ops, free=free, bonus_regions=regions)
+            yield from self._coup_operation(
+                side, ops, free=free, bonus_regions=regions, raw_ops=raw_ops
+            )
         elif use is OpsUse.REALIGN:
-            yield from self._realign_operation(side, ops, bonus_regions=regions)
+            yield from self._realign_operation(
+                side, ops, bonus_regions=regions, raw_ops=raw_ops
+            )
         else:
             raise ValueError(f"{use} is not an operations use")
 
     def event_ops(self, ops: int, side: Side) -> int:
         """An event's "as if they played an N Ops card" value for *side*, modified.
 
-        The player's own modifiers apply (rule 7.4.2 Example 3: CIA Created under
-        Containment is worth 2): Containment / Brezhnev Doctrine add one to a maximum
-        of 4, Red Scare/Purge takes one off to a minimum of 1.
+        Those operations are treated as a card played for its operations value (2015
+        Deluxe R 7.4.3), so the modifiers aggregate as for a card (:meth:`raw_ops`):
+        CIA Created under Containment is worth 2 (R 7.4.2 Example 3), and a 4 under
+        Containment and Red Scare/Purge stays 4 (user ruling 2026-12-09).
         """
-        state = self.state
-        value = ops
-        if state.in_play("Containment", owner=side):
-            value += 1
-        if state.in_play("Brezhnev Doctrine", owner=side):
-            value += 1
-        value = min(max(value, ops), 4) if value > ops else value
-        if state.in_play("Red Scare/Purge", owner=side.opponent):
-            value -= 1
-        return max(1, value)
+        return max(1, self.raw_ops(ops, side))
 
     def operations(
         self,
@@ -1411,6 +1448,7 @@ class Game:
         uses: Sequence[OpsUse] = (OpsUse.INFLUENCE, OpsUse.COUP, OpsUse.REALIGN),
         prompt: str = "",
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
         """Let *side* conduct a normal operations play worth *ops* (already modified).
 
@@ -1461,7 +1499,9 @@ class Game:
             )
             use = OpsUse(action.value)
 
-        yield from self.conduct_operations(side, ops, use, bonus_regions=bonus_regions)
+        yield from self.conduct_operations(
+            side, ops, use, bonus_regions=bonus_regions, raw_ops=raw_ops
+        )
 
     def free_operations(
         self,
@@ -1483,7 +1523,12 @@ class Game:
         if side is Side.USSR and self.state.in_play("Vietnam Revolts", owner=Side.USSR):
             bonus = (Region.SOUTHEAST_ASIA,)
         yield from self.operations(
-            side, value, uses=uses, prompt=prompt, bonus_regions=bonus
+            side,
+            value,
+            uses=uses,
+            prompt=prompt,
+            bonus_regions=bonus,
+            raw_ops=self.raw_ops(ops, side),
         )
 
     def spend_operations_influence(
@@ -1493,6 +1538,7 @@ class Game:
         *,
         bonus_region: Region | None = None,
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
         """Place influence with operations points.
 
@@ -1514,7 +1560,7 @@ class Game:
         spent = 0
 
         while True:
-            budget = ops + len(active)
+            budget = self.ops_with_bonus(ops, raw_ops, len(active))
             left = budget - spent
             if left <= 0:
                 break
@@ -1523,7 +1569,7 @@ class Game:
                     state, side, budget=left, reachable=reachable
                 )
                 if spent + rules.influence_cost(state, side, n)
-                <= self._region_budget(ops, active, n)
+                <= self._region_budget(ops, active, n, raw_ops)
             ]
             if not candidates:
                 if spent < ops:
@@ -1562,12 +1608,14 @@ class Game:
             )
         return placed
 
-    @staticmethod
-    def _region_budget(ops: int, active: Sequence[Region], name: str) -> int:
-        """The whole budget if the next point goes to *name*: the printed points plus
-        the bonus of every still-active region *name* lies in."""
+    @classmethod
+    def _region_budget(
+        cls, ops: int, active: Sequence[Region], name: str, raw_ops: int | None = None
+    ) -> int:
+        """The whole budget if the next point goes to *name*: the modified points plus
+        the bonus of every still-active region *name* lies in (:meth:`ops_with_bonus`)."""
         regions = COUNTRIES[name].regions
-        return ops + sum(1 for r in active if r in regions)
+        return cls.ops_with_bonus(ops, raw_ops, sum(1 for r in active if r in regions))
 
     def _withdraw_bonus(
         self, side: Side, active: list[Region], name: str
@@ -1630,6 +1678,7 @@ class Game:
         free: bool = False,
         bonus_region: Region | None = None,
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
         state = self.state
         targets = [n for n in COUNTRY_ORDER if rules.can_coup(state, side, n)]
@@ -1644,10 +1693,17 @@ class Game:
         if name is None:
             return
         # A coup spends every point on one country, so the bonus is decided by the target.
-        for region in self._bonus_list(bonus_region, bonus_regions):
-            if region in COUNTRIES[name].regions:
-                ops += 1
-                state.note(f"all operations points used in {region}: coup at {ops} ops", side)
+        bonuses = [
+            r for r in self._bonus_list(bonus_region, bonus_regions)
+            if r in COUNTRIES[name].regions
+        ]
+        if bonuses:
+            ops = self.ops_with_bonus(ops, raw_ops, len(bonuses))
+            state.note(
+                f"all operations points used in {', '.join(map(str, bonuses))}: "
+                f"coup at {ops} ops",
+                side,
+            )
         self.coup(side, name, ops, free=free)
 
     def coup_label(self, name: str, ops: int) -> str:
@@ -1667,6 +1723,7 @@ class Game:
         *,
         bonus_region: Region | None = None,
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
         """Realignment rolls, one operations point each; the same country may be
         chosen again. A region bonus is budgeted from the start and withdrawn by a
@@ -1677,13 +1734,13 @@ class Game:
         spent = 0
 
         while True:
-            left = ops + len(active) - spent
+            left = self.ops_with_bonus(ops, raw_ops, len(active)) - spent
             if left <= 0:
                 return
             targets = [
                 n for n in COUNTRY_ORDER
                 if rules.can_realign(state, side, n)
-                and spent + 1 <= self._region_budget(ops, active, n)
+                and spent + 1 <= self._region_budget(ops, active, n, raw_ops)
             ]
             if not targets:
                 return

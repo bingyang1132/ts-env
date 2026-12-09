@@ -30,8 +30,8 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
 
 - **"As if they played an N Ops card"** (CIA Created, Lone Gunman, ABM Treaty, Olympic
   Games boycott, Glasnost, KAL-007) is a normal operations play outside one's own round:
-  the player's ops modifiers apply (Containment / Brezhnev to a maximum of 4, Red Scare
-  to a minimum of 1), DEFCON geography applies, a coup counts toward military operations
+  the player's ops modifiers apply as to a card of that value (see *Operations
+  modifiers*), DEFCON geography applies, a coup counts toward military operations
   and degrades DEFCON in a battleground, and DEFCON 1 loses for the phasing player (the
   player of the card). Grain Sales' own operations, UN Intervention and a card taken by
   Missile Envy are normal plays too. *User ruling, 2026-11-25.*
@@ -93,6 +93,13 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   Asia, "as if N Ops" events included, not to event placements (Decolonization,
   De-Stalinization). Stacks with the China Card (R 7.4 example). *User ruling,
   2026-11-25.*
+- **Operations modifiers** are applied in aggregate: the printed value (or the "as if
+  N Ops" value) plus Containment / Brezhnev Doctrine +1 (to a maximum of 4, or 5 for the
+  China Card in Asia), Red Scare/Purge -1, the China Card's +1 in Asia and Vietnam
+  Revolts' +1 in Southeast Asia, and only then Red Scare/Purge's minimum of 1. So a 1-Op
+  card under Red Scare/Purge and Vietnam Revolts is worth 1 in Southeast Asia, and an
+  "as if 4 Ops" play under Containment and Red Scare/Purge is worth 4. *R 7.4 and its
+  example, 2015 Deluxe R 7.4.3; user ruling 2026-12-09.*
 - **Region bonuses** (the China Card in Asia, Vietnam Revolts in Southeast Asia) are in
   the operations budget from the start: the last printed point and the bonus may pay
   together for a 2-point placement into an enemy-controlled country. A point spent

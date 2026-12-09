@@ -38,9 +38,12 @@ def _conduct_operations(
     *,
     prompt: str,
     bonus_regions=(),
+    raw_ops: int | None = None,
 ) -> Iterator[Decision]:
     """A normal operations play worth *ops*; see :meth:`Game.operations`."""
-    yield from game.operations(side, ops, prompt=prompt, bonus_regions=bonus_regions)
+    yield from game.operations(
+        side, ops, prompt=prompt, bonus_regions=bonus_regions, raw_ops=raw_ops
+    )
 
 
 def _card_label(name: str, side: Side) -> str:
@@ -227,6 +230,7 @@ def _un_intervention_cancels(game, side: Side, chosen: str):
         ops,
         prompt=f"UN Intervention: spend {chosen}'s {ops} ops",
         bonus_regions=game._ops_bonus_regions(chosen, side),
+        raw_ops=game.card_raw_ops(chosen, side),
     )
 
 
