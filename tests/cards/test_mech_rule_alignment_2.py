@@ -662,3 +662,100 @@ class TestHeadlineGrainSalesReturnsUNIntervention:
     def test_another_card_may_still_be_played(self):
         t = self._headline("Fidel")
         assert t.d.type is DecisionType.CONFIRM
+
+
+# --------------------------------------------------------------------------- #
+# Pinned: rulings that keep ts-env as it is
+# --------------------------------------------------------------------------- #
+
+
+class TestPinnedLatinAmericanDebtCrisisDoublesTwo:
+    """N6b, pinned. PD #95: "Unless the US Player immediately discards a '3' or greater
+    Operations card, double USSR Influence in two countries in South America." -- a
+    command, no "may": the USSR doubles in two countries and cannot stop at one."""
+
+    def test_no_stop_after_the_first(self):
+        t = Table(turn=8)
+        t.inf(ussr={"Argentina": 2, "Chile": 3, "Peru": 1})
+        t.hand(USA, "CIA Created")
+        t.play(USSR, "Latin American Debt Crisis", "event")
+        assert "pass" not in t.keys()
+        t.answer("country:Argentina")
+        assert "pass" not in t.keys()
+        t.answer("country:Chile")
+        assert t.done
+
+
+class TestPinnedCubanMissileCrisisAsksFirst:
+    """N3b, pinned. PD #40: "This event may be canceled at any time if ... the US player
+    removes 2 Influence from either West Germany or Turkey" -- may, not must. Before a
+    coup an event gives, the threatened player is asked whether to cancel; declining and
+    couping loses (FAQ #40: "the second he chose to initiate a coup, whether or not
+    brought about by an opponent's card play, he loses")."""
+
+    def test_asked_before_the_event_coup_and_declining_loses(self):
+        from twilight.enums import WinReason
+
+        t = Table(turn=4, defcon=5)
+        t.effect("Cuban Missile Crisis", USSR, expires="end_of_turn")
+        t.inf(usa={"Turkey": 2}, ussr={"Guatemala": 1})
+        t.hand(USA, "Junta")
+        t.action_round(USA)
+        t.answer("no", "card:Junta", "use:event", "country:Mexico", "option:0")
+        assert t.d.type is DecisionType.CONFIRM and t.d.player is USA
+        t.dice(6)
+        t.answer("no", "country:Guatemala")
+        assert t.s.is_over and t.s.winner is USSR
+        assert t.s.win_reason is WinReason.CUBAN_MISSILE_CRISIS
+
+
+class TestPinnedMissileEnvyReturnedByGrainSalesStillCompels:
+    """N12, pinned. PD #49: "Opponent must use this card for Operations during his next
+    action round." Grain Sales to Soviets drawing Missile Envy and returning it leaves
+    "this card" in the same hand, still owed."""
+
+    def test_still_compelled_after_the_return(self):
+        t = Table(turn=4)
+        t.hand(USSR, "Missile Envy", "Duck and Cover")
+        t.s.must_play[int(USSR)] = "Missile Envy"
+        t.inf(ussr={"Poland": 1})
+        t.picks("Missile Envy")
+        t.event(USA, "Grain Sales to Soviets")
+        t.answer("no")
+        t.finish_with()
+        assert "Missile Envy" in t.s.hands[USSR]
+        assert t.s.must_play[int(USSR)] == "Missile Envy"
+        t.action_round(USSR)
+        assert t.d.type is DecisionType.CARD_USE, "no card choice: Missile Envy is owed"
+        assert t.s.playing_card == "Missile Envy"
+        assert "use:event" not in t.keys() and "use:space" not in t.keys()
+
+
+class TestPinnedSaltThroughGrainSalesCannotTakeGrainSales:
+    """N19, pinned. Grain Sales to Soviets is still resolving while the card it drew
+    is played, so it is not yet in the discard pile: Salt Negotiations played through it
+    cannot reclaim it."""
+
+    def test_grain_sales_not_on_offer(self):
+        t = Table(turn=4)
+        t.hand(USSR, "Salt Negotiations")
+        t.discard("Duck and Cover")
+        t.picks("Salt Negotiations")
+        t.play(USA, "Grain Sales to Soviets", "event", "yes", "use:event")
+        assert t.d.type is DecisionType.CHOOSE_CARD
+        assert "card:Duck and Cover" in t.keys()
+        assert "card:Grain Sales to Soviets" not in t.keys()
+
+
+class TestPinnedOperationsInfluenceIsPlacedInFull:
+    """Pinned: operations influence is placed in full while a legal target is left;
+    there is no stop (as in the DeepStruggle engine)."""
+
+    def test_no_pass_while_placing(self):
+        t = Table(turn=2)
+        t.inf(usa={"Japan": 1})
+        t.play(USA, "Duck and Cover", "influence")
+        for _ in range(3):
+            assert t.d.type is DecisionType.PLACE_INFLUENCE and "pass" not in t.keys()
+            t.answer("country:Japan")
+        assert t.done

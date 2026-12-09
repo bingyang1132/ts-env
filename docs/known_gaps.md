@@ -100,7 +100,8 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   whose event cannot occur now (Wargames above DEFCON 2, an event another card bans) does
   nothing and is discarded; it is not used for operations. UN Intervention taken in the
   headline phase, where it is never an event, is used for its operations. *User ruling
-  2026-12-03.*
+  2026-12-03.* Missile Envy drawn by Grain Sales to Soviets and returned is still owed.
+  *Card text "this card"; user ruling 2026-12-09.*
 - **Reshuffle**: the discard pile becomes the new draw pile the moment the last card is
   drawn -- in the deal, Ask Not or Our Man in Tehran -- not when a card is next needed;
   cards discarded afterwards wait for the following reshuffle. *R 4.3; user ruling
@@ -155,6 +156,12 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
 - **Grain Sales drawing UN Intervention** in the headline phase returns it to the USSR
   hand without a question, and the US uses Grain Sales' own operations. *FAQ #32 Note;
   user ruling 2026-12-09.* Any other card drawn there may be played as usual (FAQ #67).
+- **A card Grain Sales to Soviets draws** is played while Grain Sales is still
+  resolving, so Grain Sales is not yet in the discard pile: Salt Negotiations played so
+  cannot reclaim it. *User ruling 2026-12-09.*
+- **Latin American Debt Crisis**: unless the US discards, the USSR doubles its
+  influence in two South American countries, with no early stop (printed text, no
+  "may"). *User ruling 2026-12-09.*
 - **Grain Sales drawing Defectors** in the headline phase cancels the USSR headline if it
   has not resolved yet. *User ruling, 2026-11-25.*
 - **Defectors in a Soviet action round** gives the US 1 VP whenever its event occurs
