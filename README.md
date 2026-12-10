@@ -342,12 +342,13 @@ docs/
 第二次两引擎万局对照剩下三条规则分歧，由用户逐条裁定，测试见 `tests/cards/test_mech_rule_alignment_3.py`。
 
 - **Quagmire / Bear Trap** 遇上额外的行动轮（太空第 8 格、North Sea Oil）：这一轮可以放弃，与不在陷阱中时相同——不弃牌、不掷骰、陷阱仍在。
+  欠着 Missile Envy 的额外行动轮也可以放弃，Missile Envy 继续欠着。
 - **Defectors** 只在美方头条它时先于对方头条结算（用来取消苏联头条）。苏联头条它时按 Ops 正常排序，
   因此美方头条的 SALT Negotiations / Star Wars 先结算，取不回它。
 - **维持现状并以测试钉住**：美方用 Missile Envy 换来苏联的战争牌、用于 Ops 时，Flower Power 给苏联 2 VP（DeepStruggle 一侧已改）。
 
-- **决策**：额外行动轮里陷阱的问题多一个 `pass`；头条顺序如上。**动作词表与编码**：不变（237 个 key，3,081 维）。
-- **历史记录**：被陷阱困住的一方走到额外行动轮、或苏联头条 Defectors 而美方头条 Ops ≥ 2 时，此前录下的历史在此分叉。
+- **决策**：额外行动轮里陷阱的问题多一个 `pass`；欠着 Missile Envy 的额外行动轮多一个选牌问题（Missile Envy 或 `pass`，原来不问直接打出）；头条顺序如上。**动作词表与编码**：不变（237 个 key，3,081 维）。
+- **历史记录**：被陷阱困住或欠着 Missile Envy 的一方走到额外行动轮、或苏联头条 Defectors 而美方头条 Ops ≥ 2 时，此前录下的历史在此分叉。
 
 **2026-12-09：第二轮规则裁定与 DeepStruggle 引擎对齐（行为变化，分支 `rules/ops-after-event`）。**
 把两个引擎放进同一局面逐个决策比较，又找出一批分歧，由用户逐条裁定。每条一个 commit，测试见

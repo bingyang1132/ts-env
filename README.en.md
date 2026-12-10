@@ -383,17 +383,20 @@ change; branch `rules/ops-after-event`).** A second cross-check of both engines 
 `tests/cards/test_mech_rule_alignment_3.py` pins them down.
 
 - **Quagmire / Bear Trap** in an extra action round (Space Station, North Sea Oil): the
-  round may be forgone, as outside a trap -- no discard, no roll, the trap stays.
+  round may be forgone, as outside a trap -- no discard, no roll, the trap stays. So may
+  an extra round in which Missile Envy is owed; it then stays owed.
 - **Defectors** resolves before the other headline only when the US headlines it (to
   cancel the USSR headline). Headlined by the USSR it takes its place by operations value,
   so a US SALT Negotiations or Star Wars headline resolves first and cannot reclaim it.
 - **Unchanged, now pinned**: Flower Power scores a USSR war card the US takes with
   Missile Envy and uses for its operations (the DeepStruggle engine was changed).
 
-- **Decisions**: `pass` in the trap's questions in an extra round; the headline order
-  above. **Vocabulary and encoding**: unchanged (237 keys, 3,081 dimensions).
+- **Decisions**: `pass` in the trap's questions in an extra round; a card choice (Missile
+  Envy or `pass`) in an extra round with Missile Envy owed, which was played without one;
+  the headline order above. **Vocabulary and encoding**: unchanged (237 keys, 3,081 dimensions).
 - **Histories**: recorded histories diverge where a trapped player reaches an extra
-  round, or the USSR headlines Defectors against a US headline of 2 or more operations.
+  round or one with Missile Envy owed, or the USSR headlines Defectors against a US
+  headline of 2 or more operations.
 
 **2026-12-09: a second round of rulings aligned with the DeepStruggle engine (behaviour
 change; branch `rules/ops-after-event`).** Playing both engines through the same
