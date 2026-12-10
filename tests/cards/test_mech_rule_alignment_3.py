@@ -201,3 +201,58 @@ class TestDefectorsHeadlineOrder:
         assert t.done
         assert t.s.inf(USA, "Italy") == 3 and t.s.inf(USA, "France") == 2
         assert t.in_cycle("Socialist Governments") and t.in_cycle("Defectors")
+
+
+# --------------------------------------------------------------------------- #
+# N11o (pinned): Flower Power and a war card Missile Envy takes for its operations
+# --------------------------------------------------------------------------- #
+
+
+class TestPinnedFlowerPowerOnAWarMissileEnvyTakesForOperations:
+    """PD #59: "USSR gains 2 VP for every subsequently US played 'war card' (played as
+    an event or Operations)". A USSR war card the US takes with Missile Envy is used for
+    its Operations (PD #49): a US play of the war card for Operations, so the USSR gains
+    2 VP, at once, as for any war card played for Operations (user ruling 2026-12-10;
+    ts-env already did this, the DeepStruggle engine was changed to match)."""
+
+    def test_action_round(self):
+        t = Table(turn=6)
+        t.effect("Flower Power", USSR)
+        t.hand(USSR, "Arab-Israeli War")
+        t.inf(usa={"Japan": 1})
+        t.play(USA, "Missile Envy", "event", "card:Arab-Israeli War")
+        assert t.s.vp == 2, "scored when the card is played, before its operations"
+        t.finish_with(lambda d: "country:Japan" if "country:Japan" in d.legal_keys
+                      else d.legal_keys[0])
+        assert t.s.vp == 2
+        assert t.s.inf(USA, "Japan") > 1
+
+    def test_headline(self):
+        t = Table(turn=6)
+        t.effect("Flower Power", USSR)
+        t.hand(USSR, "Arab-Israeli War", "Nasser")
+        t.hand(USA, "Missile Envy", "Decolonization")
+        t.inf(usa={"Japan": 1})
+        _headline(t, "Nasser", "Missile Envy")
+        t.finish_with(lambda d: "country:Japan" if "country:Japan" in d.legal_keys
+                      else d.legal_keys[0])
+        assert t.s.vp == 2
+
+    def test_twenty_ends_the_game_before_the_operations(self):
+        t = Table(turn=6, vp=18)
+        t.effect("Flower Power", USSR)
+        t.hand(USSR, "Arab-Israeli War")
+        t.play(USA, "Missile Envy", "event", "card:Arab-Israeli War")
+        assert t.s.is_over and t.s.winner is USSR
+
+    def test_after_camp_david_nothing(self):
+        """FAQ #59 "unless made unplayable": Arab-Israeli War after Camp David Accords."""
+        t = Table(turn=6)
+        t.effect("Flower Power", USSR)
+        t.effect("Camp David Accords", USA)
+        t.hand(USSR, "Arab-Israeli War")
+        t.inf(usa={"Japan": 1})
+        t.play(USA, "Missile Envy", "event", "card:Arab-Israeli War")
+        t.finish_with(lambda d: "country:Japan" if "country:Japan" in d.legal_keys
+                      else d.legal_keys[0])
+        assert t.s.vp == 0
