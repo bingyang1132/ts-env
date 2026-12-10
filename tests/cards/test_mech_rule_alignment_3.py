@@ -108,3 +108,96 @@ class TestTrappedPlayerMayForgoAnExtraRound:
         t.answer("pass")
         assert t.done and t.s.must_play[int(USA)] == "Missile Envy"
         assert "Missile Envy" in t.s.hands[USA]
+
+
+# --------------------------------------------------------------------------- #
+# N23: Defectors resolves first only when the US headlines it
+# --------------------------------------------------------------------------- #
+
+
+def _headline(t: Table, ussr_card: str, usa_card: str) -> Table:
+    t.headline_phase()
+    picks = {USSR: ussr_card, USA: usa_card}
+    while t.d is not None and t.d.type is DecisionType.HEADLINE:
+        t.answer(f"card:{picks[t.d.player]}")
+    return t
+
+
+def _resolved_order(t: Table, *names: str) -> list[str]:
+    seen = []
+    for entry in t.s.log:
+        for name in names:
+            if f"headline resolves: {name}" in entry.text and name not in seen:
+                seen.append(name)
+    return seen
+
+
+class TestDefectorsHeadlineOrder:
+    """PD #103: "Play in Headline Phase to cancel USSR Headline event, including
+    Scoring Card." Resolving first is how the US headline does that. Headlined by the
+    USSR (FAQ #103: "Nothing") Defectors takes its place in the usual order -- the higher
+    Headline Value first, the US on a tie (R 4.5 C) -- so a US headline of 2 or more Ops
+    resolves before it, and SALT Negotiations or Star Wars cannot reclaim it (user
+    ruling 2026-12-10, as in the DeepStruggle engine)."""
+
+    def test_ussr_defectors_after_a_higher_us_headline(self):
+        t = Table(turn=5)
+        t.discard("Fidel", "Nasser")
+        t.hand(USSR, "Defectors", "Blockade")
+        t.hand(USA, "Salt Negotiations", "Decolonization")
+        _headline(t, "Defectors", "Salt Negotiations")
+        assert t.d is not None and t.d.player is USA
+        assert "card:Defectors" not in t.keys(), "Defectors has not resolved yet"
+        assert {"card:Fidel", "card:Nasser"} <= set(t.keys())
+        t.finish_with()
+        assert _resolved_order(t, "Defectors", "Salt Negotiations") == [
+            "Salt Negotiations", "Defectors"
+        ]
+        assert t.in_cycle("Defectors")
+
+    def test_ussr_defectors_and_star_wars(self):
+        """Star Wars (2) ties with Defectors (2): the US first."""
+        t = Table(turn=8)
+        t.s.space_race = [1, 3]
+        t.discard("Duck and Cover")
+        t.hand(USSR, "Defectors", "Blockade")
+        t.hand(USA, "Star Wars", "Decolonization")
+        _headline(t, "Defectors", "Star Wars")
+        assert t.d is not None and set(t.keys()) == {"card:Duck and Cover"}
+
+    def test_ussr_defectors_ties_go_to_the_us(self):
+        """Both 2 Ops: the US headline first."""
+        t = Table(turn=2)
+        t.inf(ussr={"Italy": 1})
+        t.hand(USSR, "Defectors", "Fidel")
+        t.hand(USA, "Truman Doctrine", "Duck and Cover")
+        t.s.hands[USA].remove("Truman Doctrine")
+        t.hand(USA, "Independent Reds")
+        _headline(t, "Defectors", "Independent Reds")
+        t.finish_with()
+        assert _resolved_order(t, "Defectors", "Independent Reds") == [
+            "Independent Reds", "Defectors"
+        ]
+
+    def test_ussr_defectors_before_a_lower_us_headline(self):
+        """Defectors (2) still goes before a 1-Op US headline."""
+        t = Table(turn=2)
+        t.inf(ussr={"Italy": 1})
+        t.hand(USSR, "Defectors", "Fidel")
+        t.hand(USA, "Truman Doctrine", "Duck and Cover")
+        _headline(t, "Defectors", "Truman Doctrine")
+        t.finish_with()
+        assert _resolved_order(t, "Defectors", "Truman Doctrine") == [
+            "Defectors", "Truman Doctrine"
+        ]
+
+    def test_us_defectors_still_goes_first_and_cancels(self):
+        """Unchanged: the US's Defectors cancels even a higher USSR headline (FAQ #103)."""
+        t = Table(turn=2)
+        t.inf(usa={"Italy": 3, "France": 2})
+        t.hand(USSR, "Socialist Governments", "Fidel")
+        t.hand(USA, "Defectors", "Duck and Cover")
+        _headline(t, "Socialist Governments", "Defectors")
+        assert t.done
+        assert t.s.inf(USA, "Italy") == 3 and t.s.inf(USA, "France") == 2
+        assert t.in_cycle("Socialist Governments") and t.in_cycle("Defectors")

@@ -167,6 +167,11 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   first or before any (a `pass` in the country choice), and one country cannot be
   doubled twice. *User ruling 2026-12-09, revised the same day (it had been "two, no
   early stop"); as in the DeepStruggle engine.*
+- **Defectors headlined by the US** resolves first and cancels the USSR headline, even
+  one with more operations (FAQ #103). **Headlined by the USSR** it does nothing (FAQ
+  #103) and takes its place by operations value like any headline (the US first on a
+  tie): a US headline of SALT Negotiations (3) or Star Wars (2) resolves before it and
+  cannot reclaim it. *User ruling 2026-12-10; as in the DeepStruggle engine.*
 - **Grain Sales drawing Defectors** in the headline phase cancels the USSR headline if it
   has not resolved yet. *User ruling, 2026-11-25.*
 - **Defectors in a Soviet action round** gives the US 1 VP whenever its event occurs

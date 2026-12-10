@@ -775,11 +775,16 @@ class Game:
         shown = ", ".join(f"{s.label}: {picks[s] or '-'}" for s in Side)
         state.note(f"headlines revealed -- {shown}")
 
-        # Higher operations value resolves first; the US card wins ties.
-        def sort_key(side: Side) -> tuple[int, int]:
+        # Higher operations value resolves first; the US card wins ties. Defectors goes
+        # first only when the US headlines it, to cancel the USSR headline; headlined by
+        # the USSR it takes its place by operations value like any card (user ruling
+        # 2026-12-10, as in the DeepStruggle engine).
+        def sort_key(side: Side) -> tuple[int, int, int]:
             name = picks[side]
             ops = CARDS[name].ops if name else -1
-            forced = 1 if name and CARDS[name].resolve_headline_first else 0
+            forced = (
+                1 if name and side is Side.USA and CARDS[name].resolve_headline_first else 0
+            )
             return (-forced, -ops, 0 if side is Side.USA else 1)
 
         # Defectors headlined by the US cancels the USSR headline outright.
