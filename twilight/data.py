@@ -68,6 +68,8 @@ class Card:
     #: Scoring cards must be played the turn they are drawn.
     may_be_held: bool
     can_headline: bool
+    #: Resolves before the other headline whatever the operations values (Defectors);
+    #: the headline phase applies it only to a US headline (user ruling 2026-12-10).
     resolve_headline_first: bool
     event_text: str
     #: Verbatim effect-function names from the game's Lua, kept as the implementation

@@ -126,7 +126,7 @@ class TestPlacementSnapshotAtRoundStart:
         must remain a legal placement."""
         t = Table(turn=2)
         t.inf(usa={"Cuba": 1})
-        t.play(USA, "Fidel", "influence", "yes")
+        t.play(USA, "Fidel", "event", then="influence")
         assert t.d is not None and t.d.type is DecisionType.PLACE_INFLUENCE
         assert "country:Haiti" in t.keys()
 

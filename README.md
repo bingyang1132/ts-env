@@ -318,10 +318,12 @@ docs/
   向外接力去够到更远的国家。
 - **重整失败会让进攻方自己损失** influence——骰子对抗是对称的。
 - **每次重整掷骰消耗 1 点 ops**：4 点牌最多掷 4 次（可重复选同一国，也可随时 pass）；中国牌只有在每次都选亚洲国家时才多给第 5 次。
-- **卡面指定区域的免费政变**（Junta、Ortega、Tear Down This Wall、Che）不受 DEFCON 地理限制、也不计入
-  军事行动要求，但在战场国仍然会降低 DEFCON。「视同打出 N 点牌」类事件是常规行动：计入军事行动，受 DEFCON
+- **卡面指定区域的免费政变**（Junta、Ortega、Tear Down This Wall）不受 DEFCON 地理限制、也不计入
+  军事行动要求，但在战场国仍然会降低 DEFCON（Nuclear Subs 生效时美国的免费政变不降）。Che 的政变不算免费政变，计入军事行动。「视同打出 N 点牌」类事件是常规行动：计入军事行动，受 DEFCON
   地理限制。
 - **最终结算**结算所有地区，排除东南亚（已包含在亚洲内），并且控制欧洲依然直接获胜。
+- **对方事件先结算时，Ops 用法在事件之后才选**：打出带对方事件的牌用于 Ops，由 phasing player 决定先后
+  （R 5.2）；选事件先，就在事件结算之后、看着它留下的 DEFCON、版图和手牌，再选放影响力 / 政变 / 调整。
 - 美国初始布置是 25 点 influence，**包含加拿大 2 点**——这一点很容易漏。
 
 ### 已知缺口
@@ -335,6 +337,85 @@ docs/
 胜利点数、以及 Missile Envy 的强制出牌都用的这套机制。
 
 ## 变更说明
+
+**2026-12-10：与 DeepStruggle 引擎剩下的三条分歧裁定（行为变化，分支 `rules/ops-after-event`）。**
+第二次两引擎万局对照剩下三条规则分歧，由用户逐条裁定，测试见 `tests/cards/test_mech_rule_alignment_3.py`。
+
+- **Quagmire / Bear Trap** 遇上额外的行动轮（太空第 8 格、North Sea Oil）：这一轮可以放弃，与不在陷阱中时相同——不弃牌、不掷骰、陷阱仍在。
+  欠着 Missile Envy 的额外行动轮也可以放弃，Missile Envy 继续欠着。
+- **Defectors** 只在美方头条它时先于对方头条结算（用来取消苏联头条）。苏联头条它时按 Ops 正常排序，
+  因此美方头条的 SALT Negotiations / Star Wars 先结算，取不回它。
+- **维持现状并以测试钉住**：美方用 Missile Envy 换来苏联的战争牌、用于 Ops 时，Flower Power 给苏联 2 VP（DeepStruggle 一侧已改）。
+
+- **决策**：额外行动轮里陷阱的问题多一个 `pass`；欠着 Missile Envy 的额外行动轮多一个选牌问题（Missile Envy 或 `pass`，原来不问直接打出）；头条顺序如上。**动作词表与编码**：不变（237 个 key，3,081 维）。
+- **历史记录**：被陷阱困住或欠着 Missile Envy 的一方走到额外行动轮、或苏联头条 Defectors 而美方头条 Ops ≥ 2 时，此前录下的历史在此分叉。
+
+**2026-12-09：第二轮规则裁定与 DeepStruggle 引擎对齐（行为变化，分支 `rules/ops-after-event`）。**
+把两个引擎放进同一局面逐个决策比较，又找出一批分歧，由用户逐条裁定。每条一个 commit，测试见
+`tests/cards/test_mech_rule_alignment_2.py`（维持现状的裁定也有测试钉住），`docs/known_gaps.md` 逐条列出。
+
+- **Red Scare/Purge、Latin American Death Squads** 打出后立即进弃牌堆（标题无下划线，R 2.2.5 / 7.3），效果持续到回合末；
+  因此同回合可被 SALT Negotiations / Star Wars 取回，回合中途洗牌会洗进去。双方同回合都打出时两次都生效。
+- **Ops 修正**先合并再保底 1（R 7.4）：Red Scare/Purge + Vietnam Revolts 下 1 点牌全用在东南亚 = 1；
+  Containment + Red Scare/Purge 下「视为 4 Ops」= 4。
+- **对方事件**：只要前提满足就让出牌方选先后，事件自身条件在结算时判定（R 5.2）：先做 Ops 可能使它发生或不发生；
+  不满足时星标牌进弃牌堆、不移出。
+- **己方 / 中立事件此刻不能发生**时也可以当事件打出（无效果，R 7.1、FAQ #100），星标牌进弃牌堆。
+  手里没有别的牌时 Ask Not 照样发生。
+- **调整**：没有合法目标时也可作为出牌用法（选了等于放弃点数）。
+- **Puppet Governments** 可以在任意一点后停止。
+- **Latin American Debt Crisis**：苏联可以只翻倍一国，也可以一国不翻（至多两个不同的国家）。
+- **Star Wars** 可以取此刻事件不能发生的牌（无效果）。
+- **Flower Power** 对经 Missile Envy / Star Wars 发生的战争牌事件也给 2 VP，并且这 2 VP 与战争牌自己给的 VP
+  合并为一次净值结算，再判 20 VP。
+- **Grain Sales to Soviets** 在头条阶段抽到 UN Intervention 必须退回（FAQ #32）。
+- **维持现状并以测试钉住**：先结算的事件改变本方修正时之后的 Ops 按新值；
+  事件给的政变之前先问是否取消古巴导弹危机；被 Grain Sales 拿走又退回的 Missile Envy 仍强制；
+  经 Grain Sales 打出的 SALT 不能取回 Grain Sales。
+
+- **决策**：只在已有决策里增加选项——更多出牌用法问题里有 `use:event`、无目标的 `use:realign`、Puppet Governments
+  与 Latin American Debt Crisis 翻倍中的 `pass`、Star Wars 可选的牌更多——并少一个问题（头条 Grain Sales 抽到 UN Intervention）。新结果写进日志。
+- **动作词表与编码**：不变（237 个 key，扁平编码 3,081 维）。Red Scare/Purge、Latin American Death Squads 现在同时出现在
+  `effects` 通道和弃牌堆（或之后所在的位置）；这类牌回到抽牌堆或对方手中时 `unseen` 把它算作未知。
+- **API**：`Game.raw_ops`、`card_raw_ops`、`ops_with_bonus`；各 Ops 辅助函数的 `raw_ops=`；`register(condition=...)` 与
+  `events.can_trigger`（与 `playable_if` / `is_playable` 并列）；`Game.add_influence(allow_pass=...)`；`GameState.flower_power_due`。
+- **历史记录**：此前录下的动作历史，在出现上述任一情形处分叉；立即进弃牌堆的牌会改变之后的洗牌。
+
+**2026-12-03：十条规则裁定与 DeepStruggle 引擎对齐（行为变化，分支 `rules/ops-after-event`）。**
+规则书、FAQ 与印刷牌面可以有两种读法的十处，用户裁定按开源引擎 DeepStruggle 的做法，便于两个引擎在同一规则下
+互为对手、统一训练。每条一个 commit，测试见 `tests/cards/test_mech_rule_alignment.py`，`docs/known_gaps.md`
+的裁定一节逐条列出。
+
+- **Nuclear Subs** 也豁免免费政变（Tear Down This Wall）。
+- **Che** 的政变计入军事行动（不算免费政变）。
+- **Latin American Death Squads** 同一回合双方都打出时两次效果都生效。
+- **Defectors**：只要事件在苏联行动轮发生，美方 +1 VP，不论由谁的牌触发（含 Five-Year Plan、Grain Sales、Star Wars）。
+- **Missile Envy** 无牌可拿时照样交给对方并强制下一轮用 Ops 打出；换到的己方 / 中立事件此刻不能发生时无效果（不再改用 Ops）。
+- **区域加成**（China Card、Vietnam Revolts）从一开始计入预算：最后一个基础点可与加成点合付一次 2 点的放置。
+- **Grain Sales to Soviets** 抽到的苏联牌可以配合美方手中的 UN Intervention 打出。
+- **洗牌**在抽牌堆抽空的当下进行，并且此刻双方手牌对对方公开（Our Man in Tehran 抽空时只公开苏联手牌）。
+
+- **决策**：新增一个是/否问题「Play UN Intervention from your hand with <card>?」，在 Grain Sales 的「play it?」
+  之后、且只在可行时出现。放影响力与调整的 `remaining` 从一开始就包含区域加成。
+- **词表与编码**：不变（237 个 key，扁平编码 3,081 维）。观测新增 `opponent_known_cards`；已有的 `opponent_hand`
+  通道除了「在场的牌整手公开」之外，也放这些牌。
+- **历史记录**：此前记录的动作序列在出现这十种情形的地方会分叉；洗牌时刻不同会改变之后所有的抽牌。
+
+**2026-12-03：对方事件先结算时，Ops 用法在事件之后选择（行为变化，分支 `rules/ops-after-event`）。**
+R 5.2 规定：打出带对方事件的牌用于 Ops 时，由 phasing player 决定事件在 Ops 之前还是之后发生。此前引擎先定
+Ops 用法（放影响力 / 政变 / 调整），再问先后；于是事件降低 DEFCON 之后，玩家仍可能被事件前定下的政变绑住。
+现在选「事件先」时，用法在事件结算之后才选（用户裁定，2026-12-03）。测试见
+`tests/cards/test_mech_ops_after_event.py`。
+
+- **决策**：带对方可触发事件的牌，用法决策里多一个 `use:event`（事件先），与各 Ops 用法（Ops 先、事件后）、
+  太空竞赛（不触发事件）并列；原来单独的是/否问题 "Resolve the event before your operations?" 取消。事件结算后
+  再出一个用法决策（`context["after_event"] = True`），只列此刻合法的 Ops 用法；只剩一种时不问。在这次选择之前，
+  若受古巴导弹危机约束且可以政变，可再次选择取消危机。自己的牌、中立牌、太空竞赛、头条、「Ops 先」路径不变。
+- **词表**：不变，无新 key、无新决策类型；`use:event` 在对方牌上有上述新含义。扁平编码不变。
+- **基线**：`greedy` 对「对方事件先」的估值等于它最好的 Ops 用法（打平，先后仍随机，与以前相同），事件后重新
+  估值选用法；`safe_random` 不再把「对方事件先」视为比「事件后」更危险。
+- **历史对局不可重放**：在 `544e59a` 及更早记录的动作历史，只要有一次「对方牌用于 Ops 且事件可触发」，在本版本上
+  就会分叉，几乎每局都有。
 
 **2026-11-25：规则审计（行为变化，分支 `rules-fix`）。** 对照豪华版规则书、FAQ v5、卡面原文，
 以及书面来源缺失处由用户给出的裁定，修复了下列问题。`tests/test_engine_rules_fix.py`（按条目命名）

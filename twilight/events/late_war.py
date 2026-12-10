@@ -12,7 +12,7 @@ from .. import rules
 from ..data import CARDS
 from ..decisions import Decision, DecisionType, region_action
 from ..enums import OpsUse, Phase, Region, Side, WinReason
-from . import is_playable, register
+from . import can_trigger, is_playable, register
 from .helpers import adjacent_to, free_coup, in_region, nothing, war
 
 #: The regions a player may name for Chernobyl: the six that scoring cards use.
@@ -133,8 +133,21 @@ def _star_wars_targets(game, side) -> list[str]:
     ]
 
 
+def _star_wars_choices(game, side) -> list[str]:
+    # What the US may take: any non-scoring card in the pile whose prerequisite is met,
+    # whether or not its event's own condition is met now (user ruling 2026-12-09).
+    return [
+        name
+        for name in game.state.discard
+        if name != "Star Wars"
+        and not CARDS[name].is_scoring
+        and can_trigger(game, name, _event_side(name, side))
+    ]
+
+
 def _star_wars_playable(game, side) -> bool:
-    # Only while strictly ahead on the space race, and only with something to take.
+    # Only while strictly ahead on the space race, and only with an event in the pile
+    # that can occur now (the choice itself is wider: _star_wars_choices).
     state = game.state
     if state.space_race[side] <= state.space_race[side.opponent]:
         return False
@@ -147,7 +160,7 @@ def star_wars(game, ctx):
     state = game.state
     # Headlines bypass playable_if, so the space race lead is re-checked here.
     candidates = (
-        _star_wars_targets(game, ctx.player)
+        _star_wars_choices(game, ctx.player)
         if _star_wars_playable(game, ctx.player)
         else []
     )
@@ -165,7 +178,20 @@ def star_wars(game, ctx):
 
     state.discard.remove(chosen)
     actor = _event_side(chosen, ctx.player)
+    if not is_playable(game, chosen, actor):
+        # "Event occurs immediately" -- unless it cannot: then nothing happens and a
+        # starred card goes back to the discard pile (R 5.2; user ruling 2026-12-09).
+        state.note(
+            f"Star Wars takes {chosen} from the discard pile: its event cannot occur "
+            "now, no effect",
+            ctx.player,
+        )
+        game._retire_card(chosen, actor, as_event=False)
+        return
     state.note(f"Star Wars resolves {chosen} from the discard pile", ctx.player)
+    # A war card's event set off by Star Wars is a US play of it, whoever's event it
+    # is: Flower Power scores (FAQ #59; user ruling 2026-12-09).
+    game._check_flower_power(chosen, ctx.player, with_event=True)
     yield from game._resolve_event(chosen, actor)
     game._retire_card(chosen, actor, as_event=True)
 
@@ -366,7 +392,7 @@ def chernobyl(game, ctx):
 
 @register("Latin American Debt Crisis")
 def latin_american_debt_crisis(game, ctx):
-    """The US discards a 3+ ops card, or the USSR doubles up in two South American ones."""
+    """The US discards a 3+ ops card, or the USSR doubles up to two South American ones."""
     state = game.state
     candidates = [n for n in state.hand(Side.USA) if game.effective_ops(n, Side.USA) >= 3]
 
@@ -384,6 +410,9 @@ def latin_american_debt_crisis(game, ctx):
             state.note(f"Latin American Debt Crisis: US discards {chosen}", Side.USA)
             return
 
+    # Up to two different countries: the USSR may stop before the first or after it
+    # (user ruling 2026-12-09, as in the DeepStruggle engine); one country cannot be
+    # doubled twice.
     doubled: list[str] = []
     for remaining in (2, 1):
         pool = [
@@ -394,7 +423,9 @@ def latin_american_debt_crisis(game, ctx):
         name = yield from game.choose_country(
             ctx.player,
             pool,
-            f"Latin American Debt Crisis: double USSR influence ({remaining} left)",
+            f"Latin American Debt Crisis: double USSR influence ({remaining} left, "
+            "or pass to stop)",
+            allow_pass=True,
         )
         if name is None:
             break
@@ -534,7 +565,7 @@ def _wargames_playable(game, side) -> bool:
     return game.state.defcon == 2
 
 
-@register("Wargames", playable_if=_wargames_playable)
+@register("Wargames", condition=_wargames_playable)
 def wargames(game, ctx):
     """Hand the opponent 6 VP and end the game at once, with no final scoring."""
     state = game.state

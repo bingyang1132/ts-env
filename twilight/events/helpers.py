@@ -24,6 +24,28 @@ def nothing() -> Iterator["Decision"]:
     yield  # pragma: no cover - makes this a generator
 
 
+def add_player_effect_for_turn(state: "GameState", card: str, player: Side) -> None:
+    """Put *card*'s turn-long effect in force for *player*, alongside any earlier play.
+
+    For Red Scare/Purge and Latin American Death Squads, which act for the player who
+    played them. Neither card has a clause replacing an earlier play, so when both
+    players' events resolve in one turn both apply (user rulings 2026-12-03, 2026-12-09):
+    the effect then has no single owner and lists both in ``data["owners"]``, which
+    :meth:`GameState.in_play` and :func:`twilight.rules.coup_modifier` read. A second
+    play by the same player changes nothing.
+    """
+    existing = state.effects.get(card)
+    owners = [] if existing is None else list(existing.data.get("owners", [existing.owner]))
+    if player not in owners:
+        owners.append(player)
+    effect = state.add_effect(
+        card, owner=owners[0] if len(owners) == 1 else None, expires="end_of_turn"
+    )
+    if len(owners) > 1:
+        effect.data["owners"] = owners
+        state.note(f"{card}: both players' plays apply this turn", player)
+
+
 def ensure_control(state: "GameState", side: Side, name: str) -> int:
     """Add just enough influence for *side* to control *name*. Returns points added."""
     needed = (
@@ -102,7 +124,7 @@ def war(
     state.military_ops[ctx_player] = min(5, state.military_ops[ctx_player] + military_ops)
 
     if modified >= victory_from:
-        state.award_vp(ctx_player, vp)
+        award_war_vp(state, ctx_player, vp)
         removed = state.clear_inf(opponent, target)
         state.add_inf(ctx_player, target, removed)
         state.note(
@@ -117,6 +139,24 @@ def war(
         )
     return
     yield  # pragma: no cover
+
+
+def award_war_vp(state: "GameState", side: Side, vp: int) -> None:
+    """A war's *vp* for *side*, settled with any Flower Power VP held for it.
+
+    When one card play gives VP to both players, only the net change is applied before
+    the 20 VP check (designer ruling reported for the FAQ; user ruling 2026-12-09):
+    Flower Power's 2 VP for a US war card whose event occurs are held in
+    ``state.flower_power_due`` and land here, together with the war's own VP.
+    """
+    due, state.flower_power_due = state.flower_power_due, 0
+    net = due + (vp if side is Side.USSR else -vp)
+    if due:
+        state.note(f"Flower Power's {due} VP settled with the war: net {net:+d} (USSR)")
+    if net > 0:
+        state.award_vp(Side.USSR, net)
+    elif net < 0:
+        state.award_vp(Side.USA, -net)
 
 
 def war_penalty(state: "GameState", defender: Side, target: str) -> int:

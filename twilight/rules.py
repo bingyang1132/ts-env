@@ -562,12 +562,13 @@ def coup_modifier(state: GameState, side: Side, name: str) -> int:
     regions = COUNTRIES[name].regions
 
     # Latin American Death Squads: +1 for the owner, -1 for the opponent, in Central
-    # and South America.
+    # and South America; when both players have played it this turn, both apply.
     effect = state.effects.get("Latin American Death Squads")
     if effect is not None and (
         Region.CENTRAL_AMERICA in regions or Region.SOUTH_AMERICA in regions
     ):
-        modifier += 1 if effect.owner is side else -1
+        for owner in effect.data.get("owners", (effect.owner,)):
+            modifier += 1 if owner is side else -1
 
     # SALT Negotiations: all coup attempts are at -1 while it is in effect.
     if state.in_play("Salt Negotiations"):
@@ -615,12 +616,10 @@ def resolve_coup(
     if not free:
         state.military_ops[side] = min(5, state.military_ops[side] + ops)
 
-    # Nuclear Subs exempts US coups made with operations points in battlegrounds from
-    # degrading DEFCON -- including an event's "as if N Ops" operations, but not a free
-    # coup (user ruling 2026-11-25).
-    suppressed = (
-        side is Side.USA and not free and state.in_play("Nuclear Subs", owner=Side.USA)
-    )
+    # Nuclear Subs: "US Coup attempts in Battleground Countries do not affect the DEFCON
+    # track" -- every US coup attempt, a free coup an event grants included (user ruling
+    # 2026-12-03, replacing that of 2026-11-25).
+    suppressed = side is Side.USA and state.in_play("Nuclear Subs", owner=Side.USA)
     if COUNTRIES[name].battleground and not suppressed:
         state.change_defcon(-1)
 

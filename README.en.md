@@ -349,12 +349,17 @@ handled correctly here:
 - **Each realignment roll spends one operations point**: a 4-op card buys at most four
   rolls (the same country may be chosen again, and the player may pass early); the China
   Card's Asia bonus adds a fifth only when every roll was in Asia.
-- **Free coups** in a named region (Junta, Ortega, Tear Down This Wall, Che) ignore
+- **Free coups** in a named region (Junta, Ortega, Tear Down This Wall) ignore
   DEFCON geography and do not count toward required military operations, but still
-  degrade DEFCON in a battleground. "As if they played an N Ops card" events are normal
+  degrade DEFCON in a battleground (not a US one under Nuclear Subs). Che's coups are
+  not free: they count toward military operations. "As if they played an N Ops card" events are normal
   operations: they do count, and DEFCON geography applies.
 - **Final scoring** scores every region, excludes Southeast Asia (already inside Asia),
   and Europe control still wins outright.
+- **An opponent's event taken first comes before the choice of operations**: playing a
+  card that carries the opponent's event for operations, the phasing player picks the
+  order (R 5.2); with the event first, influence / coup / realignment is chosen only
+  after the event has resolved, against the DEFCON, map and hands it left.
 - US setup is 25 influence **including Canada 2**, which is easy to miss.
 
 ### Known gaps
@@ -371,6 +376,128 @@ trigger mechanism (`GameState.defer` / `Game._fire_deferred`) rather than per-ca
 We Will Bury You's cancellable victory points and Missile Envy's forced play both use it.
 
 ## Changes
+
+**2026-12-10: the last three differences from the DeepStruggle engine ruled (behaviour
+change; branch `rules/ops-after-event`).** A second cross-check of both engines over
+10,000 games left three rule differences; the user ruled each, and
+`tests/cards/test_mech_rule_alignment_3.py` pins them down.
+
+- **Quagmire / Bear Trap** in an extra action round (Space Station, North Sea Oil): the
+  round may be forgone, as outside a trap -- no discard, no roll, the trap stays. So may
+  an extra round in which Missile Envy is owed; it then stays owed.
+- **Defectors** resolves before the other headline only when the US headlines it (to
+  cancel the USSR headline). Headlined by the USSR it takes its place by operations value,
+  so a US SALT Negotiations or Star Wars headline resolves first and cannot reclaim it.
+- **Unchanged, now pinned**: Flower Power scores a USSR war card the US takes with
+  Missile Envy and uses for its operations (the DeepStruggle engine was changed).
+
+- **Decisions**: `pass` in the trap's questions in an extra round; a card choice (Missile
+  Envy or `pass`) in an extra round with Missile Envy owed, which was played without one;
+  the headline order above. **Vocabulary and encoding**: unchanged (237 keys, 3,081 dimensions).
+- **Histories**: recorded histories diverge where a trapped player reaches an extra
+  round or one with Missile Envy owed, or the USSR headlines Defectors against a US
+  headline of 2 or more operations.
+
+**2026-12-09: a second round of rulings aligned with the DeepStruggle engine (behaviour
+change; branch `rules/ops-after-event`).** Playing both engines through the same
+positions decision by decision found further differences; the user ruled each. One commit
+per ruling; `tests/cards/test_mech_rule_alignment_2.py` pins each down (including the
+rulings that keep ts-env as it was), and `docs/known_gaps.md` lists them.
+
+- **Red Scare/Purge, Latin American Death Squads** go to the discard pile as soon as they
+  are played (not underlined, R 2.2.5 / 7.3); the effect lasts to the end of the turn, so
+  SALT Negotiations or Star Wars can reclaim them and a mid-turn reshuffle takes them
+  along. Played by both players in one turn, both apply.
+- **Operations modifiers** aggregate before the minimum of 1 (R 7.4): a 1-Op card under
+  Red Scare/Purge and Vietnam Revolts is worth 1 in Southeast Asia; "as if 4 Ops" under
+  Containment and Red Scare/Purge is worth 4.
+- **An opponent's event**: "event first" is offered whenever its prerequisite is met, and
+  its own condition is judged when it resolves (R 5.2): operations first may make it occur
+  or stop it; unmet, a starred card is discarded, not removed.
+- **An own or neutral event that cannot occur now** may be played to no effect (R 7.1,
+  FAQ #100); a starred card is then discarded. Ask Not with nothing else in hand occurs.
+- **Realignment** is offered as a card's use even with no target (forgoing the points).
+- **Puppet Governments** may stop after any point.
+- **Latin American Debt Crisis**: the USSR may double one country only, or none (two
+  different countries at most).
+- **Star Wars** may take a card whose event cannot occur now (no effect).
+- **Flower Power** scores war cards whose event Missile Envy or Star Wars sets off, and its
+  2 VP are settled with the war's own VP as one net award before the 20 VP check.
+- **Grain Sales to Soviets** drawing UN Intervention in the headline returns it (FAQ #32).
+- **Unchanged, now pinned**: an event resolved first that changes the player's modifiers
+  counts for the operations after it; the Cuban Missile Crisis is offered for cancelling
+  before an event's coup; Missile Envy returned by Grain Sales is still owed; SALT played
+  through Grain Sales cannot reclaim it.
+
+- **Decisions**: new options inside existing decisions only -- `use:event` in more
+  card-use questions, `use:realign` with no target, `pass` in Puppet Governments and in
+  Latin American Debt Crisis' doubling, more cards in Star Wars' choice -- and one
+  question fewer (Grain Sales drawing UN Intervention in the headline). Events report the
+  new outcomes in the log.
+- **Vocabulary and encoding**: unchanged (237 keys, 3,081-dimensional flat encoding).
+  Red Scare/Purge and Latin American Death Squads now show in the `effects` channel and
+  the discard (or wherever they go next) at the same time; `unseen` counts such a card as
+  hidden once it is back in the draw pile or the opponent's hand.
+- **API**: `Game.raw_ops`, `card_raw_ops`, `ops_with_bonus`; `raw_ops=` on the operations
+  helpers; `register(condition=...)` and `events.can_trigger` beside `playable_if` /
+  `is_playable`; `Game.add_influence(allow_pass=...)`; `GameState.flower_power_due`.
+- **Histories**: action histories recorded before this change diverge wherever one of
+  these situations occurs, and a card discarded at once changes later reshuffles.
+
+**2026-12-03: ten rulings aligned with the DeepStruggle engine (behaviour change; branch
+`rules/ops-after-event`).** Ten points where the rulebook, FAQ and printed cards leave room
+for two readings were ruled by the user the way the open-source DeepStruggle engine plays
+them, so that the two engines can play and train against each other on the same rules.
+One commit per ruling; `tests/cards/test_mech_rule_alignment.py` pins each down, and
+`docs/known_gaps.md` lists them under the rulings.
+
+- **Nuclear Subs** spares free coups too (Tear Down This Wall).
+- **Che**'s coups count toward military operations (not "free" coups).
+- **Latin American Death Squads** played by both players in one turn: both apply.
+- **Defectors** gives the US 1 VP whenever its event occurs in a Soviet action round,
+  whoever's card set it off (Five-Year Plan, Grain Sales, Star Wars included).
+- **Missile Envy** with nothing to take still passes to the opponent, with the compulsion;
+  a taken own or neutral event that cannot occur does nothing (no operations instead).
+- **Region bonuses** (China Card, Vietnam Revolts) are in the budget from the start: the
+  last printed point and the bonus may pay together for a 2-point placement.
+- **Grain Sales to Soviets**: a USSR card it draws may be played with UN Intervention
+  from the US hand.
+- **Reshuffle** the moment the draw pile runs out, and both hands become known to the
+  opponent at that moment (only the USSR's when Our Man in Tehran runs it out).
+
+- **Decisions**: one new question, a yes/no "Play UN Intervention from your hand with
+  <card>?" after Grain Sales' "play it?", asked only when possible. The `remaining`
+  count of influence placements and realignments includes a region bonus from the start.
+- **Vocabulary and encoding**: unchanged (237 keys, 3,081-dimensional flat encoding). The
+  observation gains `opponent_known_cards`; the existing `opponent_hand` channel now also
+  carries those cards, not only a hand revealed whole by a card in play.
+- **Histories**: action histories recorded before this change diverge wherever one of the
+  ten situations occurs; a reshuffle at a different moment changes every later draw.
+
+**2026-12-03: with an opponent's event first, operations are chosen after it (behaviour
+change; branch `rules/ops-after-event`).** R 5.2 lets the phasing player resolve the
+opponent's event before or after the operations of the card that carries it. The engine
+used to fix the operations use (influence, coup, realignment) first and only then ask
+about the order, so after an event that lowered DEFCON a player could be held to a coup
+chosen before it. The use is now chosen after the event (user ruling 2026-12-03).
+`tests/cards/test_mech_ops_after_event.py` pins it down.
+
+- **Decisions**: for a card carrying the opponent's playable event, the card-use decision
+  offers `use:event` (the event first) next to the operations uses (operations first,
+  event after) and the space race (no event). The separate yes/no question "Resolve the
+  event before your operations?" is gone. After the event, a second card-use decision
+  (`context["after_event"] = True`) offers the operations uses legal at that point; a
+  single legal use is not asked. Before that choice, a player threatened by the Cuban
+  Missile Crisis may cancel it again if a coup is possible. A player's own and neutral
+  cards, the space race, the headline and the ops-first order are unchanged.
+- **Vocabulary**: unchanged, no new key or decision type; `use:event` has the new
+  meaning above on an opponent's card. Flat encoding unchanged.
+- **Baselines**: `greedy` values an opponent's event first like its best operations use
+  (a tie, so the order stays random, as before) and re-scores the use after the event;
+  `safe_random` no longer treats an opponent's event first as riskier than after.
+- **Histories are not replayable**: action histories recorded on `544e59a` or earlier
+  diverge wherever an opponent's card was played for operations with its event playable,
+  which is nearly every game.
 
 **2026-11-25: rules audit (behaviour change; `rules-fix`).** An audit of the engine against
 the Deluxe rulebook, FAQ v5 and the card texts, plus rulings from the user where the written

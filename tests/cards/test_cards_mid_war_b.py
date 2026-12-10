@@ -52,7 +52,7 @@ class TestC059FlowerPower:
         t = Table(turn=4)
         t.effect("Flower Power", USSR)
         t.dice(1)
-        t.play(USA, "Korean War", "influence", "yes")
+        t.play(USA, "Korean War", "event", then="influence")
         t.finish_with()
         assert t.s.vp == 2
 
@@ -180,7 +180,7 @@ class TestC061OPEC:
         """R 5.2: the US playing the USSR card for ops still triggers the event."""
         t = Table(turn=4)
         t.inf(ussr={"Libya": 2})
-        t.play(USA, "OPEC", "influence", "yes")
+        t.play(USA, "OPEC", "event", then="influence")
         t.finish_with()
         assert t.s.vp == 1
 
@@ -237,7 +237,7 @@ class TestC062LoneGunman:
         t = Table(turn=4, defcon=2)
         t.inf(usa={"Panama": 1})
         t.dice(1)
-        t.play(USA, "Lone Gunman", "influence", "yes")
+        t.play(USA, "Lone Gunman", "event", then="influence")
         _use_if_asked(t, "coup")
         if t.d is not None and t.d.type is DecisionType.COUP_TARGET:
             t.answer("country:Panama")
@@ -271,7 +271,7 @@ class TestC063ColonialRearGuards:
         """R 5.2: played by the USSR for ops, the US implements the event."""
         t = Table(turn=4)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Colonial Rear Guards", "influence", "yes")
+        t.play(USSR, "Colonial Rear Guards", "event", then="influence")
         assert t.d is not None and t.d.player is USA
         t.answer("country:Angola", "country:Zaire", "country:Vietnam", "country:Thailand")
         t.finish_with()
@@ -317,7 +317,7 @@ class TestC065CampDavidAccords:
         """R 5.2: the USSR playing it for ops gives the US the event."""
         t = Table(turn=4)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Camp David Accords", "influence", "yes")
+        t.play(USSR, "Camp David Accords", "event", then="influence")
         t.finish_with()
         assert t.s.vp == -1 and t.s.inf(USA, "Israel") == 1
         assert t.gone_for_good("Camp David Accords")
@@ -412,7 +412,7 @@ class TestC067GrainSales:
         t = Table(turn=4, defcon=3)
         t.inf(ussr={"Poland": 1})
         t.hand(USSR, "How I Learned to Stop Worrying")
-        t.play(USSR, "Grain Sales to Soviets", "influence", "yes")
+        t.play(USSR, "Grain Sales to Soviets", "event", then="influence")
         assert t.d is not None and t.d.player is USA
         t.answer("yes")
         _use_if_asked(t, "event")
@@ -467,7 +467,7 @@ class TestC068JohnPaulII:
         """R 5.2: played by the USSR for ops, the US event still happens."""
         t = Table(turn=4)
         t.inf(ussr={"Poland": 2})
-        t.play(USSR, "John Paul II Elected Pope", "influence", "yes")
+        t.play(USSR, "John Paul II Elected Pope", "event", then="influence")
         t.finish_with()
         assert t.s.inf(USA, "Poland") == 1
         assert t.gone_for_good("John Paul II Elected Pope")
@@ -820,12 +820,15 @@ class TestC078AllianceForProgress:
 class TestC080OneSmallStep:
     def test_requires_being_behind(self):
         """PD #80: "If you are behind on the Space Race Track, play this card ...".
-        Level with the opponent, the event is not available."""
+        Level with the opponent, the event may be played but does nothing (R 7.1; user
+        ruling 2026-12-09)."""
         t = Table(turn=4)
         t.s.space_race = [1, 1]
         t.hand(USSR, "One Small Step...")
         t.action_round(USSR).answer("card:One Small Step...")
-        assert "use:event" not in t.keys()
+        assert "use:event" in t.keys()
+        t.answer("use:event")
+        assert t.s.space_race == [1, 1] and t.in_cycle("One Small Step...")
 
     def test_two_boxes_vp_of_the_second_only(self):
         """PD #80: "move your marker two boxes forward ..., gaining the VP value of the

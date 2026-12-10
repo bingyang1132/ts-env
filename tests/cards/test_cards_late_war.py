@@ -42,7 +42,7 @@ class TestC082IranianHostageCrisis:
         asterisked card leaves the game."""
         t = Table(turn=8)
         t.inf(usa={"Iran": 2})
-        t.play(USA, "Iranian Hostage Crisis", "influence", "yes")
+        t.play(USA, "Iranian Hostage Crisis", "event", then="influence")
         t.finish_with(lambda d: "country:Mexico" if "country:Mexico" in d.legal_keys else d.legal_keys[0])
         assert t.s.inf(USA, "Iran") == 0 and t.s.inf(USSR, "Iran") == 2
         assert t.gone_for_good("Iranian Hostage Crisis")
@@ -91,7 +91,7 @@ class TestC083TheIronLady:
         """R 5.2: USSR plays the US card for ops -> the US event occurs (US +1 VP)."""
         t = Table(turn=8)
         t.inf(ussr={"UK": 1, "Poland": 1})
-        t.play(USSR, "The Iron Lady", "influence", "yes")
+        t.play(USSR, "The Iron Lady", "event", then="influence")
         t.finish_with(lambda d: "country:Poland" if "country:Poland" in d.legal_keys else d.legal_keys[0])
         assert t.s.inf(USSR, "UK") == 0 and t.s.vp == -1
         assert t.gone_for_good("The Iron Lady")
@@ -411,7 +411,7 @@ class TestC089KAL007:
         the USSR action round -> the USSR loses."""
         t = Table(turn=8, defcon=2)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Soviets Shoot Down KAL-007", "influence", "yes")
+        t.play(USSR, "Soviets Shoot Down KAL-007", "event", then="influence")
         assert t.s.is_over and t.s.winner is USA and t.s.win_reason is WinReason.DEFCON
 
 
@@ -518,7 +518,7 @@ class TestC091Ortega:
         t = Table(turn=8, defcon=2)
         t.inf(usa={"Cuba": 2, "Canada": 1})
         t.dice(6)
-        t.play(USA, "Ortega Elected in Nicaragua", "influence", "yes")
+        t.play(USA, "Ortega Elected in Nicaragua", "event", then="influence")
         assert t.d is not None and t.d.player is USSR
         t.answer("country:Cuba")
         assert t.s.is_over and t.s.win_reason is WinReason.DEFCON
@@ -686,7 +686,8 @@ class TestC095LatinAmericanDebtCrisis:
 
     def test_otherwise_doubles_in_two_south_american_countries(self):
         """PD #95 as above: Argentina 2 -> 4, Chile 3 -> 6; Mexico (Central America)
-        is not eligible."""
+        is not eligible. The USSR may also stop at one or none (N6b, user ruling
+        2026-12-09; tests/cards/test_mech_rule_alignment_2.py)."""
         t = Table(turn=8)
         t.inf(ussr={"Argentina": 2, "Chile": 3, "Peru": 1, "Mexico": 2})
         t.hand(USA, "CIA Created")
@@ -707,6 +708,8 @@ class TestC095LatinAmericanDebtCrisis:
         t.inf(ussr={"Argentina": 2})
         t.hand(USA, "Duck and Cover")
         t.play(USSR, "Latin American Debt Crisis", "event")
+        assert t.d.player is USSR, "no qualifying discard: straight to the doubling"
+        t.answer("country:Argentina")
         assert t.done and t.s.inf(USSR, "Argentina") == 4
         assert t.s.hands[USA] == ["Duck and Cover"]
 
@@ -715,6 +718,8 @@ class TestC095LatinAmericanDebtCrisis:
         t = Table(turn=8, china=USA)
         t.inf(ussr={"Argentina": 2})
         t.play(USSR, "Latin American Debt Crisis", "event")
+        assert t.d.player is USSR, "no qualifying discard: straight to the doubling"
+        t.answer("country:Argentina")
         assert t.done and t.s.inf(USSR, "Argentina") == 4
         assert t.s.china_card_owner is USA
 
@@ -881,7 +886,7 @@ class TestC099PershingII:
         """R 5.2: the US playing it for ops triggers the USSR event (USSR +1)."""
         t = Table(turn=8)
         t.inf(usa={"Italy": 2})
-        t.play(USA, "Pershing II Deployed", "influence", "yes")
+        t.play(USA, "Pershing II Deployed", "event", then="influence")
         t.finish_with(lambda d: "country:Mexico" if "country:Mexico" in d.legal_keys else d.legal_keys[0])
         assert t.s.vp == 1 and t.s.inf(USA, "Italy") == 1
 
@@ -907,14 +912,18 @@ class TestC100Wargames:
         assert t.s.vp == -3 and t.s.winner is USA
         assert t.done
 
-    def test_not_playable_above_defcon_2(self):
+    def test_above_defcon_2_the_event_does_nothing(self):
         """PD #100 "If DEFCON Status 2"; FAQ #100 "Wargames is only considered used when
-        DEFCON is at 2"."""
+        DEFCON is at 2": played as the event at DEFCON 3 it does nothing and is
+        discarded, not removed (R 7.1; user ruling 2026-12-09)."""
         t = Table(turn=8, defcon=3)
         t.inf(ussr={"Poland": 1})
         t.hand(USSR, "Wargames")
         t.action_round(USSR).answer("card:Wargames")
-        assert "use:event" not in _use_keys(t)
+        assert "use:event" in _use_keys(t)
+        t.answer("use:event")
+        assert t.done and not t.s.is_over and t.s.vp == 0
+        assert t.in_cycle("Wargames")
 
     def test_headlined_above_defcon_2_is_not_removed(self):
         """FAQ #100: "Can Wargames be played as an event for no effect at DEFCON 3-5 to

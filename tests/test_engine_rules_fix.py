@@ -223,11 +223,8 @@ def test_b11_no_ops_decisions_after_a_defcon_loss_mid_card():
     game._driver.close()
     game._driver = _single_play(game, "Duck and Cover", Side.USSR)
     game.decision = game._advance(None)
-    while game.decision is not None and game.decision.type.value == "card_use":
-        game.step("use:influence")
-        break
-    while game.decision is not None and game.decision.type.value == "confirm":
-        game.step("yes")  # event first
+    assert game.decision is not None and game.decision.type.value == "card_use"
+    game.step("use:event")  # the US event first
     assert state.is_over
     assert state.win_reason is WinReason.DEFCON
     assert game.decision is None
@@ -1177,7 +1174,8 @@ def test_ruling_chernobyl_names_only_whole_regions():
     assert "region:Europe" in keys and "region:Asia" in keys
 
 
-def test_ruling_nuclear_subs_spares_ops_coups_but_not_free_coups():
+def test_ruling_nuclear_subs_spares_every_us_coup():
+    """User ruling 2026-12-03 (replacing 2026-11-25): free coups are spared too."""
     game = _ar_game(Side.USA)
     state = game.state
     state.add_effect("Nuclear Subs", owner=Side.USA, expires="end_of_turn")
@@ -1186,7 +1184,7 @@ def test_ruling_nuclear_subs_spares_ops_coups_but_not_free_coups():
     game.coup(Side.USA, "Iran", 2)  # an operations coup (incl. 'as if N Ops')
     assert state.defcon == 5
     game.coup(Side.USA, "Cuba", 2, free=True)  # a free coup
-    assert state.defcon == 4
+    assert state.defcon == 5
 
 
 def test_ruling_star_wars_fetching_a_ussr_event_is_resolved_by_the_ussr():

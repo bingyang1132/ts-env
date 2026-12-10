@@ -12,10 +12,19 @@ Each handler is a generator written against the :class:`~twilight.engine.Game` A
 Handlers may yield decisions freely; ``yield from game.choose_country(...)`` and the
 other helpers on :class:`~twilight.engine.Game` do the asking.
 
-Some events are unplayable under certain conditions -- "Socialist Governments" does
-nothing while The Iron Lady is in effect, for instance. Register those with
-``playable_if`` so the engine can leave the *event* option off the menu entirely
-rather than offering a choice that does nothing.
+Some events cannot occur under certain circumstances, of two kinds (R 5.2: "a
+prerequisite card has not been played, or a condition expressed in the Event has not
+been met"):
+
+* ``playable_if`` -- a prerequisite another card sets: "Socialist Governments" is
+  unplayable once The Iron Lady has been played, NATO needs the Marshall Plan or the
+  Warsaw Pact. The engine leaves the *event* option off the menu entirely.
+* ``condition`` -- the event's own "If ...": Kitchen Debates, Special Relationship,
+  Our Man in Tehran, One Small Step, Wargames. The condition is judged when the event
+  resolves, so it may change in the course of the play (an opponent's card played
+  operations first); unmet, the event does not occur and a starred card is discarded,
+  not removed (R 5.2, FAQ #100). Whether the event can still be chosen when the
+  condition is unmet now is the engine's business, not the registry's.
 """
 
 from __future__ import annotations
@@ -42,8 +51,10 @@ else:  # pragma: no cover
 
 #: card name -> handler
 EVENTS: dict[str, "EventHandler"] = {}
-#: card name -> predicate deciding whether the event may currently fire
+#: card name -> prerequisite: whether the event may be chosen at all
 PLAYABILITY: dict[str, "Playability"] = {}
+#: card name -> the event's own condition, judged when it resolves
+CONDITIONS: dict[str, "Playability"] = {}
 #: kind -> handler, for effects a card scheduled for a later action round. Registered
 #: separately from EVENTS because these fire between action rounds rather than when a
 #: card is played. See :meth:`twilight.state.GameState.defer`.
@@ -51,9 +62,12 @@ DEFERRED: dict[str, "DeferredHandler"] = {}
 
 
 def register(
-    *names: str, playable_if: "Playability | None" = None
+    *names: str,
+    playable_if: "Playability | None" = None,
+    condition: "Playability | None" = None,
 ) -> Callable[["EventHandler"], "EventHandler"]:
-    """Register a handler for one or more cards.
+    """Register a handler for one or more cards (see the module docstring for
+    *playable_if* and *condition*).
 
     Raises if a name is not a real card or already has a handler, so typos and
     accidental duplicates fail at import time rather than mid-game.
@@ -68,6 +82,8 @@ def register(
             EVENTS[name] = fn
             if playable_if is not None:
                 PLAYABILITY[name] = playable_if
+            if condition is not None:
+                CONDITIONS[name] = condition
         return fn
 
     return decorate
@@ -96,8 +112,8 @@ def handler_for(name: str) -> "EventHandler | None":
     return EVENTS.get(name)
 
 
-def is_playable(game: "Game", name: str, side: Side) -> bool:
-    """Whether *name*'s event can currently do something for *side*.
+def can_trigger(game: "Game", name: str, side: Side) -> bool:
+    """Whether *name*'s event may be chosen for *side*: its prerequisite is met.
 
     Cards with no handler yet report unplayable, which keeps a half-finished registry
     from offering event choices that would silently do nothing.
@@ -106,6 +122,14 @@ def is_playable(game: "Game", name: str, side: Side) -> bool:
         return False
     predicate = PLAYABILITY.get(name)
     return True if predicate is None else predicate(game, side)
+
+
+def is_playable(game: "Game", name: str, side: Side) -> bool:
+    """Whether *name*'s event would occur for *side* now: prerequisite and condition."""
+    if not can_trigger(game, name, side):
+        return False
+    condition = CONDITIONS.get(name)
+    return True if condition is None else condition(game, side)
 
 
 def missing_handlers() -> list[str]:
@@ -131,9 +155,11 @@ from . import late_war  # noqa: E402,F401
 from . import special  # noqa: E402,F401
 
 __all__ = [
+    "CONDITIONS",
     "DEFERRED",
     "EVENTS",
     "PLAYABILITY",
+    "can_trigger",
     "coverage",
     "deferred_handler_for",
     "handler_for",

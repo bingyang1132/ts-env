@@ -16,7 +16,7 @@ class TestNoDecisionsAfterGameOver:
         influence-placement decision may follow."""
         t = Table(turn=2, defcon=2)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Duck and Cover", "influence", "yes")
+        t.play(USSR, "Duck and Cover", "event", then="influence")
         assert t.s.is_over
         assert t.done, f"decision issued after game over: {t.d and t.d.type}"
 
@@ -26,7 +26,7 @@ class TestNoDecisionsAfterGameOver:
         USSR wins, no further decision."""
         t = Table(turn=5, vp=19)
         t.inf(usa={"Mexico": 1})
-        t.play(USA, "Willy Brandt", "influence", "yes")
+        t.play(USA, "Willy Brandt", "event", then="influence")
         assert t.s.is_over and t.s.winner is USSR
         assert t.s.win_reason is WinReason.VICTORY_POINTS
         assert t.done, f"decision issued after game over: {t.d and t.d.type}"

@@ -123,7 +123,14 @@ class SafeRandomAgent(RandomAgent):
         if state.defcon <= 3:
             if decision.type is DecisionType.CARD_USE:
                 risky = {OpsUse.COUP.value} if state.defcon <= 2 else set()
-                if state.playing_card is not None and degrades_defcon(state.playing_card):
+                card = state.playing_card
+                # An opponent's event fires whichever way its card is used, so taking
+                # it first is no riskier than taking it after the operations.
+                if (
+                    card is not None
+                    and CARDS[card].event_belongs_to(decision.player)
+                    and degrades_defcon(card)
+                ):
                     risky.add(OpsUse.EVENT.value)
                 options = [a for a in options if a.value not in risky] or options
             elif decision.type is DecisionType.COUP_TARGET and state.defcon <= 2:
@@ -211,7 +218,7 @@ class GreedyAgent:
         if decision.type is DecisionType.PLAY_CARD:
             return self._value_card(obs, action)
         if decision.type is DecisionType.CARD_USE:
-            return self._value_use(game, side, action)
+            return self._value_use(game, side, action, decision)
         if action.kind is ActionKind.COUNTRY:
             return self._value_country(game, decision, side, action.value)
         if action.kind is ActionKind.PASS:
@@ -249,13 +256,36 @@ class GreedyAgent:
         bonus = 2.0 if card.side is obs.player else (-2.0 if card.side is not None else 0.0)
         return card.ops + bonus
 
-    def _value_use(self, game: Game, side: Side, action: Action) -> float:
+    def _value_use(
+        self, game: Game, side: Side, action: Action, decision: Decision | None = None
+    ) -> float:
         use = OpsUse(action.value)
         state = game.state
+        card_name = state.playing_card
+        if (
+            use is OpsUse.EVENT
+            and decision is not None
+            and card_name is not None
+            and not CARDS[card_name].event_belongs_to(side)
+        ):
+            # An opponent's card: its event first, the operations use chosen after it.
+            # Worth what the best operations use is worth now, so it ties with that use
+            # and the order is left to chance, as it always was for this agent; the
+            # use itself is then scored again once the event has resolved.
+            ops_uses = [
+                self._value_use(game, side, a)
+                for a in decision.options
+                if a.kind is ActionKind.USE
+                and a.value in (OpsUse.INFLUENCE.value, OpsUse.COUP.value, OpsUse.REALIGN.value)
+            ]
+            return max(ops_uses, default=0.0)
         if use is OpsUse.EVENT:
+            # An own or neutral event that cannot occur now may be played, to no effect:
+            # worth no more than a discard.
+            if card_name is not None and not game._event_is_playable(card_name, side):
+                return -1.0
             # Some events degrade DEFCON by two, so anything at 3 or below can reach 1
             # and lose the game outright. Conservatively refuse them.
-            card_name = state.playing_card
             if state.defcon <= 3 and card_name is not None and degrades_defcon(card_name):
                 return -100.0
             return 3.0

@@ -135,6 +135,11 @@ class Observation:
     #: soon as it is chosen when the observer holds Man in Earth Orbit (rule 6.4.4).
     #: Not part of the numeric encoding (see :mod:`twilight.encode`).
     opponent_headline: str | None = None
+    #: Cards in the opponent's hand the observer has seen: the whole hand as it stood
+    #: when the draw pile last ran out, less what has left it since (user ruling
+    #: 2026-12-03). Cards drawn later are not included. Encoded with
+    #: ``opponent_hand_revealed`` in the ``opponent_hand`` channel.
+    opponent_known_cards: tuple[str, ...] = ()
 
     # -- convenience -------------------------------------------------------- #
 
@@ -212,7 +217,10 @@ def _unseen_cards(state: GameState, player: Side) -> tuple[str, ...]:
     either as unseen would tell an agent to count cards that are not in the game.
     """
     accounted = set(state.hand(player)) | set(state.discard) | set(state.removed)
-    accounted |= set(state.effects) | set(state.transit)
+    # A card in effect is face up on the table -- unless it went to the discard pile
+    # while its effect lasts (Red Scare/Purge) and has since been reshuffled or drawn.
+    accounted |= {n for n in state.effects if not state._is_accounted(n)}
+    accounted |= set(state.transit)
     accounted.add(CHINA_CARD)
     # Headline picks waiting to resolve: the observer's own, and the opponent's once
     # it has been revealed.
@@ -405,6 +413,9 @@ def observe(
             state.headline.get(int(player.opponent))
             if int(player.opponent) in state.headline_public
             else None
+        ),
+        opponent_known_cards=tuple(
+            sorted(state.known_hand(player.opponent), key=lambda n: CARDS[n].number)
         ),
     )
 

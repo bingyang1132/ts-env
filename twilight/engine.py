@@ -124,6 +124,15 @@ WE_WILL_BURY_YOU_CHAIN = frozenset(
 )
 
 
+#: Cards whose event lasts to the end of the turn but which, neither underlined nor
+#: starred, go to the discard pile as soon as they are played (R 2.2.5, 7.3: only a card
+#: with an underlined title is displayed while its effect lasts; user ruling 2026-12-09).
+#: Their effect stays in ``state.effects`` meanwhile, so the card can be reclaimed or
+#: reshuffled while it still acts. Every other card that puts its effect in play stays
+#: on the table until the effect ends.
+DISCARDED_WHILE_IN_EFFECT = frozenset({"Red Scare/Purge", "Latin American Death Squads"})
+
+
 #: Order of the two action rounds within a round.
 _ROUND_ORDER = (Side.USSR, Side.USA)
 
@@ -420,13 +429,15 @@ class Game:
         max_per_country: int | None = None,
         prompt: str = "",
         chooser: Side | None = None,
+        allow_pass: bool = False,
     ) -> Iterator[Decision]:
         """Place *points* influence for *side*, one point at a time, no ops cost.
 
         This is event placement: each point costs one, and the only restriction is
         *allowed* (plus *max_per_country*). Operations placement goes through
         :meth:`spend_operations_influence`, which also charges double into
-        opponent-controlled countries.
+        opponent-controlled countries. *allow_pass* lets the chooser stop before any
+        point, for events whose placement is optional.
         """
         chooser = side if chooser is None else chooser
         allowed = list(dict.fromkeys(allowed))
@@ -446,6 +457,7 @@ class Game:
                 prompt or f"Place {remaining} more {side.label} influence",
                 dtype=DecisionType.PLACE_INFLUENCE,
                 labels=self._influence_labels(candidates),
+                allow_pass=allow_pass,
                 remaining=remaining,
                 for_side=side.label,
             )
@@ -702,10 +714,8 @@ class Game:
             for side in (Side.USSR, Side.USA):
                 if len(state.hands[side]) >= target:
                     continue
-                drawn = state.draw_card()
-                if drawn is None:
+                if state.draw_card(into=side) is None:
                     continue
-                state.hands[side].append(drawn)
                 dealt = True
             if not dealt:
                 break
@@ -765,11 +775,16 @@ class Game:
         shown = ", ".join(f"{s.label}: {picks[s] or '-'}" for s in Side)
         state.note(f"headlines revealed -- {shown}")
 
-        # Higher operations value resolves first; the US card wins ties.
-        def sort_key(side: Side) -> tuple[int, int]:
+        # Higher operations value resolves first; the US card wins ties. Defectors goes
+        # first only when the US headlines it, to cancel the USSR headline; headlined by
+        # the USSR it takes its place by operations value like any card (user ruling
+        # 2026-12-10, as in the DeepStruggle engine).
+        def sort_key(side: Side) -> tuple[int, int, int]:
             name = picks[side]
             ops = CARDS[name].ops if name else -1
-            forced = 1 if name and CARDS[name].resolve_headline_first else 0
+            forced = (
+                1 if name and side is Side.USA and CARDS[name].resolve_headline_first else 0
+            )
             return (-forced, -ops, 0 if side is Side.USA else 1)
 
         # Defectors headlined by the US cancels the USSR headline outright.
@@ -800,8 +815,9 @@ class Game:
                 self._retire_card(name, side, as_event=False)
                 continue
 
-            # Flower Power scores a war card the US headlines, as for any US play.
-            self._check_flower_power(name, side)
+            # Flower Power scores a war card the US headlines, as for any US play,
+            # settled with the war's own VP.
+            self._check_flower_power(name, side, with_event=True)
             if state.is_over:
                 break
 
@@ -988,24 +1004,29 @@ class Game:
             # scoring card.
             options.remove(CHINA_CARD)
 
+        # An extra round from the Space Station or North Sea Oil ("may play 8") may be
+        # forgone (user ruling 2026-11-25), a compelled Missile Envy's round included:
+        # the card then stays owed for the next action round.
+        extra_round = state.action_round > state.action_rounds_this_turn
+
         # Missile Envy compels its recipient to spend the card it handed over -- unless
         # a scoring card must be played instead, which puts the compulsion off (FAQ).
         forced = state.must_play[int(side)]
         if forced is not None and forced in options:
-            if not scoring_due:
+            if scoring_due:
+                # "would still have to play the scoring card and hold Missile Envy".
+                options = list(scoring)
+            elif extra_round:
+                options = [forced]
+            else:
                 yield from self._settle_we_will_bury_you(side, forced)
                 state.note(f"compelled to play {forced} for operations", side)
                 yield from self.play_card(forced, side, forced_use=True)
                 return
-            # "would still have to play the scoring card and hold Missile Envy".
-            options = list(scoring)
 
         # Rule 9.8: play of the China Card can never be compelled by a shortage of
-        # cards, so with nothing else left the player may pass. An extra round from the
-        # Space Station or North Sea Oil ("may play 8") may be forgone too (user ruling
-        # 2026-11-25).
+        # cards, so with nothing else left the player may pass.
         only_china = options == [CHINA_CARD]
-        extra_round = state.action_round > state.action_rounds_this_turn
         may_pass = only_china or extra_round
         chosen = yield from self.choose_card(
             side,
@@ -1080,34 +1101,106 @@ class Game:
         yield from self._perform_use(name, side, uses)
         state.playing_card = previous
 
+    def _opponent_event_fires(self, name: str, side: Side) -> bool:
+        """Whether *side* using *name* for operations offers the opponent's event first.
+
+        Only the prerequisite counts (R 5.2: "The phasing player always decides whether
+        the event is to take place before or after the Operations"): the event's own
+        condition is judged when it resolves (:meth:`_resolve_opponent_event`), and the
+        operations may change it. User ruling 2026-12-09.
+        """
+        c = CARDS[name]
+        return (
+            c.side is not None
+            and c.side is not side
+            and self._event_can_trigger(name, c.side)
+        )
+
+    def _resolve_opponent_event(self, name: str, owner: Side) -> Iterator[Decision]:
+        """The opponent's event of a card played for operations, judged now (R 5.2).
+
+        Returns whether it occurred. One that cannot occur now -- its prerequisite card
+        has not been played or its condition is not met -- does not, and a starred card
+        is then discarded, not removed (R 5.2)."""
+        if not self._event_is_playable(name, owner):
+            self.state.note(
+                f"the {owner.label} event of {name} cannot occur now; no effect", owner
+            )
+            return False
+        yield from self._resolve_event(name, owner, triggered_by_opponent=True)
+        return True
+
+    def _ops_options(
+        self, name: str, side: Side, ops: int, *, realign_always: bool = False
+    ) -> list[Action]:
+        """The operations uses of *name* open to *side* right now, worth *ops* each.
+
+        *realign_always* offers realignment with no target, for the card-use decision
+        (:meth:`_choose_use`): choosing it forgoes the points (user ruling 2026-12-09).
+        """
+        state = self.state
+        options: list[Action] = []
+        if ops <= 0:
+            return options
+        bonus = " (+1 more if every point goes to Asia)" if name == CHINA_CARD else ""
+        if Region.SOUTHEAST_ASIA in self._ops_bonus_regions(name, side) and (
+            self.ops_with_bonus(ops, self.card_raw_ops(name, side), 1) > ops
+        ):
+            bonus += " (+1 more if every point goes to Southeast Asia: Vietnam Revolts)"
+        options.append(use_action(OpsUse.INFLUENCE, f"place {ops} influence{bonus}"))
+        if any(rules.can_coup(state, side, n) for n in COUNTRY_ORDER):
+            options.append(use_action(OpsUse.COUP, f"coup with {ops} ops{bonus}"))
+        if any(rules.can_realign(state, side, n) for n in COUNTRY_ORDER):
+            options.append(use_action(OpsUse.REALIGN, f"{ops} realignment rolls{bonus}"))
+        elif realign_always:
+            options.append(
+                use_action(OpsUse.REALIGN, "realignment: no target now, the points are forgone")
+            )
+        return options
+
     def _choose_use(
         self, name: str, side: Side, *, operations_only: bool = False
     ) -> Iterator[Decision]:
         """Ask how the card is being used, returning an :class:`OpsUse`.
 
-        *operations_only* drops the event and space race options, for a card the player
-        has been compelled to spend on operations.
+        For a card carrying the opponent's event, which occurs whenever the card is used
+        for operations, the choice also fixes the order (rule 5.2): an operations use
+        (influence, coup, realignment) means operations first and the event after;
+        ``use:event`` means the event first, with the operations use chosen only once it
+        has resolved (:meth:`_choose_ops_after_event`).
+
+        *operations_only* drops the player's own event and the space race, for a card
+        the player is compelled to spend on operations. Taking an opponent's event first
+        is still an operations play, so it stays on offer.
         """
         state = self.state
         c = CARDS[name]
         options: list[Action] = []
 
-        own_event = c.event_belongs_to(side)
-        if not operations_only and own_event and self._event_is_playable(name, side):
-            options.append(use_action(OpsUse.EVENT, "resolve the event"))
-
         ops = self.effective_ops(name, side)
-        bonus = " (+1 more if every point goes to Asia)" if name == CHINA_CARD else ""
-        if Region.SOUTHEAST_ASIA in self._ops_bonus_regions(name, side):
-            bonus += " (+1 more if every point goes to Southeast Asia: Vietnam Revolts)"
-        if ops > 0:
-            options.append(use_action(OpsUse.INFLUENCE, f"place {ops} influence{bonus}"))
-            if any(rules.can_coup(state, side, n) for n in COUNTRY_ORDER):
-                options.append(use_action(OpsUse.COUP, f"coup with {ops} ops{bonus}"))
-            if any(rules.can_realign(state, side, n) for n in COUNTRY_ORDER):
-                options.append(
-                    use_action(OpsUse.REALIGN, f"{ops} realignment rolls{bonus}")
+        own_event = c.event_belongs_to(side)
+        # An own or neutral event may be played even when its "If ..." is not met now
+        # (R 7.1; FAQ #100): it then does nothing (:meth:`_perform_use`). Only a missing
+        # prerequisite card bars it. User ruling 2026-12-09.
+        if not operations_only and own_event and self._event_can_trigger(name, side):
+            label = (
+                "resolve the event"
+                if self._event_is_playable(name, side)
+                else "play as the event: it cannot occur now, no effect"
+            )
+            options.append(use_action(OpsUse.EVENT, label))
+        elif not own_event and ops > 0 and self._opponent_event_fires(name, side):
+            assert c.side is not None
+            options.append(
+                use_action(
+                    OpsUse.EVENT,
+                    f"the {c.side.label} event first, then choose how to use the ops",
                 )
+            )
+
+        # Realignment is offered even with no target (R 6.0: a player may make fewer
+        # rolls than the card allows, none included); a coup needs one.
+        options += self._ops_options(name, side, ops, realign_always=True)
 
         if not operations_only and self._can_space(name, side):
             box = spacerace.next_box(state.space_race[side])
@@ -1122,34 +1215,87 @@ class Game:
         if len(options) == 1:
             return OpsUse(options[0].value)
 
+        context: dict[str, Any] = {"card": name, "ops": ops, "event_text": c.event_text}
+        prompt = (
+            f"How will you use {name}? ({c.ops} ops"
+            + (f", effective {ops}" if ops != c.ops else "")
+            + ")"
+        )
+        if not own_event and c.side is not None and ops > 0:
+            prompt += (
+                f" Its {c.side.label} event occurs if it can when it resolves: an"
+                " operations use resolves it after your operations, the event option"
+                " resolves it first."
+            )
+        action = yield from self.ask(
+            Decision(DecisionType.CARD_USE, side, prompt, tuple(options), context)
+        )
+        return OpsUse(action.value)
+
+    def _choose_ops_after_event(self, name: str, side: Side) -> Iterator[Decision]:
+        """After an opponent's event resolved first, ask how to spend *name*'s ops.
+
+        Asked only now, so the choice sees whatever the event did to DEFCON, the map
+        and the hands. Returns the chosen :class:`OpsUse` and the card's operations
+        value, recomputed after the event.
+        """
+        c = CARDS[name]
+        state = self.state
+        if any(rules.can_coup(state, side, n) for n in COUNTRY_ORDER):
+            # The event may have changed whether a coup is worth the crisis, so the
+            # threatened player may buy it off again before choosing (FAQ #40).
+            yield from self._offer_cuban_missile_crisis_cancel(side)
+        ops = self.effective_ops(name, side)
+        options = self._ops_options(name, side, ops)
+        assert options, f"{name} has no operations value"
+        if len(options) == 1:
+            return OpsUse(options[0].value), ops
         action = yield from self.ask(
             Decision(
                 DecisionType.CARD_USE,
                 side,
-                f"How will you use {name}? ({c.ops} ops"
-                + (f", effective {ops}" if ops != c.ops else "")
-                + ")",
+                f"The event of {name} has resolved. How will you use its {ops} ops?",
                 tuple(options),
-                {"card": name, "ops": ops, "event_text": c.event_text},
+                {
+                    "card": name,
+                    "ops": ops,
+                    "event_text": c.event_text,
+                    "after_event": True,
+                },
             )
         )
-        return OpsUse(action.value)
+        return OpsUse(action.value), ops
 
     def _perform_use(self, name: str, side: Side, use: OpsUse) -> Iterator[Decision]:
         state = self.state
         c = CARDS[name]
 
-        yield from self._settle_we_will_bury_you_before(name, as_event=use is OpsUse.EVENT)
+        own_event = c.event_belongs_to(side)
+        yield from self._settle_we_will_bury_you_before(
+            name, as_event=use is OpsUse.EVENT and own_event
+        )
         if state.is_over:
             return
         ops = self.effective_ops(name, side)
 
         # Flower Power scores against war cards however they are used, except when
-        # discarded to the space race.
+        # discarded to the space race; with the war's event, settled with its VP.
         if use is not OpsUse.SPACE:
-            self._check_flower_power(name, side)
+            self._check_flower_power(
+                name,
+                side,
+                with_event=use is OpsUse.EVENT
+                and own_event
+                and self._event_is_playable(name, side),
+            )
 
-        if use is OpsUse.EVENT:
+        if use is OpsUse.EVENT and own_event:
+            if not self._event_is_playable(name, side):
+                # Its condition is not met: the event does not occur, and a starred card
+                # is discarded, not removed (FAQ #100; user ruling 2026-12-09).
+                state.note(f"plays {name} as its event: it cannot occur now, no effect", side)
+                self._retire_card(name, side, as_event=False)
+                return
             state.note(f"plays {name} for its event", side)
             yield from self._resolve_event(name, side)
             self._retire_card(name, side, as_event=True)
@@ -1165,25 +1311,23 @@ class Game:
             self._retire_card(name, side, as_event=False)
             return
 
-        # Using a card that carries the opponent's event triggers that event too.
-        opponent_event = (
-            c.side is not None
-            and c.side is not side
-            and self._event_is_playable(name, c.side)
-        )
+        # Using a card that carries the opponent's event triggers that event too. With
+        # ``use:event`` the event comes first; with an operations use, after. Either way
+        # whether it can occur is judged when it resolves (R 5.2).
+        opponent_card = c.side is not None and c.side is not side
+        event_first = use is OpsUse.EVENT
+        occurred = False
 
-        event_first = False
-        if opponent_event:
-            event_first = yield from self.confirm(
-                side,
-                f"{name} carries the {c.side.label} event, which will occur. "
-                "Resolve the event before your operations?",
-                card=name,
-                event_text=c.event_text,
-            )
-
-        if opponent_event and event_first:
-            yield from self._resolve_event(name, c.side, triggered_by_opponent=True)
+        if event_first:
+            assert c.side is not None
+            state.note(f"plays {name} for operations, {c.side.label} event first", side)
+            occurred = yield from self._resolve_opponent_event(name, c.side)
+            if state.is_over:
+                self._retire_card(name, side, as_event=occurred)
+                return
+            # Rule 5.2: the operations are conducted after the event, so how to conduct
+            # them is decided now, against the position the event left.
+            use, ops = yield from self._choose_ops_after_event(name, side)
 
         state.note(f"plays {name} for {ops} ops ({use.value})", side)
         yield from self.conduct_operations(
@@ -1192,15 +1336,23 @@ class Game:
             use,
             card_name=name,
             bonus_regions=self._ops_bonus_regions(name, side),
+            raw_ops=self.card_raw_ops(name, side),
         )
 
-        if opponent_event and not event_first:
-            yield from self._resolve_event(name, c.side, triggered_by_opponent=True)
+        if opponent_card and not event_first and not state.is_over:
+            assert c.side is not None
+            occurred = yield from self._resolve_opponent_event(name, c.side)
 
-        self._retire_card(name, side, as_event=opponent_event)
+        self._retire_card(name, side, as_event=occurred)
 
-    def _check_flower_power(self, name: str, side: Side) -> None:
-        """The USSR scores 2 VP whenever the US plays a war card, while it is in play."""
+    def _check_flower_power(self, name: str, side: Side, *, with_event: bool = False) -> None:
+        """The USSR scores 2 VP whenever the US plays a war card, while it is in play.
+
+        *with_event*: the war card's event is about to occur as this play. The 2 VP are
+        then held and settled together with the war's own VP, the net change before
+        the 20 VP check (:func:`twilight.events.helpers.award_war_vp`; user ruling
+        2026-12-09); a war that scores nothing settles them when it has resolved
+        (:meth:`_resolve_event`)."""
         from .events.mid_war2 import WAR_CARDS
 
         if side is not Side.USA or name not in WAR_CARDS:
@@ -1211,6 +1363,12 @@ class Game:
         # after Camp David Accords does not pay out.
         owner = CARDS[name].side
         if not self._event_is_playable(name, owner if owner is not None else side):
+            return
+        if with_event:
+            self.state.flower_power_due += 2
+            self.state.note(
+                f"Flower Power: {name} played by the US, USSR +2 VP with the war", side
+            )
             return
         self.state.award_vp(Side.USSR, 2)
         self.state.note(f"Flower Power: {name} played by the US, USSR +2 VP", side)
@@ -1227,7 +1385,7 @@ class Game:
             state.note("the China Card passes to the opponent", side)
             china_card_cancels_formosan_resolution(self, side)
             return
-        if state.in_play(name):
+        if state.in_play(name) and name not in DISCARDED_WHILE_IN_EFFECT:
             return  # the event put it into play; it is not discarded
         if state._is_accounted(name):
             return  # the event moved it somewhere already (Missile Envy changes hands)
@@ -1236,23 +1394,56 @@ class Game:
     # -- operations ------------------------------------------------------- #
 
     def effective_ops(self, name: str, side: Side) -> int:
-        """A card's operations value after all modifiers, floored at 1 when nonzero."""
-        state = self.state
+        """A card's operations value after all modifiers, floored at 1 when nonzero.
+
+        This is the value outside any bonus region; see :meth:`raw_ops` for the model.
+        """
         c = CARDS[name]
         if c.ops == 0:
             return 0
-        ops = c.ops
+        return max(1, self.raw_ops(c.ops, side))
 
-        # Containment / Brezhnev Doctrine add one to their owner's cards.
-        if state.in_play("Containment", owner=side):
+    def raw_ops(self, base: int, side: Side) -> int:
+        """*base* operations for *side* with the card modifiers in aggregate, before
+        Red Scare/Purge's minimum of 1 (R 7.4: "These modifiers should be applied in
+        aggregate"; user ruling 2026-12-09).
+
+        Containment / Brezhnev Doctrine add one, to a maximum of 4; Red Scare/Purge takes
+        one off. A region bonus (the China Card in Asia, Vietnam Revolts in Southeast
+        Asia) is added on top -- for the China Card the maximum becomes 5, which this
+        model gives without a separate cap -- and the minimum of 1 applies only to the
+        total (:meth:`ops_with_bonus`): a 1-Op card under both Red Scare/Purge and
+        Vietnam Revolts is 1 - 1 + 1 = 1 in Southeast Asia.
+        """
+        state = self.state
+        ops = base
+        raised = state.in_play("Containment", owner=side) or state.in_play(
+            "Brezhnev Doctrine", owner=side
+        )
+        if raised:
             ops += 1
-        if state.in_play("Brezhnev Doctrine", owner=side):
-            ops += 1
-        # Red Scare/Purge subtracts one from the opponent's cards.
         if state.in_play("Red Scare/Purge", owner=side.opponent):
             ops -= 1
+        if raised:
+            ops = min(ops, max(4, base))
+        return ops
 
-        return max(1, min(4, ops))
+    def card_raw_ops(self, name: str, side: Side) -> int:
+        """:meth:`raw_ops` of card *name* (0 for a card with no operations value)."""
+        c = CARDS[name]
+        return 0 if c.ops == 0 else self.raw_ops(c.ops, side)
+
+    @staticmethod
+    def ops_with_bonus(ops: int, raw_ops: int | None, bonuses: int) -> int:
+        """The budget of an operations play worth *ops* (already floored) when
+        *bonuses* region bonuses apply: ``raw_ops + bonuses``, at least 1.
+
+        *raw_ops* is the value before the minimum of 1 (:meth:`raw_ops`); ``None``
+        means it equals *ops*."""
+        if bonuses == 0:
+            return ops
+        raw = ops if raw_ops is None else raw_ops
+        return max(1, raw + bonuses)
 
     def _ops_bonus_regions(self, name: str, side: Side) -> tuple[Region, ...]:
         """Regions in which spending every point of *name* earns one more point.
@@ -1288,6 +1479,7 @@ class Game:
         free: bool = False,
         bonus_region: Region | None = None,
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
         """Spend *ops* operations points as influence, a coup, or realignments.
 
@@ -1296,40 +1488,35 @@ class Game:
         (Southeast Asia). The bonus cannot be folded into :meth:`effective_ops`, which
         runs before the player has chosen any target, so it is granted at the point
         where it becomes knowable and the extra point is confined to the same region.
+        *raw_ops* is the value before the minimum of 1, which applies to the total
+        with the bonus (:meth:`ops_with_bonus`); ``None`` means *ops*.
         """
         del card_name  # kept for future card-specific ops modifiers
         regions = self._bonus_list(bonus_region, bonus_regions)
         if use is OpsUse.INFLUENCE:
-            yield from self.spend_operations_influence(side, ops, bonus_regions=regions)
+            yield from self.spend_operations_influence(
+                side, ops, bonus_regions=regions, raw_ops=raw_ops
+            )
         elif use is OpsUse.COUP:
-            yield from self._coup_operation(side, ops, free=free, bonus_regions=regions)
+            yield from self._coup_operation(
+                side, ops, free=free, bonus_regions=regions, raw_ops=raw_ops
+            )
         elif use is OpsUse.REALIGN:
-            yield from self._realign_operation(side, ops, bonus_regions=regions)
+            yield from self._realign_operation(
+                side, ops, bonus_regions=regions, raw_ops=raw_ops
+            )
         else:
             raise ValueError(f"{use} is not an operations use")
-
-    @staticmethod
-    def _all_in(names: Iterable[str], region: Region) -> bool:
-        names = list(names)
-        return bool(names) and all(region in COUNTRIES[n].regions for n in names)
 
     def event_ops(self, ops: int, side: Side) -> int:
         """An event's "as if they played an N Ops card" value for *side*, modified.
 
-        The player's own modifiers apply (rule 7.4.2 Example 3: CIA Created under
-        Containment is worth 2): Containment / Brezhnev Doctrine add one to a maximum
-        of 4, Red Scare/Purge takes one off to a minimum of 1.
+        Those operations are treated as a card played for its operations value (2015
+        Deluxe R 7.4.3), so the modifiers aggregate as for a card (:meth:`raw_ops`):
+        CIA Created under Containment is worth 2 (R 7.4.2 Example 3), and a 4 under
+        Containment and Red Scare/Purge stays 4 (user ruling 2026-12-09).
         """
-        state = self.state
-        value = ops
-        if state.in_play("Containment", owner=side):
-            value += 1
-        if state.in_play("Brezhnev Doctrine", owner=side):
-            value += 1
-        value = min(max(value, ops), 4) if value > ops else value
-        if state.in_play("Red Scare/Purge", owner=side.opponent):
-            value -= 1
-        return max(1, value)
+        return max(1, self.raw_ops(ops, side))
 
     def operations(
         self,
@@ -1339,6 +1526,7 @@ class Game:
         uses: Sequence[OpsUse] = (OpsUse.INFLUENCE, OpsUse.COUP, OpsUse.REALIGN),
         prompt: str = "",
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
         """Let *side* conduct a normal operations play worth *ops* (already modified).
 
@@ -1389,7 +1577,9 @@ class Game:
             )
             use = OpsUse(action.value)
 
-        yield from self.conduct_operations(side, ops, use, bonus_regions=bonus_regions)
+        yield from self.conduct_operations(
+            side, ops, use, bonus_regions=bonus_regions, raw_ops=raw_ops
+        )
 
     def free_operations(
         self,
@@ -1411,7 +1601,12 @@ class Game:
         if side is Side.USSR and self.state.in_play("Vietnam Revolts", owner=Side.USSR):
             bonus = (Region.SOUTHEAST_ASIA,)
         yield from self.operations(
-            side, value, uses=uses, prompt=prompt, bonus_regions=bonus
+            side,
+            value,
+            uses=uses,
+            prompt=prompt,
+            bonus_regions=bonus,
+            raw_ops=self.raw_ops(ops, side),
         )
 
     def spend_operations_influence(
@@ -1421,6 +1616,7 @@ class Game:
         *,
         bonus_region: Region | None = None,
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
         """Place influence with operations points.
 
@@ -1429,63 +1625,86 @@ class Game:
         Legal targets are frozen at the start of the placement, so newly placed
         influence cannot be chained outward to reach further countries.
 
-        For each of *bonus_regions* (or *bonus_region*) that every point went into, one
-        extra point is granted, which must also go there.
+        Each of *bonus_regions* (or *bonus_region*) is worth one more point if every
+        point goes there. The bonus is part of the budget from the start, so the last
+        printed point and the bonus can pay together for a 2-point placement (user
+        ruling 2026-12-03); a placement outside the region withdraws its bonus, and is
+        offered only if the points spent so far still fit the budget without it.
         """
         state = self.state
-        budget = ops
         placed: dict[str, int] = {}
         reachable = self.reachable_for(side)
-        pending = self._bonus_list(bonus_region, bonus_regions)
-        granted: list[Region] = []
+        active = self._bonus_list(bonus_region, bonus_regions)
+        spent = 0
 
         while True:
-            if budget <= 0:
-                earned = next((r for r in pending if self._all_in(placed, r)), None)
-                if earned is None:
-                    break
-                pending.remove(earned)
-                granted.append(earned)
-                budget = 1
-                state.note(f"all operations points used in {earned}: +1 bonus point", side)
-
-            candidates = rules.placeable_countries(
-                state, side, budget=budget, reachable=reachable
-            )
-            if granted:
-                # A bonus point has to stay in the region that earned it.
-                candidates = [
-                    n for n in candidates
-                    if all(r in COUNTRIES[n].regions for r in granted)
-                ]
+            budget = self.ops_with_bonus(ops, raw_ops, len(active))
+            left = budget - spent
+            if left <= 0:
+                break
+            candidates = [
+                n for n in rules.placeable_countries(
+                    state, side, budget=left, reachable=reachable
+                )
+                if spent + rules.influence_cost(state, side, n)
+                <= self._region_budget(ops, active, n, raw_ops)
+            ]
             if not candidates:
-                if not granted:
+                if spent < ops:
                     state.note(
-                        f"{budget} operations point(s) wasted: nowhere legal to place", side
+                        f"{ops - spent} operations point(s) wasted: nowhere legal to place",
+                        side,
                     )
                 break
             name = yield from self.choose_country(
                 side,
                 candidates,
-                f"Place influence ({budget} ops left)",
+                f"Place influence ({left} ops left)",
                 dtype=DecisionType.PLACE_INFLUENCE,
                 labels={
                     n: f"cost {rules.influence_cost(state, side, n)}, "
                        f"{self._influence_labels([n])[n]}"
                     for n in candidates
                 },
-                remaining=budget,
+                remaining=left,
             )
             assert name is not None
-            budget -= rules.influence_cost(state, side, name)
+            spent += rules.influence_cost(state, side, name)
             state.add_inf(side, name, 1)
             placed[name] = placed.get(name, 0) + 1
+            active = self._withdraw_bonus(side, active, name)
 
         if placed:
+            if spent > ops:
+                state.note(
+                    f"all operations points used in {', '.join(map(str, active))}: "
+                    f"{spent} points spent",
+                    side,
+                )
             state.note(
                 "influence: " + ", ".join(f"{n} +{v}" for n, v in placed.items()), side
             )
         return placed
+
+    @classmethod
+    def _region_budget(
+        cls, ops: int, active: Sequence[Region], name: str, raw_ops: int | None = None
+    ) -> int:
+        """The whole budget if the next point goes to *name*: the modified points plus
+        the bonus of every still-active region *name* lies in (:meth:`ops_with_bonus`)."""
+        regions = COUNTRIES[name].regions
+        return cls.ops_with_bonus(ops, raw_ops, sum(1 for r in active if r in regions))
+
+    def _withdraw_bonus(
+        self, side: Side, active: list[Region], name: str
+    ) -> list[Region]:
+        """Drop the bonus of every region a point just spent in *name* left."""
+        regions = COUNTRIES[name].regions
+        kept = [r for r in active if r in regions]
+        for r in active:
+            if r not in kept:
+                self.state.note(f"a point left {r}: its +1 bonus is withdrawn", side)
+        return kept
 
     def coup(self, side: Side, name: str, ops: int, *, free: bool = False) -> rules.CoupResult:
         """Resolve a coup, with every consequence that hangs off couping.
@@ -1537,6 +1756,7 @@ class Game:
         free: bool = False,
         bonus_region: Region | None = None,
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
         state = self.state
         targets = [n for n in COUNTRY_ORDER if rules.can_coup(state, side, n)]
@@ -1551,10 +1771,17 @@ class Game:
         if name is None:
             return
         # A coup spends every point on one country, so the bonus is decided by the target.
-        for region in self._bonus_list(bonus_region, bonus_regions):
-            if region in COUNTRIES[name].regions:
-                ops += 1
-                state.note(f"all operations points used in {region}: coup at {ops} ops", side)
+        bonuses = [
+            r for r in self._bonus_list(bonus_region, bonus_regions)
+            if r in COUNTRIES[name].regions
+        ]
+        if bonuses:
+            ops = self.ops_with_bonus(ops, raw_ops, len(bonuses))
+            state.note(
+                f"all operations points used in {', '.join(map(str, bonuses))}: "
+                f"coup at {ops} ops",
+                side,
+            )
         self.coup(side, name, ops, free=free)
 
     def coup_label(self, name: str, ops: int) -> str:
@@ -1574,34 +1801,31 @@ class Game:
         *,
         bonus_region: Region | None = None,
         bonus_regions: Sequence[Region] = (),
+        raw_ops: int | None = None,
     ) -> Iterator[Decision]:
+        """Realignment rolls, one operations point each; the same country may be
+        chosen again. A region bonus is budgeted from the start and withdrawn by a
+        roll outside the region, as for influence (:meth:`spend_operations_influence`).
+        """
         state = self.state
-        chosen: list[str] = []
-        remaining = ops
-        pending = self._bonus_list(bonus_region, bonus_regions)
-        granted: list[Region] = []
+        active = self._bonus_list(bonus_region, bonus_regions)
+        spent = 0
 
         while True:
-            if remaining <= 0:
-                earned = next((r for r in pending if self._all_in(chosen, r)), None)
-                if earned is None:
-                    return
-                pending.remove(earned)
-                granted.append(earned)
-                remaining = 1
-                state.note(f"all realignments made in {earned}: +1 bonus roll", side)
-
-            targets = [n for n in COUNTRY_ORDER if rules.can_realign(state, side, n)]
-            if granted:
-                targets = [
-                    n for n in targets if all(r in COUNTRIES[n].regions for r in granted)
-                ]
+            left = self.ops_with_bonus(ops, raw_ops, len(active)) - spent
+            if left <= 0:
+                return
+            targets = [
+                n for n in COUNTRY_ORDER
+                if rules.can_realign(state, side, n)
+                and spent + 1 <= self._region_budget(ops, active, n, raw_ops)
+            ]
             if not targets:
                 return
             name = yield from self.choose_country(
                 side,
                 targets,
-                f"Realignment target ({remaining} roll(s) left)",
+                f"Realignment target ({left} roll(s) left)",
                 dtype=DecisionType.REALIGN_TARGET,
                 labels={
                     n: f"mod {rules.realignment_modifier(state, side, n):+d}, "
@@ -1609,15 +1833,13 @@ class Game:
                     for n in targets
                 },
                 allow_pass=True,
-                remaining=remaining,
+                remaining=left,
             )
             if name is None:
                 return
             rules.resolve_realignment(state, side, name)
-            # Each realignment roll spends one operations point (the same country may
-            # be chosen again); the China Card's Asia bonus depends on every target.
-            remaining -= 1
-            chosen.append(name)
+            spent += 1
+            active = self._withdraw_bonus(side, active, name)
 
     # -- space race -------------------------------------------------------- #
 
@@ -1656,10 +1878,17 @@ class Game:
     # -- events ------------------------------------------------------------ #
 
     def _event_is_playable(self, name: str, side: Side) -> bool:
-        """Whether *name*'s event may currently fire for *side*."""
+        """Whether *name*'s event would occur for *side* now (prerequisite and the
+        event's own condition)."""
         from .events import is_playable
 
         return is_playable(self, name, side)
+
+    def _event_can_trigger(self, name: str, side: Side) -> bool:
+        """Whether *name*'s event may be chosen for *side*: its prerequisite is met."""
+        from .events import can_trigger
+
+        return can_trigger(self, name, side)
 
     def _resolve_event(
         self,
@@ -1707,6 +1936,12 @@ class Game:
         if held:
             state.release(name)
 
+        if state.flower_power_due:
+            # Flower Power's VP held for a war that scored nothing of its own.
+            from .events.helpers import award_war_vp
+
+            award_war_vp(state, Side.USSR, 0)
+
         if from_headline:
             # A headline card that did not put itself into play is discarded now.
             self._retire_card(name, side, as_event=True)
@@ -1727,10 +1962,16 @@ class Game:
           cards, otherwise the round passes;
         * scoring cards take precedence: with as many scoring cards as rounds left, a
           scoring card is played instead of the discard. Otherwise a player holding a
-          qualifying card must discard (user ruling 2026-11-25).
+          qualifying card must discard (user ruling 2026-11-25);
+        * an extra action round (Space Station, North Sea Oil: "may play 8") may be
+          forgone here too, as outside a trap (:meth:`_take_action_round`): no discard,
+          no roll, and the trap stays (user ruling 2026-12-10, as in the DeepStruggle
+          engine).
         """
         state = self.state
         hand = state.hand(side)
+        extra_round = state.action_round > state.action_rounds_this_turn
+        optional = " (or pass: this extra action round is optional)" if extra_round else ""
         scoring = [n for n in hand if CARDS[n].is_scoring]
         qualifying = [
             n for n in hand
@@ -1749,10 +1990,15 @@ class Game:
             chosen = yield from self.choose_card(
                 side,
                 scoring,
-                f"{trap}: no card worth 2 or more operations; play a scoring card",
+                f"{trap}: no card worth 2 or more operations; play a scoring card"
+                + optional,
                 dtype=DecisionType.PLAY_CARD,
+                allow_pass=extra_round,
                 labels={n: self._card_label(n, side) for n in scoring},
             )
+            if chosen is None:
+                state.note(f"{trap}: passes the extra action round", side)
+                return
             yield from self.play_card(chosen, side)
             return
 
@@ -1762,21 +2008,29 @@ class Game:
             chosen = yield from self.choose_card(
                 side,
                 scoring,
-                f"{trap}: a scoring card must be played this round",
+                f"{trap}: a scoring card must be played this round" + optional,
                 dtype=DecisionType.PLAY_CARD,
+                allow_pass=extra_round,
                 labels={n: self._card_label(n, side) for n in scoring},
             )
+            if chosen is None:
+                state.note(f"{trap}: passes the extra action round", side)
+                return
             yield from self.play_card(chosen, side)
             return
 
         chosen = yield from self.choose_card(
             side,
             qualifying,
-            f"{trap}: discard a card with 2 or more operations points",
+            f"{trap}: discard a card with 2 or more operations points" + optional,
             dtype=DecisionType.DISCARD_CARD,
+            allow_pass=extra_round,
             labels={n: self._card_label(n, side) for n in qualifying},
         )
-        assert chosen is not None
+        if chosen is None:
+            # No discard and no roll: the trap is still there next turn.
+            state.note(f"{trap}: passes the extra action round; still trapped", side)
+            return
         state.hand(side).remove(chosen)
         state.discard_card(chosen)
         roll = self.roll()
@@ -1980,6 +2234,7 @@ def headline_label(name: str) -> str:
 
 __all__ = [
     "ACTION_ROUNDS",
+    "DISCARDED_WHILE_IN_EFFECT",
     "EventContext",
     "EventHandler",
     "FINAL_TURN",

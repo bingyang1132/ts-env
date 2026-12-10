@@ -12,9 +12,9 @@ from __future__ import annotations
 from .. import rules, spacerace
 from ..data import CARDS, COUNTRIES, COUNTRY_ORDER
 from ..decisions import Decision, DecisionType, use_action
-from ..enums import OpsUse, Region, Side
+from ..enums import OpsUse, Phase, Region, Side
 from . import register
-from .helpers import empty_countries, in_region, nothing
+from .helpers import add_player_effect_for_turn, empty_countries, in_region, nothing
 
 #: The five cards Flower Power scores against. Kept here rather than in the shared
 #: data because Flower Power is the only card that cares.
@@ -188,12 +188,16 @@ def camp_david_accords(game, ctx):
 @register("Puppet Governments")
 def puppet_governments(game, ctx):
     """1 US influence in each of three countries with no influence from either side."""
+    # "US may add": the US may stop after any point, none included (FAQ #100 on "may";
+    # user ruling 2026-12-09).
     yield from game.add_influence(
         Side.USA,
         3,
         allowed=empty_countries(game.state),
         max_per_country=1,
-        prompt="Puppet Governments: 1 US influence in three currently empty countries",
+        prompt="Puppet Governments: 1 US influence in three currently empty countries "
+        "(or pass to stop)",
+        allow_pass=True,
     )
 
 
@@ -214,6 +218,21 @@ def grain_sales_to_soviets(game, ctx):
         # In neither hand nor pile while the US decides what to do with it.
         state.hold(stolen)
         state.note(f"Grain Sales to Soviets takes {stolen} at random", ctx.player)
+        if stolen == "UN Intervention" and state.phase is Phase.HEADLINE:
+            # FAQ #32 Note: "If Grain Sales draws UN Intervention in the Headline Phase
+            # it must be returned" (user ruling 2026-12-09).
+            hand.append(stolen)
+            state.release(stolen)
+            state.note(
+                "Grain Sales to Soviets: UN Intervention drawn in the headline must be "
+                "returned",
+                ctx.player,
+            )
+            ops = game.effective_ops(ctx.card, Side.USA)
+            yield from _operations_with_card(
+                game, Side.USA, ops, f"Grain Sales to Soviets: conduct {ops} operations"
+            )
+            return
         keep = yield from game.confirm(
             Side.USA,
             f"Grain Sales to Soviets: play {stolen}? Declining returns it to the "
@@ -222,6 +241,22 @@ def grain_sales_to_soviets(game, ctx):
             event_text=CARDS[stolen].event_text,
         )
         if keep:
+            from .special import play_un_intervention_with, un_intervention_can_join
+
+            # FAQ #32: a USSR card drawn here may be played with UN Intervention from
+            # the US hand (user ruling 2026-12-03). Asked only when that is possible.
+            if un_intervention_can_join(game, Side.USA, stolen):
+                with_un = yield from game.confirm(
+                    Side.USA,
+                    f"Play UN Intervention from your hand with {stolen}? Its event is "
+                    "cancelled and you use its operations.",
+                    card=stolen,
+                    event_text=CARDS[stolen].event_text,
+                )
+                if with_un:
+                    state.release(stolen)
+                    yield from play_un_intervention_with(game, Side.USA, stolen)
+                    return
             # Played as if it were a US card: rule 7.4.1 keeps the operations
             # modifiers with the player, not the card, and play_card recomputes them
             # for the US.
@@ -263,8 +298,11 @@ def john_paul_ii_elected_pope(game, ctx):
 @register("Latin American Death Squads")
 def latin_american_death_squads(game, ctx):
     """+1 to the player's coups and -1 to the opponent's in the Americas this turn."""
-    # rules.coup_modifier reads the effect's owner and applies the sign itself.
-    game.state.add_effect(ctx.card, owner=ctx.player, expires="end_of_turn")
+    # rules.coup_modifier reads the effect's owners and applies the signs itself. Not
+    # underlined, so the card goes to the discard pile at once (R 2.2.5, 7.3); the
+    # effect lasts to the end of the turn. Played by both players in one turn, both
+    # plays apply and cancel out (user ruling 2026-12-03).
+    add_player_effect_for_turn(game.state, ctx.card, ctx.player)
     return (yield from nothing())
 
 
@@ -408,15 +446,9 @@ def ussuri_river_skirmish(game, ctx):
 # --------------------------------------------------------------------------- #
 
 
-def _ask_not_playable(game, side) -> bool:
-    # The card has already left the hand by the time this is asked, so an empty hand
-    # here means there is nothing to exchange.
-    return bool(game.state.hand(Side.USA))
-
-
-@register(
-    "Ask Not What Your Country Can Do For You...", playable_if=_ask_not_playable
-)
+# No "If ..." on the card: with nothing else in hand the event still occurs, discarding
+# nothing, and the card leaves the game (user ruling 2026-12-09).
+@register("Ask Not What Your Country Can Do For You...")
 def ask_not_what_your_country_can_do_for_you(game, ctx):
     """The US discards any number of cards from hand and draws that many back."""
     state = game.state
@@ -451,10 +483,9 @@ def ask_not_what_your_country_can_do_for_you(game, ctx):
 
     drawn: list[str] = []
     for _ in chosen:
-        card = state.draw_card()
+        card = state.draw_card(into=Side.USA)
         if card is None:
             break
-        hand.append(card)
         drawn.append(card)
 
     state.note(
@@ -492,7 +523,7 @@ def _one_small_step_playable(game, side) -> bool:
     return game.state.space_race[side] < game.state.space_race[side.opponent]
 
 
-@register("One Small Step...", playable_if=_one_small_step_playable)
+@register("One Small Step...", condition=_one_small_step_playable)
 def one_small_step(game, ctx):
     """Advance two space race boxes, scoring only the second box's victory points."""
     state = game.state

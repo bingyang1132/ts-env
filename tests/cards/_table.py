@@ -94,6 +94,7 @@ class Table:
         s.deferred = []
         s.must_play = {0: None, 1: None}
         s.transit = set()
+        s.hand_known = [frozenset(), frozenset()]
         s.headline = {0: None, 1: None}
         s.military_ops = [0, 0]
         s.space_race = [0, 0]
@@ -210,12 +211,28 @@ class Table:
         self.s.player = side
         return self.run(self.g._resolve_event(card, side, from_headline=from_headline))
 
-    def play(self, side: Side, card: str, use: str | None = "event", *answers: str) -> "Table":
+    def play(
+        self,
+        side: Side,
+        card: str,
+        use: str | None = "event",
+        *answers: str,
+        then: str | None = None,
+    ) -> "Table":
         """Start *side*'s action round, pick *card*, choose *use*, then answer on.
 
         *use* is the ``use:`` suffix (``event``, ``influence``, ``coup``, ``realign``,
-        ``space``) or ``None`` to stop at the use decision.
+        ``space``) or ``None`` to stop at the use decision. For a card carrying the
+        opponent's event, ``event`` resolves that event first and an operations use
+        resolves it after the operations (rule 5.2).
+
+        *then* is the operations use (``influence``, ``coup``, ``realign``) to answer
+        when, after an opponent's event resolved first, the engine asks how to spend
+        the ops. It is answered as soon as that question comes up, in :meth:`answer`
+        or :meth:`finish_with`, so the event's own decisions can be listed in
+        *answers* as usual.
         """
+        self._then = then
         if card == CHINA_CARD:
             self.s.china_card_owner = side
             self.s.china_card_face_up = True
@@ -240,15 +257,31 @@ class Table:
         assert self.d is not None, "no decision pending"
         return self.d.legal_keys
 
+    def _answer_then(self) -> None:
+        """Answer the post-event operations question with the pending *then*."""
+        then = getattr(self, "_then", None)
+        d = self.d
+        if (
+            then is not None
+            and d is not None
+            and d.type is DecisionType.CARD_USE
+            and d.context.get("after_event")
+        ):
+            self._then = None
+            self.g.step(f"use:{then}")
+
     def answer(self, *keys: str) -> "Table":
+        self._answer_then()
         for key in keys:
             assert self.d is not None, f"wanted to answer {key!r} but nothing is being asked"
             self.g.step(key)
+            self._answer_then()
         return self
 
     def finish_with(self, policy=None, limit: int = 500) -> "Table":
         """Answer every remaining decision with *policy* (default: pass, else first)."""
         for _ in range(limit):
+            self._answer_then()
             if self.d is None:
                 return self
             if policy is not None:

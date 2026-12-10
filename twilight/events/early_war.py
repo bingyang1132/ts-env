@@ -9,9 +9,13 @@ This module doubles as the reference for how events are written. The patterns:
   ``return (yield from nothing())``;
 * a card that stays on the table calls ``state.add_effect(ctx.card, ...)``; the engine
   then leaves it in play instead of discarding it, and the effect name must equal the
-  card name so ``state.in_play("NATO")`` works;
-* conditional playability goes in ``register(playable_if=...)``, so the engine can omit
-  the event option entirely rather than offering a no-op.
+  card name so ``state.in_play("NATO")`` works. The exceptions are the cards in
+  ``Game.DISCARDED_WHILE_IN_EFFECT``, neither underlined nor starred, which go to the
+  discard pile while their effect lasts (R 2.2.5, 7.3);
+* a prerequisite another card sets goes in ``register(playable_if=...)``, so the engine
+  can omit the event option entirely; the event's own "If ..." goes in
+  ``register(condition=...)``, judged when the event resolves (see
+  :mod:`twilight.events`).
 """
 
 from __future__ import annotations
@@ -22,6 +26,8 @@ from ..decisions import DecisionType
 from ..enums import Phase, Region, Side
 from . import register
 from .helpers import (
+    add_player_effect_for_turn,
+    award_war_vp,
     ensure_control,
     in_region,
     nothing,
@@ -210,7 +216,7 @@ def arab_israeli_war(game, ctx):
     state.military_ops[Side.USSR] = min(5, state.military_ops[Side.USSR] + 2)
 
     if modified >= 4:
-        state.award_vp(Side.USSR, 2)
+        award_war_vp(state, Side.USSR, 2)
         moved = state.clear_inf(Side.USA, "Israel")
         state.add_inf(Side.USSR, "Israel", moved)
         state.note(
@@ -568,7 +574,10 @@ def decolonization(game, ctx):
 @register("Red Scare/Purge")
 def red_scare_purge(game, ctx):
     """All of the opponent's cards are worth one less operations point this turn."""
-    game.state.add_effect(ctx.card, owner=ctx.player, expires="end_of_turn")
+    # Not underlined, so the card goes to the discard pile at once (R 2.2.5, 7.3) while
+    # the effect lasts to the end of the turn; reclaimed (SALT Negotiations, Star Wars)
+    # and played by the other player too, both plays apply (user ruling 2026-12-09).
+    add_player_effect_for_turn(game.state, ctx.card, ctx.player)
     return (yield from nothing())
 
 
@@ -658,8 +667,13 @@ def defectors(game, ctx):
             state.headline_cancelled.add(int(Side.USSR))
             state.note("Defectors cancels the unresolved USSR headline", ctx.player)
         return (yield from nothing())
-    if ctx.triggered_by_opponent:
-        # The USSR played it for operations: the US scores 1 VP.
+    # "If Defectors played by USSR during Soviet action round, US gains 1 VP": the
+    # event occurring in a Soviet action round pays, whoever's card set it off -- the
+    # USSR playing it for operations, Five-Year Plan discarding it, or the US playing
+    # it through Grain Sales to Soviets or Star Wars (user ruling 2026-12-03). The
+    # space race and UN Intervention never fire the event; the headline is handled
+    # above; in the US's own action round it does nothing.
+    if state.phase is Phase.ACTION_ROUND and state.phasing_player is Side.USSR:
         state.award_vp(Side.USA, 1)
-        state.note("Defectors played by the USSR for operations: US +1 VP", ctx.player)
+        state.note("Defectors in a Soviet action round: US +1 VP", ctx.player)
     return (yield from nothing())

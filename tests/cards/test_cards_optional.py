@@ -74,7 +74,7 @@ class TestC103Defectors:
         VP".\""""
         t = Table(turn=2)
         t.inf(ussr={"Poland": 1})
-        t.play(USSR, "Defectors", "influence", "yes", "country:Poland", "country:Poland")
+        t.play(USSR, "Defectors", "event", "country:Poland", "country:Poland", then="influence")
         assert t.done
         assert t.s.vp == -1
         assert t.in_cycle("Defectors")
@@ -129,7 +129,7 @@ class TestC104CambridgeFive:
         """R 5.2: the US playing it for ops lets the USSR implement the event."""
         t = Table(turn=2)
         t.hand(USA, "Europe Scoring")
-        t.play(USA, "The Cambridge Five", "influence", "yes")
+        t.play(USA, "The Cambridge Five", "event", then="influence")
         assert t.d is not None and t.d.player is USSR
         t.answer("country:Italy")
         t.finish_with(lambda d: "country:Mexico" if "country:Mexico" in d.legal_keys else d.legal_keys[0])
@@ -173,7 +173,11 @@ class TestC105SpecialRelationship:
         assert not rules.controls(t.s, USA, "UK")
         t.hand(USA, "Special Relationship")
         t.action_round(USA).answer("card:Special Relationship")
-        assert "use:event" not in _use_keys(t)
+        # Without it the event may be played but does nothing (R 7.1; user ruling
+        # 2026-12-09).
+        assert "use:event" in _use_keys(t)
+        t.answer("use:event")
+        assert t.done and t.s.inf(USA, "Canada") == 0 and t.s.vp == 0
 
 
 # --------------------------------------------------------------------------- #
@@ -193,8 +197,9 @@ def _norad_turn(canada: int) -> Table:
     t.play_turn()
     t.answer("card:Fidel", "card:Panama Canal Returned")
     assert t.d is not None and t.d.type is DecisionType.PLAY_CARD and t.d.player is USSR
-    t.answer("card:Duck and Cover", "use:influence", "yes")
+    t.answer("card:Duck and Cover", "use:event")
     assert t.s.defcon == 2
+    t.answer("use:influence")
     t.answer("country:Poland", "country:Poland", "country:Poland")
     return t
 
@@ -274,15 +279,15 @@ class TestC107Che:
         assert t.s.inf(USA, "Honduras") == 1 and t.s.inf(USA, "Zimbabwe") == 1
 
     def test_military_ops_credit(self):
-        """User ruling 2026-11-25: Che's coups are free coups (R 8.2.5): they do not
-        count toward required military operations."""
+        """User ruling 2026-12-03 (replacing 2026-11-25): Che's coups are not free
+        coups, so they count toward required military operations."""
         t = Table(turn=5)
         t.inf(usa={"Zimbabwe": 1})
         t.dice(6)
         t.play(USSR, "Che", "event", "country:Zimbabwe")
         t.finish_with()
         assert t.s.inf(USA, "Zimbabwe") == 0
-        assert t.s.military_ops[USSR] == 0
+        assert t.s.military_ops[USSR] == 3
 
 
 # --------------------------------------------------------------------------- #
@@ -319,7 +324,12 @@ class TestC108OurManInTehran:
         t.deck("Fidel")
         t.hand(USA, "Our Man In Tehran")
         t.action_round(USA).answer("card:Our Man In Tehran")
-        assert "use:event" not in _use_keys(t)
+        # Without one the event may be played but does nothing, and the starred card is
+        # discarded, not removed (R 7.1, FAQ #100; user ruling 2026-12-09).
+        assert "use:event" in _use_keys(t)
+        t.answer("use:event")
+        assert t.done and t.s.deck == ["Fidel"]
+        assert t.in_cycle("Our Man In Tehran")
 
     def test_ussr_ops_play_without_condition_discards_it(self):
         """R 5.2 bullet 2: condition unmet -> the event does not occur and the asterisked
