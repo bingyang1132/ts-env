@@ -392,7 +392,7 @@ def chernobyl(game, ctx):
 
 @register("Latin American Debt Crisis")
 def latin_american_debt_crisis(game, ctx):
-    """The US discards a 3+ ops card, or the USSR doubles up in two South American ones."""
+    """The US discards a 3+ ops card, or the USSR doubles up to two South American ones."""
     state = game.state
     candidates = [n for n in state.hand(Side.USA) if game.effective_ops(n, Side.USA) >= 3]
 
@@ -410,6 +410,9 @@ def latin_american_debt_crisis(game, ctx):
             state.note(f"Latin American Debt Crisis: US discards {chosen}", Side.USA)
             return
 
+    # Up to two different countries: the USSR may stop before the first or after it
+    # (user ruling 2026-12-09, as in the DeepStruggle engine); one country cannot be
+    # doubled twice.
     doubled: list[str] = []
     for remaining in (2, 1):
         pool = [
@@ -420,7 +423,9 @@ def latin_american_debt_crisis(game, ctx):
         name = yield from game.choose_country(
             ctx.player,
             pool,
-            f"Latin American Debt Crisis: double USSR influence ({remaining} left)",
+            f"Latin American Debt Crisis: double USSR influence ({remaining} left, "
+            "or pass to stop)",
+            allow_pass=True,
         )
         if name is None:
             break

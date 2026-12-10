@@ -686,7 +686,8 @@ class TestC095LatinAmericanDebtCrisis:
 
     def test_otherwise_doubles_in_two_south_american_countries(self):
         """PD #95 as above: Argentina 2 -> 4, Chile 3 -> 6; Mexico (Central America)
-        is not eligible."""
+        is not eligible. The USSR may also stop at one or none (N6b, user ruling
+        2026-12-09; tests/cards/test_mech_rule_alignment_2.py)."""
         t = Table(turn=8)
         t.inf(ussr={"Argentina": 2, "Chile": 3, "Peru": 1, "Mexico": 2})
         t.hand(USA, "CIA Created")
@@ -707,6 +708,8 @@ class TestC095LatinAmericanDebtCrisis:
         t.inf(ussr={"Argentina": 2})
         t.hand(USA, "Duck and Cover")
         t.play(USSR, "Latin American Debt Crisis", "event")
+        assert t.d.player is USSR, "no qualifying discard: straight to the doubling"
+        t.answer("country:Argentina")
         assert t.done and t.s.inf(USSR, "Argentina") == 4
         assert t.s.hands[USA] == ["Duck and Cover"]
 
@@ -715,6 +718,8 @@ class TestC095LatinAmericanDebtCrisis:
         t = Table(turn=8, china=USA)
         t.inf(ussr={"Argentina": 2})
         t.play(USSR, "Latin American Debt Crisis", "event")
+        assert t.d.player is USSR, "no qualifying discard: straight to the doubling"
+        t.answer("country:Argentina")
         assert t.done and t.s.inf(USSR, "Argentina") == 4
         assert t.s.china_card_owner is USA
 

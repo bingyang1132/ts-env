@@ -397,19 +397,22 @@ rulings that keep ts-env as it was), and `docs/known_gaps.md` lists them.
   FAQ #100); a starred card is then discarded. Ask Not with nothing else in hand occurs.
 - **Realignment** is offered as a card's use even with no target (forgoing the points).
 - **Puppet Governments** may stop after any point.
+- **Latin American Debt Crisis**: the USSR may double one country only, or none (two
+  different countries at most).
 - **Star Wars** may take a card whose event cannot occur now (no effect).
 - **Flower Power** scores war cards whose event Missile Envy or Star Wars sets off, and its
   2 VP are settled with the war's own VP as one net award before the 20 VP check.
 - **Grain Sales to Soviets** drawing UN Intervention in the headline returns it (FAQ #32).
 - **Unchanged, now pinned**: an event resolved first that changes the player's modifiers
-  counts for the operations after it; Latin American Debt Crisis doubles two countries;
-  the Cuban Missile Crisis is offered for cancelling before an event's coup; Missile Envy
-  returned by Grain Sales is still owed; SALT played through Grain Sales cannot reclaim it.
+  counts for the operations after it; the Cuban Missile Crisis is offered for cancelling
+  before an event's coup; Missile Envy returned by Grain Sales is still owed; SALT played
+  through Grain Sales cannot reclaim it.
 
 - **Decisions**: new options inside existing decisions only -- `use:event` in more
-  card-use questions, `use:realign` with no target, `pass` in Puppet Governments, more
-  cards in Star Wars' choice -- and one question fewer (Grain Sales drawing UN
-  Intervention in the headline). Events report the new outcomes in the log.
+  card-use questions, `use:realign` with no target, `pass` in Puppet Governments and in
+  Latin American Debt Crisis' doubling, more cards in Star Wars' choice -- and one
+  question fewer (Grain Sales drawing UN Intervention in the headline). Events report the
+  new outcomes in the log.
 - **Vocabulary and encoding**: unchanged (237 keys, 3,081-dimensional flat encoding).
   Red Scare/Purge and Latin American Death Squads now show in the `effects` channel and
   the discard (or wherever they go next) at the same time; `unseen` counts such a card as

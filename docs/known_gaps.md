@@ -160,8 +160,10 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   resolving, so Grain Sales is not yet in the discard pile: Salt Negotiations played so
   cannot reclaim it. *User ruling 2026-12-09.*
 - **Latin American Debt Crisis**: unless the US discards, the USSR doubles its
-  influence in two South American countries, with no early stop (printed text, no
-  "may"). *User ruling 2026-12-09.*
+  influence in up to two different South American countries: it may stop after the
+  first or before any (a `pass` in the country choice), and one country cannot be
+  doubled twice. *User ruling 2026-12-09, revised the same day (it had been "two, no
+  early stop"); as in the DeepStruggle engine.*
 - **Grain Sales drawing Defectors** in the headline phase cancels the USSR headline if it
   has not resolved yet. *User ruling, 2026-11-25.*
 - **Defectors in a Soviet action round** gives the US 1 VP whenever its event occurs

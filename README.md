@@ -352,16 +352,17 @@ docs/
   手里没有别的牌时 Ask Not 照样发生。
 - **调整**：没有合法目标时也可作为出牌用法（选了等于放弃点数）。
 - **Puppet Governments** 可以在任意一点后停止。
+- **Latin American Debt Crisis**：苏联可以只翻倍一国，也可以一国不翻（至多两个不同的国家）。
 - **Star Wars** 可以取此刻事件不能发生的牌（无效果）。
 - **Flower Power** 对经 Missile Envy / Star Wars 发生的战争牌事件也给 2 VP，并且这 2 VP 与战争牌自己给的 VP
   合并为一次净值结算，再判 20 VP。
 - **Grain Sales to Soviets** 在头条阶段抽到 UN Intervention 必须退回（FAQ #32）。
-- **维持现状并以测试钉住**：先结算的事件改变本方修正时之后的 Ops 按新值；Latin American Debt Crisis 必须翻倍两国；
+- **维持现状并以测试钉住**：先结算的事件改变本方修正时之后的 Ops 按新值；
   事件给的政变之前先问是否取消古巴导弹危机；被 Grain Sales 拿走又退回的 Missile Envy 仍强制；
   经 Grain Sales 打出的 SALT 不能取回 Grain Sales。
 
 - **决策**：只在已有决策里增加选项——更多出牌用法问题里有 `use:event`、无目标的 `use:realign`、Puppet Governments
-  的 `pass`、Star Wars 可选的牌更多——并少一个问题（头条 Grain Sales 抽到 UN Intervention）。新结果写进日志。
+  与 Latin American Debt Crisis 翻倍中的 `pass`、Star Wars 可选的牌更多——并少一个问题（头条 Grain Sales 抽到 UN Intervention）。新结果写进日志。
 - **动作词表与编码**：不变（237 个 key，扁平编码 3,081 维）。Red Scare/Purge、Latin American Death Squads 现在同时出现在
   `effects` 通道和弃牌堆（或之后所在的位置）；这类牌回到抽牌堆或对方手中时 `unseen` 把它算作未知。
 - **API**：`Game.raw_ops`、`card_raw_ops`、`ops_with_bonus`；各 Ops 辅助函数的 `raw_ops=`；`register(condition=...)` 与

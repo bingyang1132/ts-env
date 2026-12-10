@@ -675,25 +675,77 @@ class TestHeadlineGrainSalesReturnsUNIntervention:
 
 
 # --------------------------------------------------------------------------- #
-# Pinned: rulings that keep ts-env as it is
+# N6b: Latin American Debt Crisis doubles up to two countries
 # --------------------------------------------------------------------------- #
 
 
-class TestPinnedLatinAmericanDebtCrisisDoublesTwo:
-    """N6b, pinned. PD #95: "Unless the US Player immediately discards a '3' or greater
-    Operations card, double USSR Influence in two countries in South America." -- a
-    command, no "may": the USSR doubles in two countries and cannot stop at one."""
+class TestLatinAmericanDebtCrisisDoublesUpToTwo:
+    """N6b. PD #95: "Unless the US Player immediately discards a '3' or greater
+    Operations card, double USSR Influence in two countries in South America." User
+    ruling 2026-12-09 (revising the earlier "must double two"), as in the DeepStruggle
+    engine: the USSR may stop before the first country or after it; one country cannot be
+    doubled twice."""
 
-    def test_no_stop_after_the_first(self):
+    def _table(self):
         t = Table(turn=8)
         t.inf(ussr={"Argentina": 2, "Chile": 3, "Peru": 1})
         t.hand(USA, "CIA Created")
         t.play(USSR, "Latin American Debt Crisis", "event")
-        assert "pass" not in t.keys()
+        assert t.d.player is USSR
+        return t
+
+    def test_two_countries(self):
+        t = self._table()
+        assert "pass" in t.keys()
         t.answer("country:Argentina")
-        assert "pass" not in t.keys()
+        assert "pass" in t.keys()
         t.answer("country:Chile")
         assert t.done
+        assert t.s.inf(USSR, "Argentina") == 4 and t.s.inf(USSR, "Chile") == 6
+        assert t.s.inf(USSR, "Peru") == 1
+
+    def test_only_one_country(self):
+        t = self._table()
+        t.answer("country:Chile", "pass")
+        assert t.done
+        assert t.s.inf(USSR, "Chile") == 6
+        assert t.s.inf(USSR, "Argentina") == 2 and t.s.inf(USSR, "Peru") == 1
+
+    def test_no_country(self):
+        t = self._table()
+        t.answer("pass")
+        assert t.done
+        assert t.s.inf(USSR, "Argentina") == 2 and t.s.inf(USSR, "Chile") == 3
+        assert t.s.inf(USSR, "Peru") == 1
+        assert t.in_cycle("Latin American Debt Crisis"), "not starred"
+
+    def test_same_country_not_twice(self):
+        t = self._table()
+        t.answer("country:Argentina")
+        assert "country:Argentina" not in t.keys()
+        assert set(t.keys()) == {"country:Chile", "country:Peru", "pass"}
+
+    def test_one_holder_may_still_be_declined(self):
+        """Only Argentina holds USSR influence: one country at most, and still optional."""
+        t = Table(turn=8)
+        t.inf(ussr={"Argentina": 2})
+        t.hand(USA, "CIA Created")
+        t.play(USSR, "Latin American Debt Crisis", "event")
+        assert set(t.keys()) == {"country:Argentina", "pass"}
+        t.answer("country:Argentina")
+        assert t.done and t.s.inf(USSR, "Argentina") == 4
+
+    def test_no_holder_asks_nothing(self):
+        t = Table(turn=8)
+        t.inf(ussr={"Mexico": 2})
+        t.hand(USA, "CIA Created")
+        t.play(USSR, "Latin American Debt Crisis", "event")
+        assert t.done and t.s.inf(USSR, "Mexico") == 2
+
+
+# --------------------------------------------------------------------------- #
+# Pinned: rulings that keep ts-env as it is
+# --------------------------------------------------------------------------- #
 
 
 class TestPinnedCubanMissileCrisisAsksFirst:
