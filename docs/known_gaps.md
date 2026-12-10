@@ -61,7 +61,9 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   compelled Missile Envy first); with no such card the trap stays and only a scoring card
   may be played; with as many scoring cards as rounds left a scoring card is played
   instead of the discard. *Card text, FAQ #42/#44, R 7.4.2; scoring-card exceptions: user
-  ruling 2026-11-25.*
+  ruling 2026-11-25.* An extra action round (see *Extra action rounds*) may be forgone
+  under a trap too: no discard, no roll, the trap stays. *User ruling 2026-12-10; as in
+  the DeepStruggle engine.*
 - **An opponent's event first**: when a card carrying the opponent's event is played for
   operations with the event first, the operations use (influence, coup, realignment) is
   chosen after the event has resolved, against the position it left; a player threatened
@@ -112,7 +114,8 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   channel; cards drawn later are hidden again. The `unseen` set is unchanged (still the
   opponent's hand plus the draw pile). *User ruling 2026-12-03.*
 - **Extra action rounds** (Space Station, North Sea Oil: eight in all, not nine) may be
-  forgone. *R 6.4.4; user ruling 2026-11-25.*
+  forgone, trapped by Quagmire / Bear Trap or not. *R 6.4.4; user ruling 2026-11-25;
+  under a trap, 2026-12-10.*
 - **Vietnam Revolts'** +1 applies to any USSR operations play spent entirely in Southeast
   Asia, "as if N Ops" events included, not to event placements (Decolonization,
   De-Stalinization). Stacks with the China Card (R 7.4 example). *User ruling,

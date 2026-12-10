@@ -1952,10 +1952,16 @@ class Game:
           cards, otherwise the round passes;
         * scoring cards take precedence: with as many scoring cards as rounds left, a
           scoring card is played instead of the discard. Otherwise a player holding a
-          qualifying card must discard (user ruling 2026-11-25).
+          qualifying card must discard (user ruling 2026-11-25);
+        * an extra action round (Space Station, North Sea Oil: "may play 8") may be
+          forgone here too, as outside a trap (:meth:`_take_action_round`): no discard,
+          no roll, and the trap stays (user ruling 2026-12-10, as in the DeepStruggle
+          engine).
         """
         state = self.state
         hand = state.hand(side)
+        extra_round = state.action_round > state.action_rounds_this_turn
+        optional = " (or pass: this extra action round is optional)" if extra_round else ""
         scoring = [n for n in hand if CARDS[n].is_scoring]
         qualifying = [
             n for n in hand
@@ -1974,10 +1980,15 @@ class Game:
             chosen = yield from self.choose_card(
                 side,
                 scoring,
-                f"{trap}: no card worth 2 or more operations; play a scoring card",
+                f"{trap}: no card worth 2 or more operations; play a scoring card"
+                + optional,
                 dtype=DecisionType.PLAY_CARD,
+                allow_pass=extra_round,
                 labels={n: self._card_label(n, side) for n in scoring},
             )
+            if chosen is None:
+                state.note(f"{trap}: passes the extra action round", side)
+                return
             yield from self.play_card(chosen, side)
             return
 
@@ -1987,21 +1998,29 @@ class Game:
             chosen = yield from self.choose_card(
                 side,
                 scoring,
-                f"{trap}: a scoring card must be played this round",
+                f"{trap}: a scoring card must be played this round" + optional,
                 dtype=DecisionType.PLAY_CARD,
+                allow_pass=extra_round,
                 labels={n: self._card_label(n, side) for n in scoring},
             )
+            if chosen is None:
+                state.note(f"{trap}: passes the extra action round", side)
+                return
             yield from self.play_card(chosen, side)
             return
 
         chosen = yield from self.choose_card(
             side,
             qualifying,
-            f"{trap}: discard a card with 2 or more operations points",
+            f"{trap}: discard a card with 2 or more operations points" + optional,
             dtype=DecisionType.DISCARD_CARD,
+            allow_pass=extra_round,
             labels={n: self._card_label(n, side) for n in qualifying},
         )
-        assert chosen is not None
+        if chosen is None:
+            # No discard and no roll: the trap is still there next turn.
+            state.note(f"{trap}: passes the extra action round; still trapped", side)
+            return
         state.hand(side).remove(chosen)
         state.discard_card(chosen)
         roll = self.roll()
