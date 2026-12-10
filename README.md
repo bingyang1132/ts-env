@@ -10,7 +10,7 @@
 
 ```
 python tools/extract_lua.py     # 从游戏安装目录重新生成 twilight/data/*.json
-python -m pytest tests -q       # 799 个测试
+python -m pytest tests -q       # 965 个测试
 python tools/random_play.py --games 200
 python tools/demo_views.py      # 查看同一局面下两种智能体视图
 ```
@@ -295,7 +295,7 @@ tools/
 examples/
   baselines.py    薄壳：从 twilight.baselines re-export，兼容旧的 `from baselines import ...`
   llm_agent.py    提示词循环、非法输出重试、key 提取
-tests/            799 个测试（tests/cards：逐卡测试）
+tests/            965 个测试（tests/cards：逐卡测试）
 docs/
   card_spec.md    自动生成：每张卡的规则文本与内部效果函数名
   known_gaps.md   哪些地方**没有**忠实实现，以及原因
@@ -304,7 +304,7 @@ docs/
 ## 规则忠实度
 
 全部 110 张卡都实现了事件。各项常量都对照 **2015 版 GMT 豪华版规则书**和**官方 FAQ v5**
-做了核对，并与四个独立的开源实现做了交叉验证。以下这些细节是实现中常见的错误点，这里是
+做了核对，并与四个独立的开源实现做了交叉验证；2026-12 又与开源引擎 DeepStruggle 逐决策对照了四轮（见「变更说明」）。以下这些细节是实现中常见的错误点，这里是
 正确的：
 
 - **太空竞赛**用的是豪华版数值，不是一/二版（一二版把 6–8 格的名称和能力调换了，且
@@ -328,7 +328,7 @@ docs/
 
 ### 已知缺口
 
-剩余的简化、书面来源缺失处采用的裁定（多条为用户 2026-11-25 的裁定）以及尚未覆盖的内容（太空竞赛逐格
+剩余的简化、书面来源缺失或有两种读法处采用的裁定（用户 2026-11-25 与 2026-12-03 至 12-10 的裁定）以及尚未覆盖的内容（太空竞赛逐格
 数值已按 GMT 20 周年版规则书的轨道图核对），都列在 `docs/known_gaps.md` 里。**没有任何东西是被静默近似掉的**——`Game(strict_events=True)` 会对任何没有
 处理函数的卡直接抛异常，测试套件也断言了完整覆盖。
 
@@ -337,6 +337,26 @@ docs/
 胜利点数、以及 Missile Envy 的强制出牌都用的这套机制。
 
 ## 变更说明
+
+**2026-12-10：规则对齐合并进 main（合并提交 `1ff530e`）——先读这一条。** 下面 2026-12-03 至 12-10
+的四个条目（原在分支 `rules/ops-after-event`，37 个 commit，每条裁定一个 commit）现已全部在 main 上。
+
+- **变了什么**：① 对方事件先结算时，Ops 用法（放影响力 / 政变 / 调整）在事件结算之后才选（R 5.2）；
+  ② 规则书、FAQ 与印刷牌面可以有两种读法处的另外 23 项规则改动，由用户逐条裁定（另有若干裁定维持原做法，以测试钉住），涉及免费政变与 Nuclear Subs、Che、
+  Red Scare/Purge 与 Latin American Death Squads 立即进弃牌堆、Ops 修正的合并顺序、对方事件的先后与条件判定、
+  此刻不能发生的事件、无目标的调整、Puppet Governments / Latin American Debt Crisis 可提前停止、Star Wars、
+  Flower Power、Grain Sales 与 UN Intervention、Missile Envy、区域加成、洗牌时刻与手牌公开、Defectors、
+  陷阱与额外行动轮。逐条见下面各条目与 `docs/known_gaps.md`。
+- **依据**：先看规则书（R）、FAQ v5 与印刷牌面；书面来源有两种读法时按用户裁定，并选与开源引擎 DeepStruggle
+  相同的读法，使两个引擎能在同一套规则下互为对手。两引擎在同一局面逐个决策对照了四轮（每轮千局到万局级），
+  第四轮后对照找到的规则分歧全部一致，只剩两处已知差别：Star Wars 本身何时可当事件打出（本引擎要求弃牌堆里有
+  此刻能发生的事件），以及古巴导弹危机「取消」的询问时点（结果等价）。
+- **接口**：动作词表（237 个 key）与扁平观测（3,081 维）不变；决策里多了一些选项（`use:event`、`pass` 等），
+  观测新增 `opponent_known_cards`；新 API 见 2026-12-09 条目。测试 961 通过、4 跳过。
+- **与旧对局记录的兼容性**：在 `544e59a` 及更早版本上录下的 `(seed, history)` 在本版本上几乎都会分叉：
+  第一项改动后原样重放的只有 0.3%（6,200 局抽样）；即使用转换器把旧决策映射成新决策，第二轮裁定后也只有约 53%
+  能精确重放，之后两轮还会更低。**重放旧历史请检出 `544e59a`**；在旧引擎上生成的数据和训练的模型，
+  需要时应在新引擎上重新生成。
 
 **2026-12-10：与 DeepStruggle 引擎剩下的三条分歧裁定（行为变化，分支 `rules/ops-after-event`）。**
 第二次两引擎万局对照剩下三条规则分歧，由用户逐条裁定，测试见 `tests/cards/test_mech_rule_alignment_3.py`。

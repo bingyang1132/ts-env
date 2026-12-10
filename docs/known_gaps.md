@@ -11,6 +11,16 @@ the rule behind each are listed in the README's *Changes* section. Regression te
 card-by-card suite `tests/cards/` (every expectation quoted from the card text, rulebook
 or FAQ).
 
+The rule alignment of 2026-12-03 to 12-10 (branch `rules/ops-after-event`, merged into
+main as `1ff530e`) settled the points where the written sources allow two readings, by
+user rulings that follow the open-source DeepStruggle engine; the two engines were
+compared decision by decision from the same positions. Its rulings are marked with
+their dates below; tests: `tests/cards/test_mech_ops_after_event.py` and
+`tests/cards/test_mech_rule_alignment{,_2,_3}.py`. Two known differences from that
+engine remain: when Star Wars itself may be played as an event (see *Star Wars*) and
+when the Cuban Missile Crisis cancel is asked (see the table below; outcomes are the
+same).
+
 ## Not implemented / simplified
 
 | Item | What the engine does | Rule |
@@ -225,6 +235,11 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   The Deluxe PDFs available here carry only the rule text, not the graphic.
 - **Untested boundaries**: no tests yet for an event awarding VP after a DEFCON drop to
   1 in the same card.
+- **Not yet ruled -- Flower Power and UN Intervention**: when the US plays UN
+  Intervention with a USSR war card (cancelling its event and using its operations),
+  Flower Power gives the USSR no VP. A war card taken by Missile Envy and used for its
+  operations does score (see *Flower Power*), and the same reading could apply here;
+  the DeepStruggle engine also gives nothing. Open question.
 
 ## Verifying coverage yourself
 

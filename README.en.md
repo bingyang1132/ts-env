@@ -12,7 +12,7 @@ adjacency and every card's statistics are authoritative.
 
 ```
 python tools/extract_lua.py     # regenerate twilight/data/*.json from the game install
-python -m pytest tests -q       # 799 tests
+python -m pytest tests -q       # 965 tests
 python tools/random_play.py --games 200
 python tools/demo_views.py      # see both agent views of one position
 ```
@@ -321,7 +321,7 @@ tools/
 examples/
   baselines.py    thin shim re-exporting twilight.baselines (old `from baselines import ...`)
   llm_agent.py    prompt loop, retry-on-illegal-output, key extraction
-tests/            799 tests (tests/cards: card-by-card suite)
+tests/            965 tests (tests/cards: card-by-card suite)
 docs/
   card_spec.md    generated: every card's rules text and internal effect names
   known_gaps.md   what is NOT faithfully implemented, and why
@@ -331,7 +331,8 @@ docs/
 
 All 110 cards have an event implementation. Constants were verified against the 2015
 GMT Deluxe rulebook, the official FAQ v5, and cross-checked against four independent
-open-source implementations. Details that are commonly implemented wrongly and are
+open-source implementations; in 2026-12 it was compared decision by decision with the
+open-source DeepStruggle engine in four rounds (see *Changes*). Details that are commonly implemented wrongly and are
 handled correctly here:
 
 - **Space race** uses Deluxe values, not 1st/2nd edition (which swap boxes 6–8 and pay
@@ -365,7 +366,7 @@ handled correctly here:
 ### Known gaps
 
 `docs/known_gaps.md` lists the remaining simplifications, the rulings taken where the
-sources are silent (several by the user, 2026-11-25), and what is not yet covered (the
+sources are silent or allow two readings (by the user, 2026-11-25 and 2026-12-03 to 12-10), and what is not yet covered (the
 space race box values are checked against the track graphic in GMT's 20th Anniversary
 rulebook). Nothing is silently approximated —
 `Game(strict_events=True)` raises on any card with no handler, and the test suite asserts
@@ -376,6 +377,39 @@ trigger mechanism (`GameState.defer` / `Game._fire_deferred`) rather than per-ca
 We Will Bury You's cancellable victory points and Missile Envy's forced play both use it.
 
 ## Changes
+
+**2026-12-10: the rule alignment merged into main (merge commit
+`1ff530e`) -- read this first.** The four entries of 2026-12-03 to 12-10 below (branch
+`rules/ops-after-event`, 37 commits, one ruling per commit) are now all on main.
+
+- **What changed**: (1) with an opponent's event resolved first, the operations use
+  (influence / coup / realignment) is chosen after the event (R 5.2); (2) 23 further
+  changes where the rulebook, the FAQ and the printed cards allow two readings, each
+  ruled by the user (more rulings keep the existing behaviour, pinned by tests): free coups and Nuclear Subs, Che, Red Scare/Purge and Latin
+  American Death Squads discarded at once, the order of operations modifiers, the order
+  and condition of an opponent's event, events that cannot occur now, realignment with
+  no target, early stops in Puppet Governments and Latin American Debt Crisis, Star
+  Wars, Flower Power, Grain Sales and UN Intervention, Missile Envy, region bonuses, the
+  reshuffle moment and revealed hands, Defectors, traps and extra action rounds. Each
+  is listed in the entries below and in `docs/known_gaps.md`.
+- **On what basis**: the rulebook (R), FAQ v5 and the printed cards first; where they
+  allow two readings, the user's ruling, choosing the reading of the open-source
+  DeepStruggle engine so that the two engines can play each other under one rule set.
+  The two engines were compared decision by decision from the same positions in four
+  rounds (thousands to tens of thousands of games each). After the fourth, every rule
+  difference the comparison found agrees except two known ones: when Star Wars itself
+  may be played as an event (here: only with an event in the pile that can occur now),
+  and when the Cuban Missile Crisis cancel is asked (same outcomes).
+- **Interface**: the action vocabulary (237 keys) and the flat observation (3,081
+  dimensions) are unchanged; some decisions gain options (`use:event`, `pass`, ...),
+  and the observation gains `opponent_known_cards`; new API in the 2026-12-09 entry.
+  Tests: 961 passed, 4 skipped.
+- **Old game records**: `(seed, history)` recorded on `544e59a` or earlier almost
+  always diverges on this version: after the first change alone 0.3% of 6,200 sampled
+  games replayed as recorded, and even through a converter that maps old decisions to
+  new ones only about 53% replayed exactly after the second round of rulings, fewer
+  after the later two. **Replay old histories on `544e59a`**; data generated and models
+  trained on the old engine should be regenerated on the new one where it matters.
 
 **2026-12-10: the last three differences from the DeepStruggle engine ruled (behaviour
 change; branch `rules/ops-after-event`).** A second cross-check of both engines over
