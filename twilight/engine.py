@@ -1004,24 +1004,29 @@ class Game:
             # scoring card.
             options.remove(CHINA_CARD)
 
+        # An extra round from the Space Station or North Sea Oil ("may play 8") may be
+        # forgone (user ruling 2026-11-25), a compelled Missile Envy's round included:
+        # the card then stays owed for the next action round.
+        extra_round = state.action_round > state.action_rounds_this_turn
+
         # Missile Envy compels its recipient to spend the card it handed over -- unless
         # a scoring card must be played instead, which puts the compulsion off (FAQ).
         forced = state.must_play[int(side)]
         if forced is not None and forced in options:
-            if not scoring_due:
+            if scoring_due:
+                # "would still have to play the scoring card and hold Missile Envy".
+                options = list(scoring)
+            elif extra_round:
+                options = [forced]
+            else:
                 yield from self._settle_we_will_bury_you(side, forced)
                 state.note(f"compelled to play {forced} for operations", side)
                 yield from self.play_card(forced, side, forced_use=True)
                 return
-            # "would still have to play the scoring card and hold Missile Envy".
-            options = list(scoring)
 
         # Rule 9.8: play of the China Card can never be compelled by a shortage of
-        # cards, so with nothing else left the player may pass. An extra round from the
-        # Space Station or North Sea Oil ("may play 8") may be forgone too (user ruling
-        # 2026-11-25).
+        # cards, so with nothing else left the player may pass.
         only_china = options == [CHINA_CARD]
-        extra_round = state.action_round > state.action_rounds_this_turn
         may_pass = only_china or extra_round
         chosen = yield from self.choose_card(
             side,

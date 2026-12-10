@@ -114,7 +114,8 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   channel; cards drawn later are hidden again. The `unseen` set is unchanged (still the
   opponent's hand plus the draw pile). *User ruling 2026-12-03.*
 - **Extra action rounds** (Space Station, North Sea Oil: eight in all, not nine) may be
-  forgone, trapped by Quagmire / Bear Trap or not. *R 6.4.4; user ruling 2026-11-25;
+  forgone, trapped by Quagmire / Bear Trap or not, and with a compelled Missile Envy
+  (which then stays owed for the next action round). *R 6.4.4; user ruling 2026-11-25;
   under a trap, 2026-12-10.*
 - **Vietnam Revolts'** +1 applies to any USSR operations play spent entirely in Southeast
   Asia, "as if N Ops" events included, not to event placements (Decolonization,

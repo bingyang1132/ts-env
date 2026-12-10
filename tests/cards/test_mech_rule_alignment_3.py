@@ -256,3 +256,43 @@ class TestPinnedFlowerPowerOnAWarMissileEnvyTakesForOperations:
         t.finish_with(lambda d: "country:Japan" if "country:Japan" in d.legal_keys
                       else d.legal_keys[0])
         assert t.s.vp == 0
+
+
+# --------------------------------------------------------------------------- #
+# N20b: the extra round may be forgone with a compelled Missile Envy too
+# --------------------------------------------------------------------------- #
+
+
+class TestCompelledMissileEnvyInAnExtraRound:
+    """The ruling of 2026-11-25 (an extra action round may be forgone) did not reach a
+    round in which Missile Envy is owed: the card was played at once. "Opponent must use
+    this card for Operations during his next action round" (PD #49) -- forgone, the
+    extra round plays nothing, and Missile Envy stays owed for the next one, as in the
+    DeepStruggle engine (found while aligning N20, 2026-12-10)."""
+
+    def _table(self, action_round: int) -> Table:
+        t = Table(turn=4, action_round=action_round)
+        t.s.space_race = [0, 8]
+        t.hand(USA, "Missile Envy", "Duck and Cover")
+        t.s.must_play[int(USA)] = "Missile Envy"
+        return t
+
+    def test_the_eighth_round_offers_missile_envy_or_pass(self):
+        t = self._table(8)
+        t.action_round(USA)
+        assert t.d.type is DecisionType.PLAY_CARD
+        assert set(t.keys()) == {"card:Missile Envy", "pass"}
+        t.answer("pass")
+        assert t.done
+        assert t.s.must_play[int(USA)] == "Missile Envy" and "Missile Envy" in t.s.hands[USA]
+
+    def test_played_it_is_still_for_operations(self):
+        t = self._table(8)
+        t.action_round(USA).answer("card:Missile Envy")
+        assert t.d.type is DecisionType.CARD_USE
+        assert "use:event" not in t.keys()
+
+    def test_an_ordinary_round_still_plays_it_at_once(self):
+        t = self._table(7)
+        t.action_round(USA)
+        assert t.d.type is DecisionType.CARD_USE, "no card choice: Missile Envy is compelled"
