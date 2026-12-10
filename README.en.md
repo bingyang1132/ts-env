@@ -389,7 +389,8 @@ change; branch `rules/ops-after-event`).** A second cross-check of both engines 
   cancel the USSR headline). Headlined by the USSR it takes its place by operations value,
   so a US SALT Negotiations or Star Wars headline resolves first and cannot reclaim it.
 - **Unchanged, now pinned**: Flower Power scores a USSR war card the US takes with
-  Missile Envy and uses for its operations (the DeepStruggle engine was changed).
+  Missile Envy and uses for its operations (the copy of the DeepStruggle engine used for
+  the cross-check was changed to match).
 
 - **Decisions**: `pass` in the trap's questions in an extra round; a card choice (Missile
   Envy or `pass`) in an extra round with Missile Envy owed, which was played without one;

@@ -1,9 +1,10 @@
 """Mid War cards #59-#78 and #80 (#79 / #81 scoring cards live with the scoring tests).
 
-Card text quoted from ``scratchpad/rules/cards.md``: ``PD`` is the official digital
-(Deluxe) card face, ``TS`` the twilightstrategy.com transcription. Rule numbers are the
-Deluxe rulebook (``R``); ``FAQ`` is the designer-authorised FAQ v5 (2010); ``V:Bn`` is
-an entry in ``verdicts.md``. Expectations follow those sources, not the implementation.
+Card text quoted from the printed GMT Deluxe Edition card faces (``PD``; ``TS`` = the
+twilightstrategy.com transcription); rule numbers are the Deluxe rulebook (``R``);
+``FAQ`` is the designer-authorised FAQ v5 (2010); ``V:Bn`` / ``V:On`` tags a ruling made
+for this engine where those sources are silent or ambiguous (summarised in
+``docs/known_gaps.md``). Expectations follow those sources, not the implementation.
 """
 
 from __future__ import annotations

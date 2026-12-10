@@ -345,7 +345,7 @@ docs/
   欠着 Missile Envy 的额外行动轮也可以放弃，Missile Envy 继续欠着。
 - **Defectors** 只在美方头条它时先于对方头条结算（用来取消苏联头条）。苏联头条它时按 Ops 正常排序，
   因此美方头条的 SALT Negotiations / Star Wars 先结算，取不回它。
-- **维持现状并以测试钉住**：美方用 Missile Envy 换来苏联的战争牌、用于 Ops 时，Flower Power 给苏联 2 VP（DeepStruggle 一侧已改）。
+- **维持现状并以测试钉住**：美方用 Missile Envy 换来苏联的战争牌、用于 Ops 时，Flower Power 给苏联 2 VP（对照所用的 DeepStruggle 副本改成了同样做法）。
 
 - **决策**：额外行动轮里陷阱的问题多一个 `pass`；欠着 Missile Envy 的额外行动轮多一个选牌问题（Missile Envy 或 `pass`，原来不问直接打出）；头条顺序如上。**动作词表与编码**：不变（237 个 key，3,081 维）。
 - **历史记录**：被陷阱困住或欠着 Missile Envy 的一方走到额外行动轮、或苏联头条 Defectors 而美方头条 Ops ≥ 2 时，此前录下的历史在此分叉。

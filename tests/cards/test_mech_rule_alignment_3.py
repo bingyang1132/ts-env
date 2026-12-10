@@ -4,7 +4,8 @@ The last three differences the second ten-thousand-game cross-check of the two e
 found (N20, N23, N11o). Each class is one ruling; where the rulebook, the FAQ or the
 printed Deluxe card settles the point, the docstring quotes it ("PD" = printed Deluxe
 card, "R" = rule); the rest are user rulings. Classes marked *pinned* hold behaviour that
-stays as it was (the DeepStruggle engine was changed to match).
+stays as it was (the copy of the DeepStruggle engine used for the cross-check was
+changed to match).
 """
 
 from __future__ import annotations
@@ -213,7 +214,8 @@ class TestPinnedFlowerPowerOnAWarMissileEnvyTakesForOperations:
     an event or Operations)". A USSR war card the US takes with Missile Envy is used for
     its Operations (PD #49): a US play of the war card for Operations, so the USSR gains
     2 VP, at once, as for any war card played for Operations (user ruling 2026-12-10;
-    ts-env already did this, the DeepStruggle engine was changed to match)."""
+    ts-env already did this; the copy of the DeepStruggle engine used for the
+    cross-check was changed to match)."""
 
     def test_action_round(self):
         t = Table(turn=6)

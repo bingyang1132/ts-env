@@ -1,11 +1,11 @@
 """Defectors (#103) and the optional cards #104-#110.
 
-Card text quoted from the official digital edition text (``PD``, the Deluxe card faces)
-as collected in ``scratchpad/rules/cards.md`` (``TS`` = twilightstrategy.com transcription
-from the same file); rule numbers are the Deluxe rulebook (``R``); ``FAQ`` is the
-designer-authorised FAQ v5 (2010); ``V:Bn`` points at an entry in ``verdicts.md``.
-Expectations follow those sources, not the current implementation. ``Table`` builds
-games with ``optional_cards=True``.
+Card text quoted from the printed GMT Deluxe Edition card faces (``PD``; ``TS`` = the
+twilightstrategy.com transcription); rule numbers are the Deluxe rulebook (``R``);
+``FAQ`` is the designer-authorised FAQ v5 (2010); ``V:Bn`` / ``V:On`` tags a ruling made
+for this engine where those sources are silent or ambiguous (summarised in
+``docs/known_gaps.md``). Expectations follow those sources, not the current
+implementation. ``Table`` builds games with ``optional_cards=True``.
 """
 
 from __future__ import annotations

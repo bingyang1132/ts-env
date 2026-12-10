@@ -1,9 +1,10 @@
 """Early War cards #4-#35 (scoring cards and the China Card have their own files).
 
-Card text quoted from the official digital edition text (``PD``, the Deluxe card faces)
-as collected in ``scratchpad/rules/cards.md``; rule numbers are the Deluxe rulebook
-(``R``); ``FAQ`` is the designer-authorised FAQ v5 (2010); ``V:Bn`` points at an entry
-in ``verdicts.md``. Expectations follow those sources, not the current implementation.
+Card text quoted from the printed GMT Deluxe Edition card faces (``PD``); rule numbers
+are the Deluxe rulebook (``R``); ``FAQ`` is the designer-authorised FAQ v5 (2010);
+``V:Bn`` / ``V:On`` tags a ruling made for this engine where those sources are silent or
+ambiguous (summarised in ``docs/known_gaps.md``). Expectations follow those sources, not
+the current implementation.
 """
 
 from __future__ import annotations

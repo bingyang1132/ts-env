@@ -1,5 +1,6 @@
-"""Extra card tests for rulings added in verdicts.md v2 (O1-O16, B12b ...), kept apart
-from the per-range files. Class names carry the card number like everywhere else."""
+"""Extra card tests for a second batch of rulings (``V:O1``-``V:O16``, ``V:B12b`` ...; see
+the per-range files for the tags), kept apart from the per-range files. Class names
+carry the card number like everywhere else."""
 
 from __future__ import annotations
 
