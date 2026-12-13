@@ -8,8 +8,8 @@ gap is useful, a silent approximation is not.
 The rules audit of 2026-11 (branch `rules-fix`) fixed every item it found; the fixes and
 the rule behind each are listed in the README's *Changes* section. Regression tests:
 `tests/test_engine_rules_fix.py` (named after the audit items, `test_b10_...`) and the
-card-by-card suite `tests/cards/` (every expectation quoted from the card text, rulebook
-or FAQ).
+card-by-card suite `tests/cards/` (every expectation cites the card's event, restated in
+our own words, or the rulebook or FAQ).
 
 The rule alignment of 2026-12-03 to 12-10 (branch `rules/ops-after-event`, merged into
 main as `1ff530e`) settled the points where the written sources allow two readings, by
@@ -29,7 +29,7 @@ same).
 | "may" on beneficial effects | Some "may" / "up to" effects that can never hurt the player have no decline option: NORAD's and Cambridge Five's influence, Chernobyl naming a region, an "as if N Ops" operations play. De-Stalinization, Pershing II, Puppet Governments (stop after any point; user ruling 2026-12-09), Wargames, The Reformer, Summit, Junta, Che, Ortega, Tear Down This Wall, SALT and Our Man in Tehran do offer the choice. | Card texts |
 | Forced choices | A decision with exactly one country and no pass is auto-resolved; card choices (`choose_card`) are always asked, even with one option. | Engine simplification |
 | `Game.clone()` | Replays the action history (live generator frames cannot be copied). Exact, O(game length). | Engine |
-| Turn Zero, promo cards | Extracted into `twilight/data/cards.json` but excluded from play. Optional cards 104-110 are off unless `Game(optional_cards=True)`. | - |
+| Turn Zero, promo cards | Not included in `twilight/data/cards.json` and not playable. Optional cards 104-110 are off unless `Game(optional_cards=True)`. | - |
 | Cards in play are not in `state.removed` | A starred card that stays on the table (NATO, Formosan Resolution, The Iron Lady...) lives in `state.effects` until its effect ends; `test_every_card_is_always_accounted_for` checks every card is somewhere. Red Scare/Purge and Latin American Death Squads are in `state.effects` and, at the same time, in the discard pile (or wherever they went from there). | Engine convention |
 
 ## Rulings the engine follows
@@ -203,7 +203,7 @@ be found (the Deluxe rule 7.4.3 cited by the FAQ is not in any available copy).
   Envy, or taken from the discard pile by Star Wars (a USSR war card included). A USSR
   war card Missile Envy takes is used for its operations: that is a US play of it for
   operations, scored when it is taken. Not on the space race, and not a war card whose
-  event is banned (Arab-Israeli War after Camp David Accords). *PD #59, FAQ #59; user
+  event is banned (Arab-Israeli War after Camp David Accords). *Card #59, FAQ #59; user
   rulings 2026-12-09 and, for Missile Envy's operations, 2026-12-10.*
 - **Olympic Games boycott** at DEFCON 2 loses for the sponsor (R 8.1.3 example).
 - **Both players holding a scoring card** at turn end: the US wins (FAQ 8.5).

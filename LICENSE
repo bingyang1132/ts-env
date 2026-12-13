@@ -22,14 +22,19 @@ SOFTWARE.
 
 ---
 
-NOTE ON GAME DATA / 游戏数据说明
+NOTE ON THE GAME / 关于游戏本身
 
-`twilight/data/*.json` and `docs/card_spec.md` are extracted from the Lua data files
-shipped with the Twilight Struggle video game. They contain the game's card rules text
-and board data, which remain the copyright of GMT Games and the original authors and are
-NOT covered by the MIT licence above. They are included solely to implement the rules
-engine for research purposes.
+Twilight Struggle, its card text, board and artwork are the copyright and trademarks of
+GMT Games and the game's designers. This project is not affiliated with or endorsed by
+GMT Games. This repository contains no card text and no artwork. `twilight/data/*.json`
+records the game facts the rules engine needs (country stability, battleground status,
+regions and adjacency; each card's number, name, operations value, side, war period and
+similar attributes), a one-line description of each event written for this project, and
+the project's own schematic board layout. The MIT licence above covers this repository's
+code and its own writing; it grants no rights in the game itself.
 
-上述 MIT 许可仅适用于本仓库的代码。`twilight/data/*.json` 与 `docs/card_spec.md` 提取自
-《冷战热斗》游戏自带的 Lua 数据文件，其中的卡牌规则文本与棋盘数据版权归 GMT Games 及原
-作者所有，不在 MIT 许可范围内，仅用于实现规则引擎与研究用途。
+《冷战热斗》（Twilight Struggle）及其卡牌文字、棋盘与美术的版权和商标归 GMT Games 及游戏
+设计者所有。本项目与 GMT Games 没有隶属关系，也未获其认可。本仓库不包含卡牌文字与美术。
+`twilight/data/*.json` 只记录规则引擎需要的游戏事实（国家稳定值、战场国、地区与邻接；每张卡
+的编号、名称、Ops、阵营、时代等属性）、本项目为每个事件自写的一句简述，以及本项目自己的示意
+棋盘布局。上面的 MIT 许可适用于本仓库的代码和自写内容，不授予与游戏本身相关的任何权利。

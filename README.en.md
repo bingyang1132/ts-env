@@ -6,12 +6,14 @@ A rules engine for *Twilight Struggle* (GMT Games, Deluxe edition) built to test
 train agents — reinforcement learning policies, language-model agents, and language
 models being post-trained on the game.
 
-The board and card database are **extracted from the shipped game's own Lua files**
-rather than transcribed by hand, so country stability values, battleground flags,
-adjacency and every card's statistics are authoritative.
+The board and card data (`twilight/data/*.json`) are a structured record of public game
+facts: country stability, battleground flags, regions and adjacency, and each card's
+number, operations value, side, war period and similar attributes. Every event also
+carries a one-line description written for this project; the cards' own text is not
+included. The facts have been checked item by item against an independent
+implementation; see "Game data and licence" at the end.
 
 ```
-python tools/extract_lua.py     # regenerate twilight/data/*.json from the game install
 python -m pytest tests -q       # 965 tests
 python tools/random_play.py --games 200
 python tools/demo_views.py      # see both agent views of one position
@@ -231,12 +233,12 @@ python tools/viz.py game.json                    # replay a recording
 python tools/viz.py --seed 7 --agents greedy safe_random
 ```
 
-One self-contained HTML file, no dependencies. The layout comes from the game's own
-`map_rect` coordinates, so all 84 countries sit roughly where they do on the physical
-board; they are coloured by controller, show both influence totals, and battlegrounds get
+One self-contained HTML file, no dependencies. The board is this project's own schematic
+layout: each of the 84 countries has a grid cell, grouped by region and placed roughly by
+geography (`board_cell` in `map.json`); countries are coloured by controller, show both influence totals, and battlegrounds get
 a gold outline. The side panel has the VP / DEFCON / turn / military-ops / space-race
 tracks, an "if scored now" preview per region, the cards in play, and **both players' full
-hands** with card text on hover. A slider scrubs the whole game (arrow keys and play/pause
+hands** with each event's description on hover. A slider scrubs the whole game (arrow keys and play/pause
 work too), and you can jump straight between annotated steps.
 
 Every frame is a full snapshot taken by replaying the action history — the same mechanism
@@ -283,8 +285,8 @@ its own and neutral events, so at DEFCON 2–3 this supposedly safe card lost it
 the spot, while `safe_random`, which only filters on DEFCON labels, dodged it. 248 tests and
 the random-play invariant checks did not catch it; a language-model agent that explains its
 moves did ("the event improves DEFCON to 4" — and the engine declared it the loser).
-`tests/test_defcon_cards.py` now checks every card's DEFCON direction against the game's
-own data.
+`tests/test_defcon_cards.py` now checks every event handler's DEFCON direction against
+the card data (`defcon_change`).
 
 One parsing note worth internalising if you write your own LLM loop: **action keys contain
 spaces** (`country:West Germany`). Splitting a model's reply on whitespace truncates the
@@ -312,8 +314,6 @@ twilight/
   baselines.py    random / safe-random / greedy agents and a tournament runner (`python -m twilight.baselines`)
   env.py          reset/step wrapper, reward modes
 tools/
-  extract_lua.py  regenerate the database from the game install
-  dump_card_spec.py   docs/card_spec.md: every card's text + internal effect names
   random_play.py  soak test with invariant checking
   demo_views.py   show both views side by side
   play.py         interactive terminal play: human, watch, record
@@ -323,7 +323,6 @@ examples/
   llm_agent.py    prompt loop, retry-on-illegal-output, key extraction
 tests/            965 tests (tests/cards: card-by-card suite)
 docs/
-  card_spec.md    generated: every card's rules text and internal effect names
   known_gaps.md   what is NOT faithfully implemented, and why
 ```
 
@@ -606,13 +605,38 @@ already counted down and are unchanged. New tests in `tests/test_realign_ops.py`
   `twilight/baselines.py`, so a pip install provides `from twilight.baselines import
   GreedyAgent`; `examples/baselines.py` stays as a re-export shim.
 
-## Data provenance and licence
+## Game data and licence
 
 The code is MIT licensed (see `LICENSE`).
 
-`twilight/data/*.json` and `docs/card_spec.md` are extracted from the Lua data files in a
-local retail installation of the game. They contain Twilight Struggle's card rules text
-and board data, which remain **copyright GMT Games and the original authors** and are not
-covered by this repository's MIT licence. They are included only to implement the rules
-engine, for research use. You are expected to own a copy of the game. To remove that data,
-delete both paths and regenerate with `tools/extract_lua.py` against your own install.
+**What the data is.** `twilight/data/map.json` and `twilight/data/cards.json` are a
+structured record of public game facts of *Twilight Struggle* (Deluxe edition) -- the
+information printed on the cards and in the rulebook: for the 84 countries, stability,
+battleground status, regions (including Eastern, Western and Southeast Asian
+sub-regions) and adjacency; for the 110 cards, number, name, operations value, side, war
+period, whether the event removes the card from the game (asterisk), scoring region,
+whether it may be headlined or held, and any fixed DEFCON change the event makes. Two
+fields are this project's own: `summary`, a one-line description of each event written
+for the text view and the tools, which is neither the card's wording nor a substitute
+for it (the engine and the card-by-card tests in `tests/cards/` define the rules); and
+`board_cell`, the schematic layout used by the visualiser, which does not reproduce the
+board art.
+
+**How far it has been checked.**
+
+| Check | Scope | Result |
+|---|---|---|
+| Item-by-item programmatic comparison with the card and map data of DeepStruggle, an independent Twilight Struggle implementation (MIT) | 110 cards: number, name (ignoring case and punctuation), operations value, side, war period, removal, scoring card or not; 84 countries: stability, battleground, regions, adjacency, plus both superpowers' neighbours; 1,108 items | 0 differences; adjacency is symmetric, 84 countries, 29 battlegrounds, 121 adjacencies |
+| Decision-by-decision differential test of the two engines (the same decisions replayed in both) | 10,000 games, about 2.5 million decision points | legal action sets agree at 99.94%, positions after resolution at 100.00%; every remaining difference was traced to a reading of the rules or a difference of representation and ruled on (one kept as a known difference by ruling), none to card or map data |
+| Card-by-card behaviour tests | all 110 cards, `tests/cards/` | expectations follow the Deluxe rulebook (rule numbers), FAQ v5 and the card events; where those are silent the project's rulings apply, listed in `docs/known_gaps.md` |
+
+The fields outside the comparison (may be headlined, may be held, resolves first in the
+headline, optional-card flag, fixed DEFCON change) have no independent data source to
+compare with and are covered only indirectly, by the card tests and the differential
+test. We have not checked the data against physical cards one by one.
+
+**Licence.** *Twilight Struggle*, its card text, board and artwork are the copyright and
+trademarks of GMT Games and the designers. This project is not affiliated with or
+endorsed by GMT Games. The repository contains no card text and no artwork; the MIT
+licence covers this repository's code and its own writing and grants no rights in the
+game itself.
