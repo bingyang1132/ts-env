@@ -21,7 +21,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from twilight.baselines import *  # noqa: E402,F403
 from twilight.baselines import (  # noqa: E402,F401
-    _DEFCON_DEGRADING,
     _DEFCON_LABEL,
     _defcon_in_label,
     main,

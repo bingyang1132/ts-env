@@ -252,8 +252,8 @@ def render(obs: Observation, *, include_log: bool = True) -> str:
             parts.append(
                 f"RESOLVING: {obs.playing_card} ({card.ops}op)"
             )
-            if card.event_text:
-                for line in card.event_text.split("\n"):
+            if card.summary:
+                for line in card.summary.split("\n"):
                     parts.append(f"    {line}")
         parts.append(f"DECISION ({obs.decision.type}): {obs.decision.prompt}")
         parts.append("Choose exactly one action key from this list:")

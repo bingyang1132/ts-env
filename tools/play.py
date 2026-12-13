@@ -81,7 +81,7 @@ def lookup_card(query: str) -> None:
         print(f"\n  #{card.number} {card.name} -- {card.ops}op, {side}")
         if card.remove_on_event:
             print("  removed from the game if played as an event")
-        for line in card.event_text.split("\n"):
+        for line in card.summary.split("\n"):
             print(f"    {line}")
 
 

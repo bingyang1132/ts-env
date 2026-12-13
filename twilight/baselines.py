@@ -79,19 +79,16 @@ def _defcon_in_label(label: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
-#: Effect-function names, from the game's own data, that push DEFCON downward.
-_DEFCON_DEGRADING = ("DegradeDEFCONLevel", "SetDEFCONLevel")
-
-
 def degrades_defcon(name: str) -> bool:
     """Whether playing *name* for its event can lower DEFCON.
 
-    Read straight out of the extracted effect specification rather than a hand-kept
-    list, so it stays correct if the database is regenerated. A crude substring scan is
+    Read from the card data: a fixed downward change (Duck and Cover, We Will Bury
+    You, Soviets Shoot Down KAL-007) or a DEFCON level set outright (Cuban Missile
+    Crisis). Events where the change is conditional or chosen are not counted, which is
     enough for a baseline agent.
     """
-    spec = repr(CARDS[name].effect_spec)
-    return any(fn in spec for fn in _DEFCON_DEGRADING)
+    card = CARDS[name]
+    return card.defcon_change < 0 or card.defcon_set is not None
 
 
 class SafeRandomAgent(RandomAgent):

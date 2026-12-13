@@ -3,8 +3,8 @@
 Nuclear Test Ban once degraded DEFCON instead of improving it. Nothing caught it because
 no test pinned the direction and random play rarely fires the event at DEFCON 2. The
 second test makes the whole class of mistake impossible to reintroduce: every handler
-whose card data names an ImproveDEFCON / DegradeDEFCON effect must call the matching
-engine method.
+whose card data records a fixed DEFCON improvement or degradation must call the
+matching engine method.
 """
 
 from __future__ import annotations
@@ -53,9 +53,8 @@ def test_nuclear_test_ban_at_defcon_2_is_safe():
 def test_defcon_direction_matches_card_data():
     mismatches = []
     for name, card in CARDS.items():
-        spec = repr(card.effect_spec)
-        improves = "ImproveDEFCON" in spec
-        degrades = "DegradeDEFCON" in spec
+        improves = card.defcon_change > 0
+        degrades = card.defcon_change < 0
         if not (improves or degrades):
             continue
         source = inspect.getsource(EVENTS[name])

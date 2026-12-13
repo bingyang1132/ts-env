@@ -109,12 +109,19 @@ def test_every_playable_country_has_a_board_rectangle():
         assert box["w"] > 0 and box["h"] > 0
 
 
-def test_board_boxes_do_not_all_collapse_to_one_spot():
-    """A coordinate mix-up would stack every country on top of each other."""
+def test_board_boxes_do_not_overlap():
+    """A coordinate mix-up would stack countries on top of each other."""
     layout = viz.country_layout()
-    xs = {box["x"] for box in layout}
-    ys = {box["y"] for box in layout}
-    assert len(xs) > 40 and len(ys) > 25
+    assert len({(box["x"], box["y"]) for box in layout}) == len(layout)
+    for i, a in enumerate(layout):
+        for b in layout[i + 1 :]:
+            apart = (
+                a["x"] + a["w"] <= b["x"]
+                or b["x"] + b["w"] <= a["x"]
+                or a["y"] + a["h"] <= b["y"]
+                or b["y"] + b["h"] <= a["y"]
+            )
+            assert apart, (a["name"], b["name"])
 
 
 # --------------------------------------------------------------------------- #

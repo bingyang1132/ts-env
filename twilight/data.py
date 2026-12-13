@@ -1,24 +1,23 @@
-"""Static game data, loaded once from the JSON extracted out of the game's Lua files.
+"""Static game data, loaded once from ``twilight/data/*.json``.
 
 Everything here is immutable and shared by all games in the process: the board
-topology, and the card definitions. Regenerate the JSON with
-``python tools/extract_lua.py`` if the game install is updated.
+topology, and the card definitions. The JSON is a structured record of public game
+facts -- each country's stability, battleground status, regions and neighbours, and
+each card's number, operations value, side, war period and the like -- together with
+a short description of every event written for this project. How it was checked is
+described in the README ("Game data").
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 
 from .enums import CardType, Region, Side, Stage
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
-
-#: Internal helper cards the game's own AI uses to stand in for a generic N-op card.
-#: They are not part of any physical deck.
-_AI_PROXY_PREFIXES = ("1 Op AI Proxy", "2 Op AI Proxy", "3 Op AI Proxy", "4 Op AI Proxy")
 
 #: The China Card is handled separately: it is never shuffled into the deck, it passes
 #: between players, and it cannot be a headline.
@@ -30,15 +29,15 @@ class Country:
     """A space on the board that influence can occupy."""
 
     name: str
-    index: int
     stability: int
     battleground: bool
     regions: tuple[Region, ...]
     adjacent: tuple[str, ...]
     #: True for the USA / USSR spaces themselves, which hold no influence.
     superpower: bool = False
-    #: Normalised ``(x1, y1, x2, y2)`` rectangle on the game's own board image, used by
-    #: the visualiser. ``None`` for the superpower spaces.
+    #: Normalised ``(x1, y1, x2, y2)`` rectangle in this project's own schematic board
+    #: layout (a grid cell per country), used by the visualiser. ``None`` for the
+    #: superpower spaces.
     map_rect: tuple[float, float, float, float] | None = None
 
     @property
@@ -71,10 +70,20 @@ class Card:
     #: Resolves before the other headline whatever the operations values (Defectors);
     #: the headline phase applies it only to a US headline (user ruling 2026-12-10).
     resolve_headline_first: bool
-    event_text: str
-    #: Verbatim effect-function names from the game's Lua, kept as the implementation
-    #: spec and used by the registry to flag cards with no handler.
-    effect_spec: dict = field(default_factory=dict, compare=False, repr=False)
+    #: A short description of the event, written for this project (not the card's own
+    #: wording). Shown to language-model agents and in the tools.
+    summary: str
+    #: Fixed DEFCON change the event makes, in levels (+ improves, - degrades), or 0.
+    #: Events where the change is conditional or chosen (Olympic Games, Summit, How I
+    #: Learned to Stop Worrying) have 0 here.
+    defcon_change: int = 0
+    #: DEFCON level the event sets outright (Cuban Missile Crisis), else ``None``.
+    defcon_set: int | None = None
+
+    @property
+    def event_text(self) -> str:
+        """Deprecated alias of :attr:`summary`, kept for existing callers."""
+        return self.summary
 
     @property
     def is_scoring(self) -> bool:
@@ -91,11 +100,31 @@ class Card:
 def _load_json(name: str) -> dict:
     path = DATA_DIR / name
     if not path.is_file():
-        raise FileNotFoundError(
-            f"{path} is missing -- run `python tools/extract_lua.py` to regenerate "
-            "the database from the game install."
-        )
+        raise FileNotFoundError(f"{path} is missing; it ships with the package.")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+#: Grid of the schematic board layout: columns x rows, and the share of each cell a
+#: country's box fills.
+_BOARD_GRID = (18, 11)
+_CELL_FILL = (0.86, 0.72)
+
+
+def _cell_rect(cell: list[int] | None) -> tuple[float, float, float, float] | None:
+    """Normalised rectangle of a ``[column, row]`` cell in the schematic layout."""
+    if cell is None:
+        return None
+    col, row = cell
+    cols, rows = _BOARD_GRID
+    w, h = 1 / cols, 1 / rows
+    pad_x, pad_y = w * (1 - _CELL_FILL[0]) / 2, h * (1 - _CELL_FILL[1]) / 2
+    x1, y1 = col * w + pad_x, row * h + pad_y
+    return (
+        round(x1, 4),
+        round(y1, 4),
+        round(x1 + w * _CELL_FILL[0], 4),
+        round(y1 + h * _CELL_FILL[1], 4),
+    )
 
 
 def _build_countries() -> tuple[dict[str, Country], tuple[str, ...]]:
@@ -103,20 +132,14 @@ def _build_countries() -> tuple[dict[str, Country], tuple[str, ...]]:
     countries: dict[str, Country] = {}
 
     for name, entry in raw.items():
-        # The Chinese Civil War space only exists in the Turn Zero variant.
-        if entry["chinese_civil_war"]:
-            continue
         countries[name] = Country(
             name=name,
-            index=entry["index"],
             stability=entry["stability"] or 0,
             battleground=entry["battleground"],
             regions=tuple(Region(r) for r in entry["regions"]),
-            adjacent=tuple(
-                a for a in entry["adjacent"] if not raw[a]["chinese_civil_war"]
-            ),
+            adjacent=tuple(entry["adjacent"]),
             superpower=entry["superpower"],
-            map_rect=tuple(entry["map_rect"]) if entry.get("map_rect") else None,
+            map_rect=_cell_rect(entry["board_cell"]),
         )
 
     # A stable, contiguous ordering for observation vectors: playable countries first
@@ -161,8 +184,6 @@ def _build_cards() -> dict[str, Card]:
     cards: dict[str, Card] = {}
 
     for name, entry in raw.items():
-        if entry["source"] != "base" or name in _AI_PROXY_PREFIXES:
-            continue
         side = None if entry["side"] == "Neutral" else Side.from_label(entry["side"])
         cards[name] = Card(
             name=name,
@@ -177,8 +198,9 @@ def _build_cards() -> dict[str, Card]:
             may_be_held=entry["may_be_held"],
             can_headline=entry["can_headline"],
             resolve_headline_first=entry["resolve_headline_first"],
-            event_text=entry["event_text"],
-            effect_spec=entry["effect_spec"],
+            summary=entry["summary"],
+            defcon_change=entry["defcon_change"] or 0,
+            defcon_set=entry["defcon_set"],
         )
     return cards
 

@@ -662,9 +662,9 @@ class Game:
                 yield from self._action_round(side)
                 if state.is_over:
                     return False
-                # NORAD: "at the conclusion of any Action Round in which the DEFCON
-                # marker moves to the '2' box" -- at any point in the round, even if it
-                # has moved off again since.
+                # NORAD triggers at the end of any action round in which DEFCON moved
+                # to 2 -- at any point in the round, even if it has moved off again
+                # since.
                 from .events.special import norad_end_of_action_round
 
                 yield from norad_end_of_action_round(self, state.defcon_moved_to_two)
@@ -680,8 +680,8 @@ class Game:
             side is Side.USA
             and state.effect_data("North Sea Oil", "extra_action_round_turn") == state.turn
         ):
-            # "US may play 8 cards this turn": eight in all, not one more than the
-            # Space Station already allows.
+            # North Sea Oil gives the US eight action rounds in all this turn, not one
+            # more than the Space Station already allows.
             rounds = max(rounds, spacerace.SPACE_STATION_ROUNDS)
         return rounds
 
@@ -943,9 +943,8 @@ class Game:
     def _offer_cuban_missile_crisis_cancel(self, side: Side) -> Iterator[Decision]:
         """Let the threatened player buy the crisis off.
 
-        "May be cancelled at any time if the USSR player removes two Influence from
-        Cuba or the US player removes 2 Influence from either West Germany or Turkey"
-        -- two from one country, not one from each (FAQ #40). Offered at the start of
+        The USSR lifts it by removing 2 influence from Cuba, the US by removing 2 from
+        West Germany or Turkey -- two from one country, not one from each (FAQ #40). Offered at the start of
         the threatened player's action round and again whenever they are about to be
         given a coup they might take, in either player's round (FAQ #40: "at any
         time"). Those are the only moments the choice can matter.
@@ -1215,7 +1214,7 @@ class Game:
         if len(options) == 1:
             return OpsUse(options[0].value)
 
-        context: dict[str, Any] = {"card": name, "ops": ops, "event_text": c.event_text}
+        context: dict[str, Any] = {"card": name, "ops": ops, "summary": c.summary}
         prompt = (
             f"How will you use {name}? ({c.ops} ops"
             + (f", effective {ops}" if ops != c.ops else "")
@@ -1259,7 +1258,7 @@ class Game:
                 {
                     "card": name,
                     "ops": ops,
-                    "event_text": c.event_text,
+                    "summary": c.summary,
                     "after_event": True,
                 },
             )
@@ -1483,9 +1482,9 @@ class Game:
     ) -> Iterator[Decision]:
         """Spend *ops* operations points as influence, a coup, or realignments.
 
-        *bonus_regions* (or the single *bonus_region*) implement "+1 Operations value
-        when all points are used in" a region: the China Card (Asia) and Vietnam Revolts
-        (Southeast Asia). The bonus cannot be folded into :meth:`effective_ops`, which
+        *bonus_regions* (or the single *bonus_region*) implement the +1 op a card earns
+        when every point is spent in one region: the China Card (Asia) and Vietnam
+        Revolts (Southeast Asia). The bonus cannot be folded into :meth:`effective_ops`, which
         runs before the player has chosen any target, so it is granted at the point
         where it becomes knowable and the extra point is confined to the same region.
         *raw_ops* is the value before the minimum of 1, which applies to the total
@@ -1589,7 +1588,7 @@ class Game:
         uses: Sequence[OpsUse] = (OpsUse.INFLUENCE, OpsUse.COUP, OpsUse.REALIGN),
         prompt: str = "",
     ) -> Iterator[Decision]:
-        """Events worded "conduct operations as if they played an *ops* Op card".
+        """Events that let *side* conduct operations as with an *ops*-op card.
 
         A normal operations play (see :meth:`operations`) at the event's value as
         modified for *side*. Vietnam Revolts' +1 applies to the USSR if every point goes

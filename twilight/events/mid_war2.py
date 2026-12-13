@@ -49,7 +49,7 @@ def _hand_label(name: str) -> str:
 
 
 def _operations_with_card(game, side: Side, ops: int, prompt: str):
-    """Grain Sales to Soviets: "use this card to conduct Operations normally"."""
+    """Grain Sales to Soviets: the US uses this card's own operations instead."""
     yield from game.operations(
         side, ops, prompt=prompt,
         bonus_regions=game._ops_bonus_regions("Grain Sales to Soviets", side),
@@ -238,7 +238,7 @@ def grain_sales_to_soviets(game, ctx):
             f"Grain Sales to Soviets: play {stolen}? Declining returns it to the "
             "USSR hand and you use Grain Sales for its operations instead.",
             card=stolen,
-            event_text=CARDS[stolen].event_text,
+            summary=CARDS[stolen].summary,
         )
         if keep:
             from .special import play_un_intervention_with, un_intervention_can_join
@@ -251,7 +251,7 @@ def grain_sales_to_soviets(game, ctx):
                     f"Play UN Intervention from your hand with {stolen}? Its event is "
                     "cancelled and you use its operations.",
                     card=stolen,
-                    event_text=CARDS[stolen].event_text,
+                    summary=CARDS[stolen].summary,
                 )
                 if with_un:
                     state.release(stolen)

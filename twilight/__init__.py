@@ -1,8 +1,9 @@
 """A Twilight Struggle environment for testing and training agents.
 
-The board topology and card database are extracted from the shipped game's own Lua
-files (see ``tools/extract_lua.py``), so country stability values, battleground flags,
-adjacency and card statistics are authoritative rather than hand-transcribed.
+The board topology and card database (``twilight/data/*.json``) are a structured record
+of the public game facts -- country stability, battleground flags, regions, adjacency
+and each card's statistics -- checked against an independent implementation; see the
+README ("Game data").
 
 Quick start::
 

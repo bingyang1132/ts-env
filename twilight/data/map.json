@@ -6,16 +6,11 @@
    "Pakistan"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 34,
-  "map_rect": [
-   0.665,
-   0.295,
-   0.718,
-   0.344
+  "board_cell": [
+   12,
+   4
   ],
   "name": "Afghanistan",
-  "region": "Asia",
   "regions": [
    "Asia"
   ],
@@ -30,16 +25,11 @@
    "France"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 49,
-  "map_rect": [
-   0.336,
-   0.326,
-   0.39,
-   0.376
+  "board_cell": [
+   5,
+   5
   ],
   "name": "Algeria",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -53,16 +43,11 @@
    "South Africa"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 58,
-  "map_rect": [
-   0.415,
-   0.704,
-   0.467,
-   0.755
+  "board_cell": [
+   5,
+   9
   ],
   "name": "Angola",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -76,16 +61,11 @@
    "Paraguay"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 81,
-  "map_rect": [
-   0.183,
-   0.886,
-   0.236,
-   0.936
+  "board_cell": [
+   2,
+   9
   ],
   "name": "Argentina",
-  "region": "South America",
   "regions": [
    "South America"
   ],
@@ -97,16 +77,11 @@
    "Malaysia"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 42,
-  "map_rect": [
-   0.929,
-   0.807,
-   0.982,
-   0.856
+  "board_cell": [
+   15,
+   8
   ],
   "name": "Australia",
-  "region": "Asia",
   "regions": [
    "Asia"
   ],
@@ -121,16 +96,11 @@
    "Italy"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 14,
-  "map_rect": [
-   0.405,
-   0.213,
-   0.459,
-   0.258
+  "board_cell": [
+   6,
+   3
   ],
   "name": "Austria",
-  "region": "Europe",
   "regions": [
    "Western Europe",
    "Eastern Europe",
@@ -145,16 +115,11 @@
    "West Germany"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 9,
-  "map_rect": [
-   0.343,
-   0.151,
-   0.397,
-   0.201
+  "board_cell": [
+   6,
+   1
   ],
   "name": "Benelux",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -168,16 +133,11 @@
    "Paraguay"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 84,
-  "map_rect": [
-   0.177,
-   0.697,
-   0.23,
-   0.748
+  "board_cell": [
+   2,
+   7
   ],
   "name": "Bolivia",
-  "region": "South America",
   "regions": [
    "South America"
   ],
@@ -191,16 +151,11 @@
    "Zimbabwe"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 60,
-  "map_rect": [
-   0.472,
-   0.783,
-   0.525,
-   0.832
+  "board_cell": [
+   6,
+   10
   ],
   "name": "Botswana",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -213,16 +168,11 @@
    "Venezuela"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 85,
-  "map_rect": [
-   0.275,
-   0.625,
-   0.329,
-   0.676
+  "board_cell": [
+   3,
+   6
   ],
   "name": "Brazil",
-  "region": "South America",
   "regions": [
    "South America"
   ],
@@ -235,16 +185,11 @@
    "Turkey"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 22,
-  "map_rect": [
-   0.543,
-   0.22,
-   0.596,
-   0.268
+  "board_cell": [
+   8,
+   4
   ],
   "name": "Bulgaria",
-  "region": "Eastern Europe",
   "regions": [
    "Eastern Europe",
    "Europe"
@@ -258,16 +203,11 @@
    "Laos/Cambodia"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 37,
-  "map_rect": [
-   0.768,
-   0.407,
-   0.821,
-   0.457
+  "board_cell": [
+   14,
+   5
   ],
   "name": "Burma",
-  "region": "Southeast Asia",
   "regions": [
    "Southeast Asia",
    "Asia"
@@ -281,16 +221,11 @@
    "Zaire"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 56,
-  "map_rect": [
-   0.408,
-   0.616,
-   0.462,
-   0.666
+  "board_cell": [
+   5,
+   8
   ],
   "name": "Cameroon",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -303,16 +238,11 @@
    "UK"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 3,
-  "map_rect": [
-   0.169,
-   0.098,
-   0.222,
-   0.15
+  "board_cell": [
+   4,
+   0
   ],
   "name": "Canada",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -326,39 +256,13 @@
    "Argentina"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 80,
-  "map_rect": [
-   0.163,
-   0.813,
-   0.216,
-   0.863
+  "board_cell": [
+   1,
+   8
   ],
   "name": "Chile",
-  "region": "South America",
   "regions": [
    "South America"
-  ],
-  "stability": 3,
-  "superpower": false
- },
- "Chinese Civil War": {
-  "adjacent": [
-   "USSR"
-  ],
-  "battleground": false,
-  "chinese_civil_war": true,
-  "index": 87,
-  "map_rect": [
-   0.805,
-   0.285,
-   0.883,
-   0.374
-  ],
-  "name": "Chinese Civil War",
-  "region": "Asia",
-  "regions": [
-   "Asia"
   ],
   "stability": 3,
   "superpower": false
@@ -370,16 +274,11 @@
    "Venezuela"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 77,
-  "map_rect": [
-   0.158,
-   0.558,
-   0.211,
-   0.607
+  "board_cell": [
+   2,
+   5
   ],
   "name": "Colombia",
-  "region": "South America",
   "regions": [
    "South America"
   ],
@@ -393,16 +292,11 @@
    "Panama"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 71,
-  "map_rect": [
-   0.059,
-   0.511,
-   0.111,
-   0.559
+  "board_cell": [
+   1,
+   3
   ],
   "name": "Costa Rica",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -416,16 +310,11 @@
    "USA"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 74,
-  "map_rect": [
-   0.11,
-   0.368,
-   0.163,
-   0.417
+  "board_cell": [
+   2,
+   1
   ],
   "name": "Cuba",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -439,16 +328,11 @@
    "Hungary"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 18,
-  "map_rect": [
-   0.473,
-   0.166,
-   0.525,
-   0.215
+  "board_cell": [
+   7,
+   3
   ],
   "name": "Czechoslovakia",
-  "region": "Eastern Europe",
   "regions": [
    "Eastern Europe",
    "Europe"
@@ -462,16 +346,11 @@
    "West Germany"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 8,
-  "map_rect": [
-   0.368,
-   0.095,
-   0.42,
-   0.146
+  "board_cell": [
+   7,
+   1
   ],
   "name": "Denmark",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -484,16 +363,11 @@
    "Haiti"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 76,
-  "map_rect": [
-   0.202,
-   0.426,
-   0.255,
-   0.477
+  "board_cell": [
+   3,
+   2
   ],
   "name": "Dominican Republic",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -508,16 +382,11 @@
    "Poland"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 16,
-  "map_rect": [
-   0.427,
-   0.097,
-   0.48,
-   0.148
+  "board_cell": [
+   7,
+   2
   ],
   "name": "East Germany",
-  "region": "Eastern Europe",
   "regions": [
    "Eastern Europe",
    "Europe"
@@ -531,16 +400,11 @@
    "Peru"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 78,
-  "map_rect": [
-   0.089,
-   0.574,
-   0.141,
-   0.623
+  "board_cell": [
+   1,
+   6
   ],
   "name": "Ecuador",
-  "region": "South America",
   "regions": [
    "South America"
   ],
@@ -554,16 +418,11 @@
    "Sudan"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 25,
-  "map_rect": [
-   0.49,
-   0.444,
-   0.543,
-   0.495
+  "board_cell": [
+   7,
+   6
   ],
   "name": "Egypt",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -576,16 +435,11 @@
    "Honduras"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 69,
-  "map_rect": [
-   0.019,
-   0.443,
-   0.073,
-   0.492
+  "board_cell": [
+   0,
+   3
   ],
   "name": "El Salvador",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -598,16 +452,11 @@
    "Sudan"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 65,
-  "map_rect": [
-   0.538,
-   0.561,
-   0.592,
-   0.612
+  "board_cell": [
+   8,
+   7
   ],
   "name": "Ethiopia",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -620,16 +469,11 @@
    "USSR"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 7,
-  "map_rect": [
-   0.491,
-   0.038,
-   0.544,
-   0.087
+  "board_cell": [
+   8,
+   0
   ],
   "name": "Finland",
-  "region": "Europe",
   "regions": [
    "Western Europe",
    "Eastern Europe",
@@ -647,16 +491,11 @@
    "Algeria"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 10,
-  "map_rect": [
-   0.347,
-   0.206,
-   0.401,
-   0.255
+  "board_cell": [
+   5,
+   2
   ],
   "name": "France",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -672,16 +511,11 @@
    "Turkey"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 13,
-  "map_rect": [
-   0.466,
-   0.331,
-   0.52,
-   0.38
+  "board_cell": [
+   6,
+   4
   ],
   "name": "Greece",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -696,16 +530,11 @@
    "Honduras"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 68,
-  "map_rect": [
-   0.046,
-   0.384,
-   0.099,
-   0.433
+  "board_cell": [
+   0,
+   2
   ],
   "name": "Guatemala",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -718,16 +547,11 @@
    "Saudi Arabia"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 32,
-  "map_rect": [
-   0.618,
-   0.44,
-   0.671,
-   0.489
+  "board_cell": [
+   11,
+   6
   ],
   "name": "Gulf States",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -740,16 +564,11 @@
    "Dominican Republic"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 75,
-  "map_rect": [
-   0.191,
-   0.36,
-   0.244,
-   0.409
+  "board_cell": [
+   3,
+   1
   ],
   "name": "Haiti",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -764,16 +583,11 @@
    "Nicaragua"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 70,
-  "map_rect": [
-   0.078,
-   0.441,
-   0.131,
-   0.489
+  "board_cell": [
+   1,
+   2
   ],
   "name": "Honduras",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -788,16 +602,11 @@
    "Yugoslavia"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 19,
-  "map_rect": [
-   0.463,
-   0.22,
-   0.516,
-   0.268
+  "board_cell": [
+   8,
+   3
   ],
   "name": "Hungary",
-  "region": "Eastern Europe",
   "regions": [
    "Eastern Europe",
    "Europe"
@@ -811,16 +620,11 @@
    "Burma"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 36,
-  "map_rect": [
-   0.723,
-   0.497,
-   0.775,
-   0.546
+  "board_cell": [
+   13,
+   5
   ],
   "name": "India",
-  "region": "Asia",
   "regions": [
    "Asia"
   ],
@@ -833,16 +637,11 @@
    "Philippines"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 43,
-  "map_rect": [
-   0.917,
-   0.664,
-   0.97,
-   0.713
+  "board_cell": [
+   16,
+   7
   ],
   "name": "Indonesia",
-  "region": "Southeast Asia",
   "regions": [
    "Southeast Asia",
    "Asia"
@@ -857,16 +656,11 @@
    "Pakistan"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 30,
-  "map_rect": [
-   0.646,
-   0.374,
-   0.699,
-   0.423
+  "board_cell": [
+   11,
+   5
   ],
   "name": "Iran",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -881,16 +675,11 @@
    "Iran"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 29,
-  "map_rect": [
-   0.584,
-   0.384,
-   0.637,
-   0.433
+  "board_cell": [
+   10,
+   5
   ],
   "name": "Iraq",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -905,16 +694,11 @@
    "Egypt"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 26,
-  "map_rect": [
-   0.507,
-   0.384,
-   0.56,
-   0.433
+  "board_cell": [
+   8,
+   6
   ],
   "name": "Israel",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -930,16 +714,11 @@
    "Greece"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 12,
-  "map_rect": [
-   0.401,
-   0.266,
-   0.455,
-   0.316
+  "board_cell": [
+   5,
+   3
   ],
   "name": "Italy",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -953,16 +732,11 @@
    "Nigeria"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 53,
-  "map_rect": [
-   0.319,
-   0.534,
-   0.372,
-   0.584
+  "board_cell": [
+   4,
+   7
   ],
   "name": "Ivory Coast",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -977,16 +751,11 @@
    "USA"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 45,
-  "map_rect": [
-   0.931,
-   0.345,
-   0.984,
-   0.395
+  "board_cell": [
+   16,
+   3
   ],
   "name": "Japan",
-  "region": "Asia",
   "regions": [
    "Asia"
   ],
@@ -1001,16 +770,11 @@
    "Saudi Arabia"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 31,
-  "map_rect": [
-   0.555,
-   0.439,
-   0.609,
-   0.488
+  "board_cell": [
+   9,
+   6
   ],
   "name": "Jordan",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -1023,16 +787,11 @@
    "Somalia"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 63,
-  "map_rect": [
-   0.519,
-   0.653,
-   0.572,
-   0.704
+  "board_cell": [
+   8,
+   8
   ],
   "name": "Kenya",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1046,16 +805,11 @@
    "Vietnam"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 38,
-  "map_rect": [
-   0.849,
-   0.45,
-   0.902,
-   0.499
+  "board_cell": [
+   15,
+   5
   ],
   "name": "Laos/Cambodia",
-  "region": "Southeast Asia",
   "regions": [
    "Southeast Asia",
    "Asia"
@@ -1070,16 +824,11 @@
    "Jordan"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 27,
-  "map_rect": [
-   0.533,
-   0.33,
-   0.586,
-   0.38
+  "board_cell": [
+   8,
+   5
   ],
   "name": "Lebanon",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -1092,16 +841,11 @@
    "Egypt"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 24,
-  "map_rect": [
-   0.429,
-   0.404,
-   0.482,
-   0.455
+  "board_cell": [
+   6,
+   6
   ],
   "name": "Libya",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -1115,16 +859,11 @@
    "Australia"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 41,
-  "map_rect": [
-   0.821,
-   0.621,
-   0.875,
-   0.67
+  "board_cell": [
+   15,
+   7
   ],
   "name": "Malaysia",
-  "region": "Southeast Asia",
   "regions": [
    "Southeast Asia",
    "Asia"
@@ -1138,16 +877,11 @@
    "USA"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 67,
-  "map_rect": [
-   0.019,
-   0.325,
-   0.073,
-   0.374
+  "board_cell": [
+   0,
+   1
   ],
   "name": "Mexico",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -1161,16 +895,11 @@
    "Spain/Portugal"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 50,
-  "map_rect": [
-   0.297,
-   0.385,
-   0.35,
-   0.436
+  "board_cell": [
+   4,
+   5
   ],
   "name": "Morocco",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1184,16 +913,11 @@
    "Cuba"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 73,
-  "map_rect": [
-   0.138,
-   0.427,
-   0.191,
-   0.477
+  "board_cell": [
+   2,
+   2
   ],
   "name": "Nicaragua",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -1207,16 +931,11 @@
    "Cameroon"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 55,
-  "map_rect": [
-   0.4,
-   0.536,
-   0.453,
-   0.586
+  "board_cell": [
+   5,
+   7
   ],
   "name": "Nigeria",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1229,16 +948,11 @@
    "USSR"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 48,
-  "map_rect": [
-   0.894,
-   0.219,
-   0.947,
-   0.269
+  "board_cell": [
+   14,
+   1
   ],
   "name": "North Korea",
-  "region": "Asia",
   "regions": [
    "Asia"
   ],
@@ -1251,16 +965,11 @@
    "Sweden"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 5,
-  "map_rect": [
-   0.368,
-   0.035,
-   0.421,
-   0.086
+  "board_cell": [
+   6,
+   0
   ],
   "name": "Norway",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -1275,16 +984,11 @@
    "India"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 35,
-  "map_rect": [
-   0.683,
-   0.429,
-   0.737,
-   0.478
+  "board_cell": [
+   12,
+   5
   ],
   "name": "Pakistan",
-  "region": "Asia",
   "regions": [
    "Asia"
   ],
@@ -1297,16 +1001,11 @@
    "Colombia"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 72,
-  "map_rect": [
-   0.138,
-   0.492,
-   0.191,
-   0.543
+  "board_cell": [
+   2,
+   3
   ],
   "name": "Panama",
-  "region": "Central America",
   "regions": [
    "Central America"
   ],
@@ -1320,16 +1019,11 @@
    "Bolivia"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 83,
-  "map_rect": [
-   0.213,
-   0.755,
-   0.266,
-   0.805
+  "board_cell": [
+   2,
+   8
   ],
   "name": "Paraguay",
-  "region": "South America",
   "regions": [
    "South America"
   ],
@@ -1343,16 +1037,11 @@
    "Chile"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 79,
-  "map_rect": [
-   0.122,
-   0.641,
-   0.175,
-   0.691
+  "board_cell": [
+   1,
+   7
   ],
   "name": "Peru",
-  "region": "South America",
   "regions": [
    "South America"
   ],
@@ -1365,16 +1054,11 @@
    "Japan"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 44,
-  "map_rect": [
-   0.926,
-   0.543,
-   0.98,
-   0.593
+  "board_cell": [
+   17,
+   5
   ],
   "name": "Philippines",
-  "region": "Southeast Asia",
   "regions": [
    "Southeast Asia",
    "Asia"
@@ -1389,16 +1073,11 @@
    "USSR"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 17,
-  "map_rect": [
-   0.485,
-   0.111,
-   0.538,
-   0.158
+  "board_cell": [
+   8,
+   2
   ],
   "name": "Poland",
-  "region": "Eastern Europe",
   "regions": [
    "Eastern Europe",
    "Europe"
@@ -1414,16 +1093,11 @@
    "USSR"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 21,
-  "map_rect": [
-   0.534,
-   0.166,
-   0.585,
-   0.215
+  "board_cell": [
+   9,
+   3
   ],
   "name": "Romania",
-  "region": "Eastern Europe",
   "regions": [
    "Eastern Europe",
    "Europe"
@@ -1437,16 +1111,11 @@
    "Kenya"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 62,
-  "map_rect": [
-   0.542,
-   0.72,
-   0.596,
-   0.77
+  "board_cell": [
+   7,
+   9
   ],
   "name": "SE African States",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1459,16 +1128,11 @@
    "Nigeria"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 54,
-  "map_rect": [
-   0.37,
-   0.463,
-   0.423,
-   0.513
+  "board_cell": [
+   5,
+   6
   ],
   "name": "Saharan States",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1482,16 +1146,11 @@
    "Gulf States"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 33,
-  "map_rect": [
-   0.581,
-   0.499,
-   0.635,
-   0.549
+  "board_cell": [
+   10,
+   6
   ],
   "name": "Saudi Arabia",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -1504,16 +1163,11 @@
    "Ethiopia"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 64,
-  "map_rect": [
-   0.581,
-   0.617,
-   0.634,
-   0.668
+  "board_cell": [
+   9,
+   7
   ],
   "name": "Somalia",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1526,16 +1180,11 @@
    "Botswana"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 59,
-  "map_rect": [
-   0.47,
-   0.874,
-   0.525,
-   0.923
+  "board_cell": [
+   5,
+   10
   ],
   "name": "South Africa",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1549,16 +1198,11 @@
    "North Korea"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 47,
-  "map_rect": [
-   0.896,
-   0.284,
-   0.949,
-   0.333
+  "board_cell": [
+   15,
+   2
   ],
   "name": "South Korea",
-  "region": "Asia",
   "regions": [
    "Asia"
   ],
@@ -1572,16 +1216,11 @@
    "Morocco"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 11,
-  "map_rect": [
-   0.331,
-   0.266,
-   0.384,
-   0.316
+  "board_cell": [
+   4,
+   3
   ],
   "name": "Spain/Portugal",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -1595,16 +1234,11 @@
    "Egypt"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 66,
-  "map_rect": [
-   0.491,
-   0.504,
-   0.545,
-   0.554
+  "board_cell": [
+   7,
+   7
   ],
   "name": "Sudan",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1618,16 +1252,11 @@
    "Denmark"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 6,
-  "map_rect": [
-   0.431,
-   0.042,
-   0.484,
-   0.091
+  "board_cell": [
+   7,
+   0
   ],
   "name": "Sweden",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -1642,16 +1271,11 @@
    "Turkey"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 28,
-  "map_rect": [
-   0.604,
-   0.316,
-   0.658,
-   0.366
+  "board_cell": [
+   9,
+   5
   ],
   "name": "Syria",
-  "region": "Middle East",
   "regions": [
    "Middle East"
   ],
@@ -1664,16 +1288,11 @@
    "South Korea"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 46,
-  "map_rect": [
-   0.91,
-   0.41,
-   0.964,
-   0.46
+  "board_cell": [
+   15,
+   3
   ],
   "name": "Taiwan",
-  "region": "Asia",
   "regions": [
    "Asia"
   ],
@@ -1687,16 +1306,11 @@
    "Malaysia"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 39,
-  "map_rect": [
-   0.788,
-   0.496,
-   0.841,
-   0.545
+  "board_cell": [
+   15,
+   6
   ],
   "name": "Thailand",
-  "region": "Southeast Asia",
   "regions": [
    "Southeast Asia",
    "Asia"
@@ -1710,16 +1324,11 @@
    "Libya"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 51,
-  "map_rect": [
-   0.402,
-   0.334,
-   0.455,
-   0.385
+  "board_cell": [
+   6,
+   5
   ],
   "name": "Tunisia",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1734,16 +1343,11 @@
    "Syria"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 23,
-  "map_rect": [
-   0.548,
-   0.277,
-   0.601,
-   0.327
+  "board_cell": [
+   9,
+   4
   ],
   "name": "Turkey",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -1759,16 +1363,11 @@
    "France"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 4,
-  "map_rect": [
-   0.305,
-   0.085,
-   0.358,
-   0.137
+  "board_cell": [
+   5,
+   1
   ],
   "name": "UK",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -1784,11 +1383,8 @@
    "Canada"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 2,
-  "map_rect": null,
+  "board_cell": null,
   "name": "USA",
-  "region": null,
   "regions": [],
   "stability": null,
   "superpower": true
@@ -1799,15 +1395,11 @@
    "Poland",
    "Romania",
    "Afghanistan",
-   "North Korea",
-   "Chinese Civil War"
+   "North Korea"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 1,
-  "map_rect": null,
+  "board_cell": null,
   "name": "USSR",
-  "region": null,
   "regions": [],
   "stability": null,
   "superpower": true
@@ -1819,16 +1411,11 @@
    "Brazil"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 82,
-  "map_rect": [
-   0.233,
-   0.834,
-   0.287,
-   0.883
+  "board_cell": [
+   3,
+   8
   ],
   "name": "Uruguay",
-  "region": "South America",
   "regions": [
    "South America"
   ],
@@ -1841,16 +1428,11 @@
    "Brazil"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 86,
-  "map_rect": [
-   0.204,
-   0.49,
-   0.258,
-   0.54
+  "board_cell": [
+   3,
+   5
   ],
   "name": "Venezuela",
-  "region": "South America",
   "regions": [
    "South America"
   ],
@@ -1863,16 +1445,11 @@
    "Thailand"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 40,
-  "map_rect": [
-   0.855,
-   0.521,
-   0.907,
-   0.57
+  "board_cell": [
+   16,
+   5
   ],
   "name": "Vietnam",
-  "region": "Southeast Asia",
   "regions": [
    "Southeast Asia",
    "Asia"
@@ -1886,16 +1463,11 @@
    "Ivory Coast"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 52,
-  "map_rect": [
-   0.299,
-   0.46,
-   0.352,
-   0.51
+  "board_cell": [
+   4,
+   6
   ],
   "name": "West African States",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1911,16 +1483,11 @@
    "Austria"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 15,
-  "map_rect": [
-   0.403,
-   0.154,
-   0.457,
-   0.204
+  "board_cell": [
+   6,
+   2
   ],
   "name": "West Germany",
-  "region": "Western Europe",
   "regions": [
    "Western Europe",
    "Europe"
@@ -1936,16 +1503,11 @@
    "Romania"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 20,
-  "map_rect": [
-   0.461,
-   0.272,
-   0.515,
-   0.321
+  "board_cell": [
+   7,
+   4
   ],
   "name": "Yugoslavia",
-  "region": "Eastern Europe",
   "regions": [
    "Eastern Europe",
    "Europe"
@@ -1960,16 +1522,11 @@
    "Zimbabwe"
   ],
   "battleground": true,
-  "chinese_civil_war": false,
-  "index": 57,
-  "map_rect": [
-   0.472,
-   0.598,
-   0.525,
-   0.648
+  "board_cell": [
+   6,
+   8
   ],
   "name": "Zaire",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],
@@ -1983,16 +1540,11 @@
    "SE African States"
   ],
   "battleground": false,
-  "chinese_civil_war": false,
-  "index": 61,
-  "map_rect": [
-   0.477,
-   0.717,
-   0.53,
-   0.767
+  "board_cell": [
+   6,
+   9
   ],
   "name": "Zimbabwe",
-  "region": "Africa",
   "regions": [
    "Africa"
   ],

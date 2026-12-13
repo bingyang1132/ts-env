@@ -4,9 +4,9 @@
     python tools/viz.py game.json            # a recording from tools/play.py --record
     python tools/viz.py --seed 7 --agents greedy safe_random --open
 
-Writes one HTML file with no external dependencies: the board layout comes from the
-game's own ``map_rect`` coordinates, so countries sit roughly where they do on the
-physical board. A slider steps through every decision in the game, showing influence,
+Writes one HTML file with no external dependencies: the board is this project's own
+schematic layout (a grid cell per country, grouped by region and placed roughly by
+geography; see ``board_cell`` in ``twilight/data/map.json``). A slider steps through every decision in the game, showing influence,
 control, the tracks, and what just happened.
 
 Every frame is a full snapshot taken by replaying the recorded action history, which is
@@ -252,14 +252,14 @@ def card_reference() -> dict:
             "side": c.side.label if c.side is not None else "Neutral",
             "scoring": c.is_scoring,
             "star": c.remove_on_event,
-            "text": c.event_text,
+            "text": c.summary,
         }
         for name, c in CARDS.items()
     }
 
 
 def country_layout() -> list[dict]:
-    """Board boxes, scaled from the game's normalised coordinates."""
+    """Board boxes, scaled from the schematic layout's normalised coordinates."""
     boxes = []
     for name in COUNTRY_ORDER:
         c = COUNTRIES[name]
