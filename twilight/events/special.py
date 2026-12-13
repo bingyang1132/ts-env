@@ -92,7 +92,7 @@ def all_points_in_asia(names: Iterable[str]) -> bool:
 
 
 def china_card_ops_bonus(card_name: str, touched: Iterable[str]) -> int:
-    """The China Card's "+1 Operations value when all points are in Asia", as a pure
+    """The China Card's +1 op when every point is spent in Asia, as a pure
     function of the countries *touched*. The engine applies it through
     ``Game.conduct_operations(bonus_regions=...)``; this helper is not on that path.
     """
@@ -153,7 +153,7 @@ def olympic_games(game, ctx):
     game.degrade_defcon(1, sponsor)
     if state.is_over:
         return
-    # "as if they played a 4 Ops card": a normal operations play at the modified value.
+    # Operations as with a 4-op card: a normal operations play at the modified value.
     yield from game.free_operations(
         sponsor, 4, prompt="Olympic Games: conduct operations as if a 4 Op card"
     )

@@ -92,8 +92,8 @@ class TestHeadlineOrder:
 
 class TestDefectors:
     def test_cancels_ussr_headline_even_with_higher_ops(self):
-        """PD #103: "Play in Headline Phase to cancel USSR Headline event, including
-        Scoring Card. Cancelled card returns to the Discard Pile." FAQ #103: cancelled
+        """Card #103: a US headline of Defectors cancels the USSR headline, a scoring
+        card included, and the cancelled card is discarded. FAQ #103: cancelled
         even if the USSR headline has the higher ops."""
         t = Table(turn=2)
         t.inf(usa={"Cuba": 1})
@@ -108,7 +108,7 @@ class TestDefectors:
         assert t.in_cycle("Defectors"), "Defectors is not starred (errata)"
 
     def test_cancels_a_scoring_card(self):
-        """PD #103 "including Scoring Card"."""
+        """Card #103: a scoring card headline is cancelled too."""
         t = Table(turn=2)
         t.inf(ussr={"Iraq": 3})
         t.hand(USSR, "Middle East Scoring", "Nasser")

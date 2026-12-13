@@ -1,6 +1,7 @@
 """Extra card tests for a second batch of rulings (``V:O1``-``V:O16``, ``V:B12b`` ...; see
 the per-range files for the tags), kept apart from the per-range files. Class names
-carry the card number like everywhere else."""
+carry the card number like everywhere else. ``Card #n`` restates the event of card number
+n in our own words; the cards' own wording is not reproduced."""
 
 from __future__ import annotations
 
@@ -40,7 +41,7 @@ class TestC006ChinaCardNeverCompelled:
 
 class TestC035FormosanDoesNotAffectSummit:
     def test_taiwan_is_not_a_battleground_for_summit(self):
-        """PD #35 / C1: "Taiwan is not a battleground country for any other game purpose"
+        """Card #35 / C1: outside scoring, Taiwan stays a non-battleground
         (V:B2 item 5 / checklist: Formosan only affects scoring). The US controls Japan,
         Taiwan and Australia; with Taiwan as a non-BG it has 1 BG + 2 non-BG ->
         domination; with Taiwan counted as a BG it would still dominate, so use a case
@@ -134,8 +135,8 @@ class TestPlacementSnapshotAtRoundStart:
 
 class TestC086NorthSeaOilWithSpaceStation:
     def test_still_eight_rounds(self):
-        """V:B7: "若美方本来已有 8 个 AR（Space Station），不再增加" -- PD #86 "US may play 8
-        cards this turn". US at box 8 and North Sea Oil headlined: 8 action rounds, not
+        """V:B7: "若美方本来已有 8 个 AR（Space Station），不再增加" -- Card #86 gives the US
+        eight action rounds this turn. US at box 8 and North Sea Oil headlined: 8 action rounds, not
         9. The US starts with 10 cards: 1 headline + 8 rounds leaves 1."""
         t = Table(turn=8, china_face_up=False)
         t.s.space_race = [0, 8]
@@ -164,7 +165,7 @@ class TestC086NorthSeaOilWithSpaceStation:
 
 class TestC100WargamesMay:
     def test_triggered_wargames_asks_whether_to_end(self):
-        """PD #100 "you *may* immediately end the game"; FAQ #100: "The word 'may' is
+        """Card #100: ending the game is optional ("may"); FAQ #100: "The word 'may' is
         meant to communicate options not requirements" (V:O12). Received through Missile
         Envy (neutral event, occurs immediately) at DEFCON 2, the USSR must be asked."""
         t = Table(turn=8, defcon=2)
@@ -175,7 +176,7 @@ class TestC100WargamesMay:
 
 
 class TestC050WeWillBuryYouChains:
-    """PD #50: "USSR gains 3 VP prior to any US VP award"; FAQ #50: the VP are earned
+    """Card #50: the USSR's 3 VP come before any VP the US earns; FAQ #50: the VP are earned
     "the moment the US does not play UN Intervention", and the US "could pull UN
     Intervention with Missile Envy, Star Wars or Grain Sales". Inside such a chain the
     3 VP are scored as soon as the chain commits to anything other than a UN

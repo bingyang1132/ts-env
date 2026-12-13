@@ -1,9 +1,11 @@
 """The seven scoring cards (#1 #2 #3 #37 #38 #79 #81) and The China Card (#6).
 
-Values are the printed scoring cards (PD event_text, e.g. #1 "Presence: 3 / Domination: 7
-/ Control: 9 / +1 per controlled Battleground Country in Region / +1 per Country
-controlled that is adjacent to enemy superpower") and R 10.1. Each test builds a region
-with a known answer and plays the card in an action round.
+Values are the presence / domination / control values printed on each scoring card,
+e.g. #1 Asia: 3 / 7 / 9, plus 1 VP per controlled battleground and, on the Asia, Europe
+and Central America cards, 1 VP per controlled country adjacent to the enemy
+superpower; scoring itself follows R 10.1. ``Card #n`` restates card number n in our own
+words; the cards' own wording is not reproduced. Each test builds a region with a known
+answer and plays the card in an action round.
 """
 
 from __future__ import annotations
@@ -29,9 +31,8 @@ def score(card: str, *, ussr=None, usa=None, vp: int = 0, turn: int = 5) -> Tabl
 
 class TestC001AsiaScoring:
     def test_presence_domination_and_bonuses(self):
-        """PD #1: "Presence: 3 / Domination: 7 / Control: 9 / +1 per controlled
-        Battleground Country in Region / +1 per Country controlled that is adjacent to
-        enemy superpower". USSR controls North Korea, India (BGs) and Burma (non-BG,
+        """Card #1: presence 3, domination 7, control 9; +1 per controlled battleground
+        and +1 per controlled country next to the enemy superpower. USSR controls North Korea, India (BGs) and Burma (non-BG,
         SE Asia counts as Asia, R 10.3.2) -> domination 7 + 2 BG = 9. US controls Japan
         (BG, adjacent to the USSR? no -- Japan is adjacent to the USA, so no bonus for
         the US) -> presence 3 + 1 = 4. Net USSR +5."""
@@ -44,14 +45,14 @@ class TestC001AsiaScoring:
         assert t.in_cycle("Asia Scoring"), "not starred (R 7.2)"
 
     def test_adjacency_bonus(self):
-        """PD #1 "+1 per Country controlled that is adjacent to enemy superpower": the
+        """Card #1, the bonus for controlled countries next to the enemy superpower: the
         US controlling North Korea (BG) and Afghanistan (non-BG), both adjacent to the
         USSR, dominates: 7 + 1 BG + 2 adjacency = 10."""
         t = score("Asia Scoring", usa={"North Korea": 3, "Afghanistan": 2})
         assert t.s.vp == -10
 
     def test_control(self):
-        """PD #1 Control 9 (R 10.1.1: all battlegrounds and more countries). The US
+        """Card #1 Control 9 (R 10.1.1: all battlegrounds and more countries). The US
         controls all six Asian battlegrounds: 9 + 6 + 1 (North Korea adjacent to the
         USSR) = 16."""
         bgs = {"Japan": 4, "India": 3, "North Korea": 3, "South Korea": 3, "Pakistan": 2, "Thailand": 2}
@@ -73,9 +74,9 @@ class TestC001AsiaScoring:
 
 class TestC002EuropeScoring:
     def test_domination_and_adjacency(self):
-        """PD #2: "Presence: 3 / Domination: 7 / Control: VICTORY / +1 per controlled
-        Battleground Country / +1 per Country controlled that is adjacent to enemy
-        superpower". US dominates: West Germany, France (BG) + Finland (adjacent to
+        """Card #2: presence 3, domination 7, control wins the game; +1 per controlled
+        battleground and +1 per controlled country next to the enemy superpower. US
+        dominates: West Germany, France (BG) + Finland (adjacent to
         USSR, non-BG) -> 7 + 2 + 1 = 10; USSR presence Poland (BG): 3 + 1 = 4. Net US 6."""
         t = score(
             "Europe Scoring",
@@ -103,8 +104,8 @@ class TestC002EuropeScoring:
 
 class TestC003MiddleEastScoring:
     def test_domination_vs_presence(self):
-        """PD #3: "Presence: 3 / Domination: 5 / Control: 7 / +1 per controlled
-        Battleground Country in Region" (no adjacency clause). USSR: Iraq, Libya (BG),
+        """Card #3: presence 3, domination 5, control 7; +1 per controlled battleground
+        (no adjacency bonus). USSR: Iraq, Libya (BG),
         Syria -> 5 + 2 = 7; US: Israel -> 3 + 1 = 4. Net USSR +3."""
         t = score(
             "Middle East Scoring",
@@ -114,7 +115,7 @@ class TestC003MiddleEastScoring:
         assert t.s.vp == 3
 
     def test_control(self):
-        """PD #3 Control 7 + 6 battlegrounds = 13."""
+        """Card #3 Control 7 + 6 battlegrounds = 13."""
         bgs = {"Israel": 4, "Iraq": 3, "Saudi Arabia": 3, "Egypt": 2, "Iran": 2, "Libya": 2}
         t = score("Middle East Scoring", ussr=bgs)
         assert t.s.vp == 13
@@ -153,7 +154,7 @@ class TestC037CentralAmericaScoring:
         assert t.s.vp == 4
 
     def test_control(self):
-        """PD #37: Presence 1 / Domination 3 / Control 5, +1 per BG, +1 adjacent to the
+        """Card #37: Presence 1 / Domination 3 / Control 5, +1 per BG, +1 adjacent to the
         enemy superpower. US controls Mexico, Cuba, Panama: 5 + 3 = 8 (Cuba/Mexico are
         adjacent to the USA, not to the USSR, so no US bonus)."""
         t = score("Central America Scoring", usa={"Mexico": 2, "Cuba": 3, "Panama": 2})
@@ -167,7 +168,7 @@ class TestC037CentralAmericaScoring:
 
 class TestC038SoutheastAsiaScoring:
     def test_per_country_thailand_double_and_removed(self):
-        """PD #38: 1 VP per controlled country in SE Asia, Thailand 2 VP; the only
+        """Card #38: 1 VP per controlled country in SE Asia, Thailand 2 VP; the only
         scoring card removed after play (R 7.2). USSR Thailand + Vietnam = 3, US
         Philippines = 1. Net USSR +2."""
         t = score(
@@ -186,7 +187,7 @@ class TestC038SoutheastAsiaScoring:
 
 class TestC079AfricaScoring:
     def test_control(self):
-        """PD #79: Presence 1 / Domination 4 / Control 6, +1 per BG. US controls all five
+        """Card #79: Presence 1 / Domination 4 / Control 6, +1 per BG. US controls all five
         African BGs (Algeria, South Africa, Angola, Nigeria, Zaire): 6 + 5 = 11."""
         bgs = {"Algeria": 2, "South Africa": 3, "Angola": 1, "Nigeria": 1, "Zaire": 1}
         t = score("Africa Scoring", usa=bgs)
@@ -209,7 +210,7 @@ class TestC079AfricaScoring:
 
 class TestC081SouthAmericaScoring:
     def test_presence_domination(self):
-        """PD #81: Presence 2 / Domination 5 / Control 6, +1 per BG. USSR: Chile,
+        """Card #81: Presence 2 / Domination 5 / Control 6, +1 per BG. USSR: Chile,
         Argentina (BG), Bolivia -> 5 + 2 = 7; US: Brazil -> 2 + 1 = 3. Net USSR +4."""
         t = score(
             "South America Scoring",
@@ -219,7 +220,7 @@ class TestC081SouthAmericaScoring:
         assert t.s.vp == 4
 
     def test_control(self):
-        """PD #81 Control 6 + 4 battlegrounds = 10."""
+        """Card #81 Control 6 + 4 battlegrounds = 10."""
         t = score(
             "South America Scoring",
             usa={"Chile": 3, "Argentina": 2, "Brazil": 2, "Venezuela": 2},
@@ -302,7 +303,7 @@ class TestScoringCardsCommon:
 
 class TestC006TheChinaCard:
     def test_passes_face_down_to_the_opponent(self):
-        """PD #6 "Pass to opponent after play." R 9.3: "When 'The China Card' is
+        """Card #6: after play it goes to the opponent. R 9.3: "When 'The China Card' is
         played, it is immediately handed to your opponent face down. It may not be played
         again by your opponent this turn. At the end of the turn, it is flipped face up.\""""
         t = Table(turn=2, china=USSR)
@@ -315,7 +316,7 @@ class TestC006TheChinaCard:
         assert t.s.china_card_face_up
 
     def test_plus_one_when_all_in_asia(self):
-        """PD #6: "+1 Operations value when all points are used in Asia." R 9.6
+        """Card #6: one extra op when every op is spent in Asia. R 9.6
         (Southeast Asia included). 5 influence placed in Asia."""
         t = Table(turn=2, china=USSR)
         t.inf(ussr={"North Korea": 3})
@@ -369,7 +370,7 @@ class TestC006TheChinaCard:
         assert "card:The China Card" not in t.keys()
 
     def test_end_of_turn_10_vp(self):
-        """PD #6: "+1 VP for the player holding this card at the end of Turn 10.\""""
+        """Card #6: whoever holds it when turn 10 ends gains 1 VP."""
         t = Table(turn=10, china=USA, china_face_up=False)
         t.turn_end()
         assert t.s.vp == -1

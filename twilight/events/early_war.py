@@ -667,7 +667,7 @@ def defectors(game, ctx):
             state.headline_cancelled.add(int(Side.USSR))
             state.note("Defectors cancels the unresolved USSR headline", ctx.player)
         return (yield from nothing())
-    # "If Defectors played by USSR during Soviet action round, US gains 1 VP": the
+    # The US gains 1 VP when Defectors is played in a USSR action round: the
     # event occurring in a Soviet action round pays, whoever's card set it off -- the
     # USSR playing it for operations, Five-Year Plan discarding it, or the US playing
     # it through Grain Sales to Soviets or Star Wars (user ruling 2026-12-03). The

@@ -1,4 +1,4 @@
-"""Events worded "Conduct Operations as if they played an N Ops card" (V:B8).
+"""Events that let a player conduct operations as if with an N-op card (V:B8).
 
 The Deluxe rule that governs them (7.4.3, cited by FAQ #26/#57/#62) is not in any
 available source; the user ruled (2026-11-25) that such operations are a normal N-op

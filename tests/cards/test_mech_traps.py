@@ -1,9 +1,9 @@
 """Quagmire (#42) / Bear Trap (#44), the whole action-round flow (V:B3).
 
-PD #42: "On next action round, US player must discard an Operations card worth 2 or more
-and roll 1-4 to cancel this event. Repeat each US player Action round until successful or
-no appropriate cards remain. If out of appropriate cards, the US player may only play
-scoring cards until the next turn." (#44 Bear Trap is the USSR mirror.)
+Card #42 (restated in our own words; the cards' own wording is not reproduced): from its
+next action round, the US must discard a card worth 2+ ops and roll 1-4 to escape,
+round after round until it succeeds; with no such card it can play nothing but scoring
+cards for the rest of the turn. (#44 Bear Trap is the USSR mirror.)
 FAQ #42/#44 three steps: "2) If you have a 2 or greater value ops card in your hand you
 must discard one of them (it has NO effect); ... otherwise your action round is over.
 3) Roll a die. If the number is less than 5 the card's effect is ended, you may resume
@@ -113,10 +113,10 @@ class TestTrapModifiedOps:
 
 class TestTrapNoQualifyingCard:
     def test_trap_is_not_lifted(self):
-        """PD #42 "Repeat each US player Action round until successful or no appropriate
-        cards remain. If out of appropriate cards, the US player may only play scoring
-        cards until the next turn." FAQ: "If a player has no cards that meet the Ops
-        requirement of the discard, he must hold his cards until the next turn." With
+        """Card #42: the attempts repeat each round until one succeeds; with no card
+        worth 2+ ops the US can play nothing but scoring cards for the rest of the turn.
+        FAQ: "If a player has no cards that meet the Ops requirement of the discard, he
+        must hold his cards until the next turn." With
         only a 1-op card the trap stays and the card is not played."""
         t = trapped_us()
         t.inf(usa={"Mexico": 1})
@@ -167,7 +167,7 @@ class TestTrapNoQualifyingCard:
 
 class TestTrapMisc:
     def test_quagmire_cancels_norad(self):
-        """PD #106 NORAD: "This event cancelled by 'Quagmire'.\""""
+        """Card #106 NORAD: Quagmire ends it."""
         t = Table(turn=5)
         t.effect("NORAD", USA)
         t.play(USSR, "Quagmire", "event")
@@ -187,7 +187,7 @@ class TestTrapMisc:
         assert set(t.keys()) == {"card:Missile Envy"}
 
     def test_bear_trap_starts_on_the_next_action_round(self):
-        """PD #44 "On next action round": playing Bear Trap does not take the current
+        """Card #44 applies from the next action round: playing Bear Trap does not take the current
         action round away; the USSR's next one is the trapped one."""
         t = Table(turn=5)
         t.play(USA, "Bear Trap", "event")

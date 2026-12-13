@@ -1,11 +1,10 @@
 """Late War cards #82-#102.
 
-Card text quoted from the printed GMT Deluxe Edition card faces (``PD``; ``TS`` = the
-twilightstrategy.com transcription); rule numbers are the Deluxe rulebook (``R``);
-``FAQ`` is the designer-authorised FAQ v5 (2010); ``V:Bn`` / ``V:On`` tags a ruling made
-for this engine where those sources are silent or ambiguous (summarised in
-``docs/known_gaps.md``). Expectations follow those sources, not the current
-implementation.
+``Card #n`` restates the event of card number n in our own words; the cards' own wording
+is not reproduced. Rule numbers are the Deluxe rulebook (``R``); ``FAQ`` is the
+designer-authorised FAQ v5 (2010); ``V:Bn`` / ``V:On`` tags a ruling made for this engine
+where those sources are silent or ambiguous (summarised in ``docs/known_gaps.md``).
+Expectations follow those sources, not the current implementation.
 """
 
 from __future__ import annotations
@@ -30,7 +29,7 @@ def _use_keys(t: Table) -> tuple[str, ...]:
 
 class TestC082IranianHostageCrisis:
     def test_clears_us_and_adds_two(self):
-        """PD #82: "Remove all US Influence in Iran. Add 2 USSR Influence in Iran.\""""
+        """Card #82: Iran loses all its US influence and the USSR gains 2 there."""
         t = Table(turn=8)
         t.inf(usa={"Iran": 3}, ussr={"Iran": 1})
         t.play(USSR, "Iranian Hostage Crisis", "event")
@@ -49,8 +48,8 @@ class TestC082IranianHostageCrisis:
         assert t.gone_for_good("Iranian Hostage Crisis")
 
     def test_doubles_terrorism_against_the_us(self):
-        """PD #82: "Doubles the effect of Terrorism card against US." (#92: "the US
-        player must randomly discard two cards.")"""
+        """Card #82: while in effect, a USSR Terrorism hits the US twice (card #92: the US
+        then discards two random cards instead of one)."""
         t = Table(turn=8)
         t.effect("Iranian Hostage Crisis", USSR)
         t.hand(USA, "Duck and Cover", "Five-Year Plan", "CIA Created")
@@ -67,8 +66,8 @@ class TestC082IranianHostageCrisis:
 
 class TestC083TheIronLady:
     def test_basic_effect(self):
-        """PD #83: "US gains 1 VP. Add 1 USSR Influence in Argentina. Remove all USSR
-        Influence from UK.\""""
+        """Card #83: US +1 VP; the USSR gets 1 influence in Argentina and loses all of
+        its influence in the UK."""
         t = Table(turn=8)
         t.inf(ussr={"UK": 3, "Argentina": 1}, usa={"UK": 5})
         t.play(USA, "The Iron Lady", "event")
@@ -79,7 +78,7 @@ class TestC083TheIronLady:
         assert t.gone_for_good("The Iron Lady")
 
     def test_prevents_socialist_governments(self):
-        """PD #83: "Socialist Governments event no longer playable." After the Iron Lady
+        """Card #83 shuts off the Socialist Governments event. After the Iron Lady
         resolves, the USSR may not choose Socialist Governments' event."""
         t = Table(turn=8)
         t.play(USA, "The Iron Lady", "event")
@@ -105,7 +104,7 @@ class TestC083TheIronLady:
 
 class TestC084ReaganBombsLibya:
     def test_one_vp_per_two_influence_rounded_down(self):
-        """PD #84: "US gains 1 VP for every 2 USSR Influence in Libya." 5 -> 2 VP."""
+        """Card #84: the US scores 1 VP per full pair of USSR influence in Libya. 5 -> 2 VP."""
         t = Table(turn=8)
         t.inf(ussr={"Libya": 5})
         t.play(USA, "Reagan Bombs Libya", "event")
@@ -114,7 +113,7 @@ class TestC084ReaganBombsLibya:
         assert t.gone_for_good("Reagan Bombs Libya")
 
     def test_one_influence_scores_nothing(self):
-        """PD #84 with 1 USSR influence: 0 VP; the event still counts as played (R 5.2
+        """Card #84 with 1 USSR influence: 0 VP; the event still counts as played (R 5.2
         bullet 4) so the asterisked card is removed."""
         t = Table(turn=8)
         t.inf(ussr={"Libya": 1})
@@ -130,9 +129,9 @@ class TestC084ReaganBombsLibya:
 
 class TestC085StarWars:
     def test_takes_non_scoring_card_from_discard_and_event_occurs(self):
-        """PD #85: "If the US is ahead on the Space Race Track, play this card to search
-        through the discard pile for a non-scoring card of your choice. Event occurs
-        immediately." Nuclear Test Ban at DEFCON 4: US +2 VP, DEFCON 5."""
+        """Card #85: with the US leading the space race, the US picks any non-scoring card
+        from the discard pile and its event takes effect at once. Nuclear Test Ban at
+        DEFCON 4: US +2 VP, DEFCON 5."""
         t = Table(turn=8, defcon=4)
         t.s.space_race = [1, 2]
         t.discard("Asia Scoring", "Nuclear Test Ban", "Duck and Cover")
@@ -146,7 +145,7 @@ class TestC085StarWars:
         assert t.gone_for_good("Star Wars")
 
     def test_retrieved_starred_event_is_removed(self):
-        """PD #85 + R 4.3: the retrieved event occurs; an asterisked one then leaves the
+        """Card #85 + R 4.3: the retrieved event occurs; an asterisked one then leaves the
         game. Truman Doctrine strips Italy."""
         t = Table(turn=8)
         t.s.space_race = [0, 1]
@@ -158,7 +157,7 @@ class TestC085StarWars:
         assert t.gone_for_good("Truman Doctrine")
 
     def test_not_playable_unless_ahead(self):
-        """PD #85: only "If the US is ahead on the Space Race Track". Level -> no event."""
+        """Card #85 needs the US strictly ahead in the space race. Level -> no event."""
         t = Table(turn=8)
         t.s.space_race = [2, 2]
         t.discard("Nuclear Test Ban")
@@ -167,8 +166,8 @@ class TestC085StarWars:
         assert "use:event" not in _use_keys(t)
 
     def test_headlined_when_not_ahead_is_discarded_not_removed(self):
-        """R 5.2 EXAMPLE 4 logic in the headline: no effect, card returns to the discard
-        pile."""
+        """R 5.2 EXAMPLE 4 logic in the headline: no effect, the card goes back to the
+        discard pile."""
         t = Table(turn=8)
         t.s.space_race = [1, 1]
         t.discard("Nuclear Test Ban")
@@ -232,7 +231,7 @@ def _drive_turn(t: Table, *, headlines: dict, wanted: dict, event_cards=()):
 
 class TestC086NorthSeaOil:
     def test_opec_no_longer_playable(self):
-        """PD #86: "OPEC event is no longer playable.\""""
+        """Card #86 shuts off the OPEC event."""
         t = Table(turn=8)
         t.play(USA, "North Sea Oil", "event")
         t.finish_with()
@@ -242,8 +241,8 @@ class TestC086NorthSeaOil:
         assert "use:event" not in _use_keys(t)
 
     def test_headlined_gives_the_us_an_eighth_action_round(self):
-        """PD #86: "US may play 8 cards this turn." TS: "(in 8 action rounds) for this
-        turn only". Headlined on turn 8, the US plays 8 cards in action rounds."""
+        """Card #86: the US gets eight action rounds in the turn it is played, and only
+        that turn. Headlined on turn 8, the US plays 8 cards in action rounds."""
         t = Table(turn=8, china_face_up=False)
         t.inf(usa={"Canada": 1}, ussr={"Poland": 1})
         t.hand(USA, "North Sea Oil")
@@ -257,7 +256,7 @@ class TestC086NorthSeaOil:
         assert len(played[USSR]) == 7
 
     def test_played_in_an_action_round_still_gives_eight(self):
-        """PD #86 "US may play 8 cards this turn" (V: B7). Played in the US's first
+        """Card #86, eight US action rounds this turn (V: B7). Played in the US's first
         action round of turn 8, the US still gets an eighth action round this turn."""
         t = Table(turn=8, china_face_up=False)
         t.inf(usa={"Canada": 1}, ussr={"Poland": 1})
@@ -278,7 +277,8 @@ class TestC086NorthSeaOil:
         assert len(played[USA]) == 8, f"US played {len(played[USA])} cards in action rounds"
 
     def test_extra_round_is_this_turn_only(self):
-        """TS #86: "for this turn only" -- after the turn the US is back to 7."""
+        """Card #86: the extra round is for the current turn only -- after the turn the US
+        is back to 7."""
         t = Table(turn=8)
         t.effect("North Sea Oil", USA, extra_action_round_turn=8)
         t.s.turn = 9
@@ -301,7 +301,7 @@ class TestC086NorthSeaOil:
 
 class TestC087TheReformer:
     def test_four_influence_when_not_ahead(self):
-        """PD #87: "Add 4 Influence in Europe (no more than 2 per country).\""""
+        """Card #87: the USSR places 4 influence in Europe, at most 2 in any one country."""
         t = Table(turn=8, vp=0)
         t.play(USSR, "The Reformer", "event", "country:Poland", "country:Poland")
         assert "country:Poland" not in t.keys(), "max 2 per country"
@@ -312,8 +312,7 @@ class TestC087TheReformer:
         assert t.gone_for_good("The Reformer")
 
     def test_six_when_ussr_ahead(self):
-        """PD #87: "If USSR is ahead of US in VP, then 6 Influence may be added
-        instead.\""""
+        """Card #87: when the USSR leads on VP it may place 6 instead of 4."""
         t = Table(turn=8, vp=3)
         t.play(USSR, "The Reformer", "event")
         # User ruling 2026-11-25: when ahead the USSR chooses 6 (option:0) or 4.
@@ -324,7 +323,7 @@ class TestC087TheReformer:
         assert sum(t.s.inf(USSR, n) for n in ("Poland", "Italy", "France")) == 6
 
     def test_ussr_may_no_longer_coup_in_europe(self):
-        """PD #87: "USSR may no longer conduct Coup attempts in Europe." Realignments
+        """Card #87: afterwards the USSR cannot coup anywhere in Europe. Realignments
         and the US are unaffected (DEFCON 5)."""
         t = Table(turn=8, defcon=5)
         t.inf(usa={"Italy": 1, "Iran": 1})
@@ -342,8 +341,8 @@ class TestC087TheReformer:
 
 class TestC088MarineBarracksBombing:
     def test_lebanon_plus_two_more(self):
-        """PD #88: "Remove all US Influence in Lebanon plus remove 2 additional US
-        Influence from anywhere in the Middle East.\""""
+        """Card #88: Lebanon is cleared of US influence, then 2 more US influence come off
+        Middle East countries of the USSR's choice."""
         t = Table(turn=8)
         t.inf(usa={"Lebanon": 3, "Israel": 4, "Iran": 1, "Italy": 2})
         t.play(USSR, "Marine Barracks Bombing", "event")
@@ -363,7 +362,7 @@ class TestC088MarineBarracksBombing:
 
 class TestC089KAL007:
     def test_degrades_and_scores(self):
-        """PD #89: "Degrade DEFCON one level. US gains 2 VP.\""""
+        """Card #89: DEFCON drops by 1 and the US scores 2 VP."""
         t = Table(turn=8, defcon=4)
         t.play(USA, "Soviets Shoot Down KAL-007", "event")
         assert t.done
@@ -371,8 +370,8 @@ class TestC089KAL007:
         assert t.gone_for_good("Soviets Shoot Down KAL-007")
 
     def test_with_south_korea_influence_or_realign_but_no_coup(self):
-        """PD #89: "If South Korea is US Controlled, then the US may place Influence or
-        attempt Realignment as if they played a 4 Ops card." No coup (V:B8 table)."""
+        """Card #89: if the US controls South Korea it then gets a 4-op influence or
+        realignment play. No coup (V:B8 table)."""
         t = Table(turn=8, defcon=5)
         t.inf(usa={"South Korea": 3}, ussr={"North Korea": 3, "Angola": 1})
         t.play(USA, "Soviets Shoot Down KAL-007", "event")
@@ -385,7 +384,7 @@ class TestC089KAL007:
         assert t.done and t.s.inf(USA, "South Korea") == 7
 
     def test_event_ops_reduced_by_red_scare(self):
-        """Coordinator ruling for 'as if they played a 4 Ops card' (V:B8, Deluxe 7.4.3
+        """Coordinator ruling for the event's 4-op play (V:B8, Deluxe 7.4.3
         unavailable; FAQ #31 says the Deluxe rewording makes such ops subject to
         modifiers): treated as a normal 4-op play, so Red Scare/Purge against the US
         leaves 3 placements. (Was: FAQ #31 2nd-ed "Ops from events are not affected".)"""
@@ -423,8 +422,8 @@ class TestC089KAL007:
 
 class TestC090Glasnost:
     def test_basic(self):
-        """PD #90: "USSR gains 2 VP. Improve DEFCON one level.\" Without The Reformer
-        nothing more."""
+        """Card #90: USSR +2 VP and DEFCON rises by 1. Without The Reformer nothing
+        more."""
         t = Table(turn=8, defcon=3)
         t.inf(ussr={"Poland": 1})
         t.play(USSR, "Glasnost", "event")
@@ -433,8 +432,8 @@ class TestC090Glasnost:
         assert t.gone_for_good("Glasnost")
 
     def test_with_reformer_influence_or_realign_not_coup(self):
-        """PD #90: "If The Reformer is in effect, then the USSR may place Influence or
-        attempt Realignments as if they played a 4 Ops card.\""""
+        """Card #90: with The Reformer in effect the USSR also gets a 4-op influence or
+        realignment play (no coup)."""
         t = Table(turn=8, defcon=5)
         t.effect("The Reformer", USSR)
         t.inf(ussr={"Iraq": 1}, usa={"Angola": 1, "Iraq": 1})
@@ -477,9 +476,9 @@ class TestC090Glasnost:
 
 class TestC091Ortega:
     def test_clears_nicaragua_and_coup_adjacent(self):
-        """PD #91: "Remove all US Influence from Nicaragua. Then USSR may make one free
-        Coup attempt (with this card's Operations value) in a country adjacent to
-        Nicaragua." Cuba (stab 3, BG): 6+2-6 = 2 removed; BG coup degrades DEFCON (R
+        """Card #91: Nicaragua is cleared of US influence; the USSR may then take one free
+        coup, at this card's ops value, in a neighbour of Nicaragua. Cuba (stab 3, BG):
+        6+2-6 = 2 removed; BG coup degrades DEFCON (R
         6.3.5); free coup does not count military ops (R 8.2.5)."""
         t = Table(turn=8, defcon=5)
         t.inf(usa={"Nicaragua": 2, "Cuba": 2, "Honduras": 1, "Mexico": 2})
@@ -495,7 +494,7 @@ class TestC091Ortega:
         assert t.gone_for_good("Ortega Elected in Nicaragua")
 
     def test_coup_is_optional(self):
-        """PD #91: "may make one free Coup attempt".\""""
+        """Card #91: the free coup is optional ("may")."""
         t = Table(turn=8)
         t.inf(usa={"Cuba": 2})
         t.play(USSR, "Ortega Elected in Nicaragua", "event", "pass")
@@ -533,8 +532,8 @@ class TestC091Ortega:
 
 class TestC092Terrorism:
     def test_opponent_discards_one_at_random_without_event(self):
-        """PD #92: "Opponent must randomly discard one card. ... (Events on discards do
-        not occur.)\""""
+        """Card #92: the opponent loses one random card from hand to the discard pile; its
+        event does not occur."""
         t = Table(turn=8, defcon=4)
         t.hand(USA, "Duck and Cover", "CIA Created")
         t.picks("Duck and Cover")
@@ -545,9 +544,8 @@ class TestC092Terrorism:
         assert t.in_cycle("Terrorism"), "not starred"
 
     def test_doubling_only_against_the_us(self):
-        """PD #92: "If played by USSR and Iranian Hostage Crisis is in effect, the US
-        player must randomly discard two cards." Played by the US: the USSR discards
-        only one."""
+        """Card #92: the two-card discard applies only to a USSR play against the US with
+        Iranian Hostage Crisis in effect. Played by the US: the USSR discards only one."""
         t = Table(turn=8)
         t.effect("Iranian Hostage Crisis", USSR)
         t.hand(USSR, "Fidel", "Nasser", "Allende")
@@ -589,8 +587,8 @@ class TestC092TerrorismExtra:
 
 class TestC093IranContra:
     def test_us_realignment_rolls_minus_one(self):
-        """PD #93: "All US Realignment rolls have a -1 die roll modifier for the remainder
-        of the turn." Equal rolls 3 vs 3 in Angola (no other modifiers): the US total 2
+        """Card #93: until the turn ends, every US realignment roll is reduced by 1. Equal
+        rolls 3 vs 3 in Angola (no other modifiers): the US total 2
         loses by 1."""
         t = Table(turn=8)
         t.play(USSR, "Iran-Contra Scandal", "event")
@@ -600,7 +598,7 @@ class TestC093IranContra:
         assert res.winner is USSR
 
     def test_ussr_rolls_unaffected_and_expires_at_turn_end(self):
-        """PD #93: only US rolls; "for the remainder of the turn"."""
+        """Card #93: only US rolls, and only until the end of the turn."""
         t = Table(turn=8)
         t.effect("Iran-Contra Scandal", USSR, expires="end_of_turn")
         t.inf(ussr={"Angola": 1}, usa={"Angola": 1})
@@ -628,9 +626,8 @@ class TestC094Chernobyl:
         return t
 
     def test_ussr_cannot_place_ops_influence_in_named_region(self):
-        """PD #94: "For the remainder of the turn the USSR may not add additional
-        Influence to that Region by the play of Operations Points via placing
-        Influence.\""""
+        """Card #94: until the turn ends, the USSR cannot use operations to place
+        influence in the region the US named."""
         t = self._chernobyl_europe()
         t.play(USSR, "Decolonization", "influence")
         assert t.d is not None and t.d.type is DecisionType.PLACE_INFLUENCE
@@ -648,7 +645,7 @@ class TestC094Chernobyl:
         assert t.d is not None and "country:Hungary" in t.keys()
 
     def test_naming_asia_includes_southeast_asia(self):
-        """PD #94 names a Region; Southeast Asia is part of Asia (R 9.6 "Asia (including
+        """Card #94 names a Region; Southeast Asia is part of Asia (R 9.6 "Asia (including
         Southeast Asia)"), so naming Asia shuts Thailand too."""
         t = Table(turn=8)
         t.inf(ussr={"Thailand": 1, "Iraq": 1})
@@ -657,7 +654,7 @@ class TestC094Chernobyl:
         assert "country:Thailand" not in t.keys() and "country:Iraq" in t.keys()
 
     def test_us_unaffected_and_lasts_the_turn(self):
-        """PD #94: restricts only the USSR, only for the turn; starred."""
+        """Card #94: restricts only the USSR, only for the turn; starred."""
         t = self._chernobyl_europe()
         assert "Italy" in rules.placeable_countries(t.s, USA)
         t.turn_end()
@@ -673,8 +670,8 @@ class TestC094Chernobyl:
 
 class TestC095LatinAmericanDebtCrisis:
     def test_us_discards_a_three_op_card(self):
-        """PD #95: "Unless the US Player immediately discards a '3' or greater Operations
-        card, double USSR Influence in two countries in South America.\""""
+        """Card #95: the US may at once discard a card worth 3+ ops to stop it; otherwise
+        the USSR doubles its influence in two South American countries."""
         t = Table(turn=8)
         t.inf(ussr={"Argentina": 2})
         t.hand(USA, "Duck and Cover", "CIA Created")
@@ -686,7 +683,7 @@ class TestC095LatinAmericanDebtCrisis:
         assert t.in_cycle("Latin American Debt Crisis"), "not starred"
 
     def test_otherwise_doubles_in_two_south_american_countries(self):
-        """PD #95 as above: Argentina 2 -> 4, Chile 3 -> 6; Mexico (Central America)
+        """Card #95 as above: Argentina 2 -> 4, Chile 3 -> 6; Mexico (Central America)
         is not eligible. The USSR may also stop at one or none (N6b, user ruling
         2026-12-09; tests/cards/test_mech_rule_alignment_2.py)."""
         t = Table(turn=8)
@@ -703,7 +700,7 @@ class TestC095LatinAmericanDebtCrisis:
 
     def test_red_scare_reduced_card_does_not_qualify(self):
         """R 7.4.2: ops modifiers apply "for all purposes"; under Red Scare/Purge a
-        printed 3-op US card is worth 2 and cannot satisfy the '3 or greater' discard."""
+        printed 3-op US card is worth 2 and cannot satisfy the 3+ op discard."""
         t = Table(turn=8)
         t.effect("Red Scare/Purge", USSR, expires="end_of_turn")
         t.inf(ussr={"Argentina": 2})
@@ -732,8 +729,8 @@ class TestC095LatinAmericanDebtCrisis:
 
 class TestC096TearDownThisWall:
     def test_east_germany_and_free_coup_in_europe(self):
-        """PD #96: "Add 3 US Influence in East Germany. Then US may make a free Coup
-        attempt or Realignment rolls in Europe using this card's Ops Value." Coup in
+        """Card #96: US +3 influence in East Germany, then an optional free coup or
+        realignment in Europe at this card's ops value. Coup in
         Poland (BG, stab 3): 6+3-6 = 3. A BG coup still degrades DEFCON (R 6.3.5); free
         coups do not count military ops (R 8.2.5, FAQ #96)."""
         t = Table(turn=8, defcon=5)
@@ -761,8 +758,8 @@ class TestC096TearDownThisWall:
         assert any("coup" in a.label for a in t.d.options)
 
     def test_cancels_willy_brandt_and_nato_protects_west_germany_again(self):
-        """PD #96 "Cancels/prevent Willy Brandt"; PD #55 Willy Brandt "Cancels NATO for
-        West Germany" (V:B12). Once Willy Brandt is cancelled, NATO again bars USSR
+        """Card #96 ends (or blocks) Willy Brandt; card #55 Willy Brandt lifts NATO's
+        protection of West Germany (V:B12). Once Willy Brandt is cancelled, NATO again bars USSR
         coups in US-controlled West Germany."""
         t = Table(turn=8, defcon=5)
         t.effect("NATO", USA)
@@ -776,7 +773,8 @@ class TestC096TearDownThisWall:
         assert not rules.can_coup(t.s, USSR, "West Germany")
 
     def test_prevents_willy_brandt(self):
-        """PD #96 "prevent Willy Brandt"; PD #55 "This event canceled/unplayable by #96"."""
+        """Card #96 blocks a later Willy Brandt; card #55 itself says #96 makes its event
+        unplayable."""
         t = Table(turn=8)
         t.resolved("Tear Down This Wall")
         t.inf(ussr={"Poland": 1})
@@ -792,8 +790,8 @@ class TestC096TearDownThisWall:
 
 class TestC097AnEvilEmpire:
     def test_cancels_flower_power(self):
-        """PD #97: "Cancels/Prevents Flower Power. US gains 1 VP." After it, a US war card
-        play no longer pays the USSR (PD #59)."""
+        """Card #97: ends (or blocks) Flower Power and gives the US 1 VP. After it, a US
+        war card play no longer pays the USSR (card #59)."""
         t = Table(turn=8)
         t.effect("Flower Power", USSR)
         t.play(USA, "An Evil Empire", "event")
@@ -806,7 +804,7 @@ class TestC097AnEvilEmpire:
         assert t.s.vp == -1
 
     def test_prevents_flower_power(self):
-        """PD #97 "Prevents Flower Power": the USSR may not play its event afterwards."""
+        """Card #97 blocks a later Flower Power: the USSR may not play its event afterwards."""
         t = Table(turn=8)
         t.resolved("An Evil Empire")
         t.inf(ussr={"Poland": 1})
@@ -822,8 +820,8 @@ class TestC097AnEvilEmpire:
 
 class TestC098AldrichAmesRemix:
     def test_ussr_picks_a_us_card_to_discard(self):
-        """PD #98: "USSR then chooses one card from US hand; this card is discarded." R
-        5.4: no event; R 9.5: never the China Card."""
+        """Card #98: the USSR picks one card out of the US hand to be discarded. R 5.4: no
+        event; R 9.5: never the China Card."""
         t = Table(turn=8, defcon=4, china=USA)
         t.hand(USA, "Duck and Cover", "Fidel")
         t.play(USSR, "Aldrich Ames Remix", "event")
@@ -836,8 +834,8 @@ class TestC098AldrichAmesRemix:
         assert t.gone_for_good("Aldrich Ames Remix")
 
     def test_exposure_lasts_for_the_turn(self):
-        """PD #98: "exposes his hand ... for remainder of turn" -- the effect ends at the
-        turn end and the card is out of the game."""
+        """Card #98: the US hand stays open to the USSR until the turn ends -- the effect
+        ends at the turn end and the card is out of the game."""
         t = Table(turn=8)
         t.hand(USA, "Fidel")
         t.play(USSR, "Aldrich Ames Remix", "event")
@@ -854,7 +852,7 @@ class TestC098AldrichAmesRemix:
 
 class TestC099PershingII:
     def test_up_to_three_may_stop_early(self):
-        """PD #99 "from *up to* three countries": the USSR may remove fewer."""
+        """Card #99 says "up to" three countries: the USSR may remove fewer."""
         t = Table(turn=8)
         t.inf(usa={"UK": 5, "France": 3})
         t.play(USSR, "Pershing II Deployed", "event")
@@ -866,8 +864,8 @@ class TestC099PershingII:
 
 
     def test_vp_and_one_from_each_of_three_western_european(self):
-        """PD #99: "USSR gains 1 VP. Remove 1 US Influence from up to three countries in
-        Western Europe.\""""
+        """Card #99: USSR +1 VP, then 1 US influence comes off each of at most three
+        Western European countries."""
         t = Table(turn=8)
         t.inf(usa={"UK": 5, "France": 3, "Italy": 2, "Poland": 1})
         t.play(USSR, "Pershing II Deployed", "event", "country:UK")
@@ -899,8 +897,8 @@ class TestC099PershingII:
 
 class TestC100Wargames:
     def test_at_defcon_2_ends_the_game_on_vp(self):
-        """PD #100: "If DEFCON Status 2, you may immediately end the game (without Final
-        Scoring Phase) after giving opponent 6 VPs." USSR at +3 plays it: US +6 -> -3,
+        """Card #100: at DEFCON 2 the player may hand the opponent 6 VP and end the game
+        on the spot, skipping final scoring. USSR at +3 plays it: US +6 -> -3,
         the US wins, even though the USSR controls Europe (no final scoring)."""
         t = Table(turn=8, defcon=2, vp=3)
         for n in ("Poland", "East Germany", "France", "Italy", "West Germany"):
@@ -914,7 +912,7 @@ class TestC100Wargames:
         assert t.done
 
     def test_above_defcon_2_the_event_does_nothing(self):
-        """PD #100 "If DEFCON Status 2"; FAQ #100 "Wargames is only considered used when
+        """Card #100 works only at DEFCON 2; FAQ #100 "Wargames is only considered used when
         DEFCON is at 2": played as the event at DEFCON 3 it does nothing and is
         discarded, not removed (R 7.1; user ruling 2026-12-09)."""
         t = Table(turn=8, defcon=3)
@@ -947,7 +945,7 @@ class TestC100Wargames:
 class TestC101Solidarity:
     def test_headlined_without_prerequisite_is_discarded_not_removed(self):
         """R 5.2 bullet 2 / R 4.5C: an event that cannot occur for want of a prerequisite
-        card is not removed; the asterisked card returns to the discard pile."""
+        card is not removed; the asterisked card goes back to the discard pile."""
         t = Table(turn=8)
         t.hand(USA, "Solidarity")
         t.hand(USSR, "Allende")
@@ -957,15 +955,15 @@ class TestC101Solidarity:
         assert t.in_cycle("Solidarity")
 
     def test_requires_john_paul_ii(self):
-        """PD #101: "Playable as an event only if John Paul II Elected Pope is in
-        effect." Without it the US may not choose the event."""
+        """Card #101's event needs John Paul II Elected Pope in effect. Without it the US
+        may not choose the event."""
         t = Table(turn=8)
         t.hand(USA, "Solidarity")
         t.action_round(USA).answer("card:Solidarity")
         assert "use:event" not in _use_keys(t)
 
     def test_adds_three_in_poland(self):
-        """PD #101: "Add 3 US Influence in Poland.\""""
+        """Card #101: the US places 3 influence in Poland."""
         t = Table(turn=8)
         t.effect("John Paul II Elected Pope", USA)
         t.inf(ussr={"Poland": 3})
@@ -991,11 +989,10 @@ class TestC101Solidarity:
 
 class TestC102IranIraqWar:
     def test_victory_with_adjacency_penalty(self):
-        """PD #102: "Iran or Iraq invades the other (player's choice). Roll one die and
-        subtract 1 for every opponent-controlled country adjacent to target of invasion.
-        Player Victory on modified die roll of 4-6. Player adds 2 to Military Ops Track /
-        Effects of Victory: Player gains 2 VP and replaces opponent's Influence in target
-        country with his own." USSR attacks Iran; US controls Pakistan: 5-1 = 4."""
+        """Card #102: the player attacks Iran or Iraq. One die, minus 1 per neighbour of
+        the target the opponent controls; 4 or more wins. The player gets 2 military ops
+        either way; a win adds 2 VP and turns the opponent's influence in the target into
+        the player's. USSR attacks Iran; US controls Pakistan: 5-1 = 4."""
         t = Table(turn=8)
         t.inf(usa={"Iran": 2, "Pakistan": 2})
         t.dice(5)
@@ -1015,15 +1012,16 @@ class TestC102IranIraqWar:
         assert t.s.military_ops[USA] == 2
 
     def test_flower_power_pays_on_us_ops_play(self):
-        """PD #59: "(played as an Event or Operations) unless played on the Space Race"."""
+        """Card #59: a US war card pays the USSR whether played for the event or for
+        operations; only a space race play is exempt."""
         t = Table(turn=8)
         t.effect("Flower Power", USSR)
         t.play(USA, "Iran-Iraq War", "influence", "country:Mexico", "country:Mexico")
         assert t.done and t.s.vp == 2
 
     def test_flower_power_pays_on_us_play(self):
-        """PD #59: "USSR gains 2 VP for every subsequently US played 'war card' ... War
-        Cards: ... Iran-Iraq War.\""""
+        """Card #59: each war card the US plays afterwards gives the USSR 2 VP; Iran-Iraq
+        War is one of the five war cards."""
         t = Table(turn=8)
         t.effect("Flower Power", USSR)
         t.dice(1)

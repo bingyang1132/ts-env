@@ -163,8 +163,8 @@ def shuttle_diplomacy_candidates(state: GameState, region: Region) -> list[str]:
 def shuttle_diplomacy_excluded(state: GameState, region: Region) -> str | None:
     """The USSR battleground Shuttle Diplomacy would remove, for previews.
 
-    "During the next scoring of the Middle East or Asia, subtract one Battleground
-    country from USSR total." The country leaves the count entirely -- one fewer
+    At the next Middle East or Asia scoring the USSR counts one battleground fewer.
+    The country leaves the count entirely -- one fewer
     country, one fewer battleground, and no superpower-adjacency point for it (FAQ #73)
     -- it does not become a non-battleground. The US picks which when the scoring card
     resolves (:meth:`twilight.engine.Game.score_region`); the choice only matters for
@@ -616,9 +616,9 @@ def resolve_coup(
     if not free:
         state.military_ops[side] = min(5, state.military_ops[side] + ops)
 
-    # Nuclear Subs: "US Coup attempts in Battleground Countries do not affect the DEFCON
-    # track" -- every US coup attempt, a free coup an event grants included (user ruling
-    # 2026-12-03, replacing that of 2026-11-25).
+    # Nuclear Subs: US coups in battlegrounds leave DEFCON alone -- every US coup
+    # attempt, a free coup an event grants included (user ruling 2026-12-03, replacing
+    # that of 2026-11-25).
     suppressed = side is Side.USA and state.in_play("Nuclear Subs", owner=Side.USA)
     if COUNTRIES[name].battleground and not suppressed:
         state.change_defcon(-1)

@@ -1,8 +1,9 @@
 """Rulings of 2026-12-03 that align ts-env with the DeepStruggle engine.
 
 Each class is one ruling. The user decided these points where the rulebook, the FAQ
-and the printed Deluxe cards leave room for two readings; where the printed card text
-settles it, the docstring quotes it ("PD" = printed Deluxe card).
+and the cards' events leave room for two readings; where the card settles it, the
+docstring restates the relevant part (``Card #n`` = card number n, in our own words;
+the cards' own wording is not reproduced).
 """
 
 from __future__ import annotations
@@ -18,8 +19,8 @@ from twilight.decisions import DecisionType
 
 class TestNuclearSubsCoversFreeCoups:
     def test_tear_down_this_wall_free_coup_does_not_degrade(self):
-        """PD #41: "US Coup attempts in Battleground Countries do not affect the DEFCON
-        track for the remainder of the turn" -- every US coup attempt, the free coup
+        """Card #41: until the turn ends, US coups in battlegrounds leave DEFCON alone
+        -- every US coup attempt, the free coup
         Tear Down This Wall grants included (user ruling 2026-12-03). Poland (stab 3):
         6 + 3 = 9 > 6."""
         t = Table(turn=8, defcon=4)
@@ -53,9 +54,8 @@ class TestNuclearSubsCoversFreeCoups:
 
 class TestCheCountsMilitaryOperations:
     def test_che_coup_earns_military_operations(self):
-        """PD #107: "USSR may immediately make a Coup attempt using this card's
-        Operations value" -- not worded as a free coup (contrast Junta's "free Coup
-        attempt"), so R 8.2.5 does not apply and the coup counts toward military
+        """Card #107 grants a coup with this card's ops but does not call it free
+        (contrast Junta's "free Coup attempt"), so R 8.2.5 does not apply and the coup counts toward military
         operations (user ruling 2026-12-03). Zimbabwe (stab 1): 6 + 3 > 2."""
         t = Table(turn=5)
         t.inf(usa={"Zimbabwe": 1})
@@ -95,9 +95,8 @@ class TestCheCountsMilitaryOperations:
 
 class TestLatinAmericanDeathSquadsStack:
     def test_both_plays_apply_and_cancel_out(self):
-        """PD #69: "All of the player's Coup attempts in Central and South America are +1
-        for the remainder of the turn, while all opponent's Coup attempts are -1". The
-        card has no clause replacing an earlier play, so when both players' events
+        """Card #69: for the rest of the turn, the player's coups in Central and South
+        America get +1 and the opponent's get -1. The card has no clause replacing an earlier play, so when both players' events
         resolve in one turn both apply and every coup there nets 0 (user ruling
         2026-12-03)."""
         from twilight import rules
@@ -146,8 +145,8 @@ class TestLatinAmericanDeathSquadsStack:
 
 
 class TestDefectorsInASovietActionRound:
-    """PD #103: "If Defectors played by USSR during Soviet action round, US gains 1 VP
-    (unless played on the Space Race)." User ruling 2026-12-03: the US scores whenever
+    """Card #103: Defectors played by the USSR in a Soviet action round gives the US
+    1 VP, except on the space race. User ruling 2026-12-03: the US scores whenever
     the Defectors event occurs during a Soviet action round, whoever's card set it off
     -- a random discard from Five-Year Plan, or the US playing it through Grain Sales
     to Soviets. Not in the headline, not on the space race, not under UN Intervention,
@@ -213,9 +212,9 @@ class TestDefectorsInASovietActionRound:
 
 
 class TestMissileEnvyWithNothingToTake:
-    """PD #49: "Exchange this card for your opponent's highest valued Operations card
-    in his hand ... Opponent must use this card for Operations during his next action
-    round." User ruling 2026-12-03: with no operations card to take (an empty hand, or
+    """Card #49: the player swaps Missile Envy for the opponent's highest-ops card; the
+    opponent must spend Missile Envy for operations in its next action round. User
+    ruling 2026-12-03: with no operations card to take (an empty hand, or
     only scoring cards), the player gets nothing, but the opponent still receives
     Missile Envy and must spend it for operations on their next action round."""
 
@@ -258,9 +257,9 @@ class TestMissileEnvyWithNothingToTake:
 
 
 class TestMissileEnvyEventThatCannotOccur:
-    """PD #49: "If the exchanged card contains your event, or an event applicable to
-    both players, it occurs immediately. If it contains opponent's event, use Operations
-    value without triggering event." There is no operations fallback for the player's
+    """Card #49: a taken card with the player's own or a neutral event has that event
+    occur at once; one with the opponent's event is used for its ops, with no event.
+    There is no operations fallback for the player's
     own or a neutral event: if that event cannot occur now, nothing happens and the card
     is discarded (user ruling 2026-12-03, replacing "verdict O4")."""
 
@@ -322,7 +321,7 @@ class TestMissileEnvyEventThatCannotOccur:
 
 
 class TestRegionBonusBudget:
-    """PD #6 The China Card: "+1 Operations value when all points are used in Asia";
+    """Card #6 The China Card: one extra op when every op is spent in Asia;
     FAQ #6 and the rule 7.4 example treat the bonus as the card's operations value (5,
     or 6 under Vietnam Revolts). User ruling 2026-12-03: the bonus is in the budget
     from the start, so the last printed point and the bonus may pay together for a

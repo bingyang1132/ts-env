@@ -1,9 +1,9 @@
 """Rulings of 2026-12-09 that align ts-env with the DeepStruggle engine (second round).
 
 Each class is one ruling, found by playing both engines through the same positions
-decision by decision. Where the rulebook, the FAQ or the printed Deluxe card settles the
-point, the docstring quotes it ("PD" = printed Deluxe card, "R" = rule); the rest are
-user rulings. Classes marked *pinned* hold behaviour that stays as it was.
+decision by decision. Where the rulebook, the FAQ or the card's event settles the
+point, the docstring cites it ("R" = rule, quoted; ``Card #n`` = card number n, restated
+in our own words, the cards' own wording not reproduced); the rest are user rulings. Classes marked *pinned* hold behaviour that stays as it was.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ class TestTurnLongEventsAreDiscardedAtOnce:
         assert t.where("Shuttle Diplomacy") == "in_play"
 
     def test_salt_negotiations_can_reclaim_it_the_same_turn(self):
-        """PD #43: "reclaim one non-scoring card" from the discard pile."""
+        """Card #43: the player takes back one non-scoring card from the discard pile."""
         t = Table(turn=4)
         t.play(USSR, "Red Scare/Purge", "event")
         t.play(USA, "Salt Negotiations", "event")
@@ -61,7 +61,7 @@ class TestTurnLongEventsAreDiscardedAtOnce:
 
     def test_played_by_both_players_both_apply(self):
         """Reclaimed and played back by the other player in the same turn: each play's
-        -1 applies to its own opponent (PD #31 "your opponent")."""
+        -1 applies to its own opponent (card #31 targets the player's opponent)."""
         t = Table(turn=4)
         t.hand(USSR, "Duck and Cover")
         t.hand(USA, "Decolonization")
@@ -148,7 +148,7 @@ class TestOperationsModifiersInAggregate:
         assert t.done
 
     def test_as_if_one_op_in_southeast_asia_under_both_is_one(self):
-        """Lone Gunman's "as if they played a 1 Op card" under the same two effects."""
+        """Lone Gunman's operations as if with a 1-op card, under the same two effects."""
         t = Table(turn=4)
         t.effect("Vietnam Revolts", USSR, expires="end_of_turn")
         t.effect("Red Scare/Purge", USA, expires="end_of_turn")
@@ -409,8 +409,8 @@ class TestOwnEventThatCannotOccurMayBePlayed:
         assert action.key != "use:event"
 
     def test_a_missing_prerequisite_still_bars_the_event(self):
-        """PD #101 Solidarity: "Playable as an event only if John Paul II Elected Pope
-        is in effect"."""
+        """Card #101 Solidarity: its event needs the John Paul II Elected Pope event
+        to be in effect."""
         t = Table(turn=8)
         t.play(USA, "Solidarity", None)
         assert "use:event" not in t.keys()
@@ -469,8 +469,8 @@ class TestRealignmentWithoutATarget:
 
 
 class TestPuppetGovernmentsMayStopEarly:
-    """PD #66: "US may add 1 Influence in three countries that currently contain no
-    Influence from either power." FAQ #100: "The word 'may' is meant to communicate
+    """Card #66: the US may place 1 influence in each of three countries empty of
+    both sides' influence. FAQ #100: "The word 'may' is meant to communicate
     options not requirements." The US may stop after any point, none included (user
     ruling 2026-12-09, as in the DeepStruggle engine)."""
 
@@ -503,9 +503,8 @@ class TestPuppetGovernmentsMayStopEarly:
 
 
 class TestStarWarsMayTakeAnEventThatCannotOccur:
-    """PD #85: "If the US is ahead on the Space Race track, play this card to search
-    through the discard pile for a non-scoring card of your choice. Event occurs
-    immediately." Any non-scoring card whose prerequisite is met may be chosen, its
+    """Card #85: when the US leads the space race, it picks a non-scoring card from the
+    discard pile and that card's event takes effect at once. Any non-scoring card whose prerequisite is met may be chosen, its
     event's own condition unmet included; that event then does not occur and a starred
     card is discarded, not removed (user ruling 2026-12-09, as in the DeepStruggle
     engine). Star Wars itself is still not playable as an event when no card in the
@@ -543,8 +542,8 @@ class TestStarWarsMayTakeAnEventThatCannotOccur:
 
 
 class TestFlowerPowerOnWarsTakenByMissileEnvyOrStarWars:
-    """PD #59: "USSR gains 2 VP for every subsequently US played 'war card' (played as
-    an event or Operations) unless played on the space race." FAQ #59: "all war cards
+    """Card #59: each later US play of a war card, for its event or its ops but not on
+    the space race, gives the USSR 2 VP. FAQ #59: "all war cards
     played for OPS or the EVENT will be subject to the 2 VP penalty". A war card whose
     event occurs for the US through Missile Envy or Star Wars is a US play of it (user
     ruling 2026-12-09, as in the DeepStruggle engine). A failed war scores nothing of
@@ -680,8 +679,8 @@ class TestHeadlineGrainSalesReturnsUNIntervention:
 
 
 class TestLatinAmericanDebtCrisisDoublesUpToTwo:
-    """N6b. PD #95: "Unless the US Player immediately discards a '3' or greater
-    Operations card, double USSR Influence in two countries in South America." User
+    """N6b. Card #95: unless the US discards a card worth 3+ ops at once, the USSR
+    doubles its influence in two South American countries. User
     ruling 2026-12-09 (revising the earlier "must double two"), as in the DeepStruggle
     engine: the USSR may stop before the first country or after it; one country cannot be
     doubled twice."""
@@ -749,8 +748,8 @@ class TestLatinAmericanDebtCrisisDoublesUpToTwo:
 
 
 class TestPinnedCubanMissileCrisisAsksFirst:
-    """N3b, pinned. PD #40: "This event may be canceled at any time if ... the US player
-    removes 2 Influence from either West Germany or Turkey" -- may, not must. Before a
+    """N3b, pinned. Card #40: the US can end the crisis at any time by taking 2 of its
+    influence out of West Germany or Turkey -- an option, not a duty. Before a
     coup an event gives, the threatened player is asked whether to cancel; declining and
     couping loses (FAQ #40: "the second he chose to initiate a coup, whether or not
     brought about by an opponent's card play, he loses")."""
@@ -772,9 +771,9 @@ class TestPinnedCubanMissileCrisisAsksFirst:
 
 
 class TestPinnedMissileEnvyReturnedByGrainSalesStillCompels:
-    """N12, pinned. PD #49: "Opponent must use this card for Operations during his next
-    action round." Grain Sales to Soviets drawing Missile Envy and returning it leaves
-    "this card" in the same hand, still owed."""
+    """N12, pinned. Card #49: the opponent must spend Missile Envy for operations in its
+    next action round. Grain Sales to Soviets drawing Missile Envy and returning it
+    leaves the card in the same hand, still owed."""
 
     def test_still_compelled_after_the_return(self):
         t = Table(turn=4)

@@ -63,7 +63,7 @@ class TestTurnEndOrder:
 
     def test_china_vp_at_end_of_turn_10_is_not_an_automatic_victory(self):
         """R 10.3.2: "Reaching 20 VPs does not result in Automatic Victory during scoring
-        at the end of turn 10". The China Card's +1 (PD #6 "at the end of Turn 10") is
+        at the end of turn 10". The China Card's +1 (card #6, scored when turn 10 ends) is
         part of that scoring (V:B10/B11 item 4). VP +19 with the USSR holding the China
         Card, then the US out-scores the USSR in final scoring -> US wins."""
         t = Table(turn=10, vp=19, china=USSR)

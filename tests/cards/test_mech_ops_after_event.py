@@ -166,7 +166,7 @@ class TestOutsideTheRule:
 
 class TestIndirectPlays:
     def test_grain_sales_nests(self):
-        """PD #67 played by the USSR, event first: the US takes Fidel from the USSR hand
+        """Card #67 played by the USSR, event first: the US takes Fidel from the USSR hand
         and plays it, also event first (R 5.2 applies to the US's play of a USSR card);
         then the US chooses Fidel's use, and last the USSR chooses Grain Sales' use."""
         t = Table(turn=4)
@@ -190,7 +190,7 @@ class TestIndirectPlays:
         assert t.s.inf(USA, "Mexico") == 3 and t.s.inf(USSR, "Poland") == 3
 
     def test_cuban_missile_crisis_can_be_cancelled_before_the_choice(self):
-        """PD #40 "may be cancelled at any time" (FAQ #40): the threatened USSR declined
+        """Card #40 can be cancelled "at any time" (FAQ #40): the threatened USSR declined
         at the start of its round; after the event it may still buy the crisis off
         before choosing how to use the ops."""
         t = Table(turn=4)

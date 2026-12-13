@@ -2,8 +2,9 @@
 
 The last three differences the second ten-thousand-game cross-check of the two engines
 found (N20, N23, N11o). Each class is one ruling; where the rulebook, the FAQ or the
-printed Deluxe card settles the point, the docstring quotes it ("PD" = printed Deluxe
-card, "R" = rule); the rest are user rulings. Classes marked *pinned* hold behaviour that
+card's event settles the point, the docstring cites it ("R" = rule, quoted;
+``Card #n`` = card number n, restated in our own words, the cards' own wording not
+reproduced); the rest are user rulings. Classes marked *pinned* hold behaviour that
 stays as it was (the copy of the DeepStruggle engine used for the cross-check was
 changed to match).
 """
@@ -28,7 +29,7 @@ def _trapped_in_round(side, action_round: int, *, turn: int = 4) -> Table:
 
 
 class TestTrappedPlayerMayForgoAnExtraRound:
-    """Space Station (R 6.4.8) and North Sea Oil (PD #86) give an eighth action round a
+    """Space Station (R 6.4.8) and North Sea Oil (card #86) give an eighth action round a
     player "may" take; an extra round may be forgone (user ruling 2026-11-25). Under
     Quagmire / Bear Trap that holds too (user ruling 2026-12-10, as in the DeepStruggle
     engine): passing the extra round discards nothing, rolls nothing, and the trap
@@ -134,8 +135,8 @@ def _resolved_order(t: Table, *names: str) -> list[str]:
 
 
 class TestDefectorsHeadlineOrder:
-    """PD #103: "Play in Headline Phase to cancel USSR Headline event, including
-    Scoring Card." Resolving first is how the US headline does that. Headlined by the
+    """Card #103: a US headline of Defectors cancels the USSR headline, a scoring card
+    included. Resolving first is how the US headline does that. Headlined by the
     USSR (FAQ #103: "Nothing") Defectors takes its place in the usual order -- the higher
     Headline Value first, the US on a tie (R 4.5 C) -- so a US headline of 2 or more Ops
     resolves before it, and SALT Negotiations or Star Wars cannot reclaim it (user
@@ -210,9 +211,9 @@ class TestDefectorsHeadlineOrder:
 
 
 class TestPinnedFlowerPowerOnAWarMissileEnvyTakesForOperations:
-    """PD #59: "USSR gains 2 VP for every subsequently US played 'war card' (played as
-    an event or Operations)". A USSR war card the US takes with Missile Envy is used for
-    its Operations (PD #49): a US play of the war card for Operations, so the USSR gains
+    """Card #59: each later US play of a war card, for its event or its ops, gives the
+    USSR 2 VP. A USSR war card the US takes with Missile Envy is used for its
+    Operations (card #49): a US play of the war card for Operations, so the USSR gains
     2 VP, at once, as for any war card played for Operations (user ruling 2026-12-10;
     ts-env already did this; the copy of the DeepStruggle engine used for the
     cross-check was changed to match)."""
@@ -267,8 +268,8 @@ class TestPinnedFlowerPowerOnAWarMissileEnvyTakesForOperations:
 
 class TestCompelledMissileEnvyInAnExtraRound:
     """The ruling of 2026-11-25 (an extra action round may be forgone) did not reach a
-    round in which Missile Envy is owed: the card was played at once. "Opponent must use
-    this card for Operations during his next action round" (PD #49) -- forgone, the
+    round in which Missile Envy is owed: the card was played at once. The opponent must
+    spend Missile Envy for operations in its next action round (card #49) -- forgone, the
     extra round plays nothing, and Missile Envy stays owed for the next one, as in the
     DeepStruggle engine (found while aligning N20, 2026-12-10)."""
 
